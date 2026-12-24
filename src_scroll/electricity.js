@@ -1,7 +1,7 @@
 // Electrical objects: sources, gates, switches, pickups
 import { ABSORB_RADIUS, INTERACT_RADIUS, PICKUP_GRAVITY, PICKUP_LIFETIME, TILE } from './constants.js';
 import { drawSparks, drawGlowRect, drawText } from './render.js';
-import { drawHvac, sourceBox, drawSourceReaction, drawStreetlightPool, isNightCityStreetlight } from './source-visuals.js';
+import { drawHvac, sourceBox, drawSourceReaction, drawStreetlightPool, drawStreetlightMotes, isNightCityStreetlight } from './source-visuals.js';
 
 function dist(ax, ay, bx, by) {
   const dx = ax - bx, dy = ay - by;
@@ -166,6 +166,7 @@ export class ElectricalSource {
     const img = this._frames[Math.min(fi, this._frames.length - 1)];
     if (img && img.complete && img.naturalWidth > 0) {
       ctx.drawImage(img, b.dX, b.dY, b.dW, b.dH);
+      if (isNightCityStreetlight(this)) drawStreetlightMotes(ctx, this);
     } else {
       // Art not loaded yet. Draw a placeholder rather than nothing, so a broken sprite path
       // is visible in-game instead of an invisible-but-absorbable source, which would read
@@ -701,6 +702,8 @@ export class PowerGate {
     }
 
     const fill = this.required > 0 ? Math.min(1, this.charged / this.required) : 0;
+    const _beacon = this.isExit && !this.blockOnly;
+    if (_beacon) this._drawExitBeacon(ctx, _sb, fill, this.visualState === 'dormant', 'back');
 
     // ── CLOSED state: three visual states, driven by energy ──────────
     // Sheet is 1152×384: 9 cols × 3 rows of 128×128 cells. Each frame's cell is
@@ -760,6 +763,7 @@ export class PowerGate {
       ctx.drawImage(this._imgClosed, dX, dY, spriteW, spriteH);
     }
     ctx.restore();
+    if (_beacon) this._drawExitBeacon(ctx, _sb, fill, this.visualState === 'dormant', 'front');
 
     // Charge progress is communicated by the SPRITE ROWS (dormant -> idle ->
     // charging) plus the numeric ⚡ readout below. The old vertical purple strip
@@ -832,6 +836,58 @@ export class PowerGate {
   // remaining TIME instead of fill. No new art, no new asset dependency (the
   // order forbade both). Flickers under 1s so the player gets a warning before
   // the gate slams shut rather than being surprised by it.
+  // Exit beacon (2026-12 L1 dynamism pass): a floor halo and a soft light
+  // column BEHIND the door so the level's goal reads from across the screen.
+  // Unpowered = dim red pulse (locked, nothing glowing purple); charging =
+  // purple that brightens with fill, plus sparks rising up the column.
+  _drawExitBeacon(ctx, sb, fill, dormant, pass) {
+    const t = this._t || 0;
+    const cx = this.cx, floorY = this.y + this.h;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 2.4);
+    const rgb = dormant ? '255,64,88' : '204,68,255';
+    const halo = dormant ? 0.18 + 0.10 * pulse : 0.28 + 0.35 * fill + 0.08 * pulse;
+    const col  = dormant ? 0.09 + 0.05 * pulse : 0.13 + 0.20 * fill + 0.05 * pulse;
+    const top = sb.dY - 24;
+    const cw = sb.dW * 0.62;
+    if (pass === 'back') {
+      // Wall wash: wider than the door so it lights the brick around it.
+      ctx.save();
+      const ww = sb.dW * 1.8;
+      const g = ctx.createRadialGradient(cx, floorY - sb.dH * 0.45, 4, cx, floorY - sb.dH * 0.45, ww * 0.6);
+      g.addColorStop(0, `rgba(${rgb},${(col * 1.6).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - ww / 2, top, ww, floorY - top);
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(cx, floorY - 2);
+    ctx.scale(1, 0.28);
+    const r = sb.dW * 0.95;
+    const rg = ctx.createRadialGradient(0, 0, 3, 0, 0, r);
+    rg.addColorStop(0, `rgba(${rgb},${halo.toFixed(3)})`);
+    rg.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = rg;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+    if (!dormant && fill > 0) {
+      ctx.save();
+      const n = 3 + Math.round(fill * 5);
+      const span = floorY - top;
+      for (let i = 0; i < n; i++) {
+        const ph = ((t * (0.35 + (i % 3) * 0.12)) + i * 0.137) % 1;
+        const x = cx + Math.sin(i * 2.7 + t * 1.3) * cw * 0.35;
+        const y = floorY - ph * span;
+        const a = (1 - ph) * (0.35 + 0.45 * fill);
+        ctx.fillStyle = `rgba(230,180,255,${a.toFixed(3)})`;
+        ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
+      }
+      ctx.restore();
+    }
+  }
+
   _drawCountdown(ctx) {
     const frac = this.duration > 0 ? Math.max(0, this._timeLeft / this.duration) : 0;
     const barW = 48, barH = 6;

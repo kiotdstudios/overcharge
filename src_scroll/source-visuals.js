@@ -135,6 +135,43 @@ export function drawStreetlightPool(ctx, source) {
   ctx.restore();
 }
 
+// Dust motes drifting down through a lit streetlight's beam (2026-12 L1
+// dynamism pass). Deterministic from the source's own clock and position, so
+// no state and no randomness; scaled by the same intensity as the pool, so a
+// drained lamp's motes fade out with its light.
+const MOTE_COUNT = 12;
+export function drawStreetlightMotes(ctx, source) {
+  const intensity = streetlightPoolIntensity(source);
+  if (intensity <= 0.02) return;
+  const b = sourceBox(source);
+  const headX = b.dX + b.dW * (330 / 444);
+  const headY = b.dY + b.dH * (55 / 444);
+  const groundY = source.y + (source.h || 28);
+  const span = groundY - headY - 12;
+  if (span <= 8) return;
+  const half = b.dW * 0.47 * 0.75;
+  const t = source._t || 0;
+  const seed = (Math.round(source.x) * 73 + Math.round(source.y) * 31) % 997;
+  ctx.save();
+  for (let i = 0; i < MOTE_COUNT; i++) {
+    const h = ((seed + i * 211) * 2654435761 >>> 0) / 4294967296;
+    const h2 = ((seed + i * 97 + 13) * 2246822519 >>> 0) / 4294967296;
+    const period = 5 + h * 4;
+    const ph = ((t / period) + h2) % 1;
+    const y = headY + 12 + ph * span;
+    const k = ph;                       // beam widens toward the ground
+    const lane = (h2 * 2 - 1) * 0.8;
+    const x = headX + lane * (7 + half * k) + Math.sin(t * (0.7 + h) + i * 1.9) * 3;
+    const fade = Math.min(1, ph / 0.15, (1 - ph) / 0.2);
+    const a = 0.85 * intensity * fade * (0.6 + 0.4 * Math.sin(t * 3 + i));
+    if (a <= 0.01) continue;
+    ctx.fillStyle = `rgba(190,245,255,${a.toFixed(3)})`;
+    const sz = h > 0.6 ? 3 : 2;
+    ctx.fillRect(Math.round(x), Math.round(y), sz, sz);
+  }
+  ctx.restore();
+}
+
 // Nine authored frames (8 fan phases + 1 stopped/dark) share one HVAC cabinet.
 // Fetch all nine together, the moment this module loads, instead of lazily one
 // at a time as the fan phase first reaches each index. Lazy per-frame fetching
