@@ -4,6 +4,7 @@ import { drawTile } from './render.js';
 import { tileIsSolid } from './terrain-policy.js';
 import { ElectricalSource, PowerGate, Switch, PipPickup } from './electricity.js';
 import { SkySentry, WheelDrone } from './city-drones.js';
+import { Enforcer } from './enforcer.js';
 import { DrainEnemy, PatrolEnemy, Checkpoint, MovingPlatform, Crate, Chest } from './entities.js';
 import { animationFor, framesFor, phaseFor, frameAt } from './deco-anim.js';
 import { Npc, drawNpcBubbles } from './npc.js';
@@ -60,6 +61,7 @@ export class Level {
       // Legacy authored drones use the replacement without rewriting level files.
       if (d.type === 'drone' || d.type === 'sky-sentry') return new SkySentry(d);
       if (d.type === 'wheel-drone') return new WheelDrone(d);
+      if (d.type === 'enforcer') return new Enforcer(d);
       return new PatrolEnemy(d);
     });
     this.checkpoints = (def.checkpoints || []).map(d => new Checkpoint(d));
@@ -337,6 +339,9 @@ export class Level {
     for (let i = 0; i < this.enemies.length && i < snap.enemies.length; i++) {
       const saved = snap.enemies[i];
       Object.assign(this.enemies[i], saved);
+      // Queued sound/effect events (the Enforcer's) belong to the frames being
+      // rewound; clear them so a rewind never replays a sound (Req 9.2).
+      if (Array.isArray(this.enemies[i].events)) this.enemies[i].events = [];
       // Each rewind owns its combat objects; simulation must never mutate the snapshot.
       if ('_laser' in saved) this.enemies[i]._laser = saved._laser ? {...saved._laser} : null;
       for (const key of ['_plasma', '_blasts']) {

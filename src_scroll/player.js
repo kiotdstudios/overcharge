@@ -902,7 +902,9 @@ export class Player {
     if (this._attackCooldown > 0) return;
     if (level.abilities?.melee !== false && Input.pressed('KeyK')) {
       this._attackAnimationProjectile = false;
-      if (this.nearEnemy) this.nearEnemy.hit(level);
+      // The source tells the Enforcer's shield where the hit came from
+      // (dirX 0 = melee, judged by x alone). Other enemies ignore it.
+      if (this.nearEnemy) this.nearEnemy.hit(level, { x: this.cx, dirX: 0 });
       this._attackCooldown = ATTACK_COOLDOWN;
       this._attackFx = 0.15;
       return;
