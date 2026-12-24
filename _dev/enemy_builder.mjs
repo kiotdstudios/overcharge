@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { Level, flat } from './support/headless.mjs';
 import { SkySentry, WheelDrone } from '../src_scroll/city-drones.js';
+import { Enforcer, ENFORCER_ANIMS, enforcerFramePath } from '../src_scroll/enforcer.js';
 globalThis.sessionStorage = { getItem:()=>null, setItem(){} };
 const S = await import('../editor/state.js');
 const Selection = await import('../editor/selection.js');
@@ -15,23 +16,36 @@ globalThis.fetch = async url => {
   const file = String(url).split('?')[0];
   return { ok:fs.existsSync(file), json:async()=>JSON.parse(fs.readFileSync(file,'utf8')) };
 };
+// Per placeable kind: runtime class, frame files to audit, authored def, and
+// whether the drag re-anchor grounds it (feet on the tile top at y=448) or leaves it floating.
+const droneFrames = type => Array.from({length:8}, (_,i) => `assets/sprites/city-drones/${type}/frame_${String(i).padStart(3,'0')}.png`);
+const enforcerFrames = () => Object.entries(ENFORCER_ANIMS).flatMap(([anim,a]) => Array.from({length:a.frames}, (_,i) => enforcerFramePath(anim,i)));
+const KINDS = {
+  'sky-sentry':  { cls:SkySentry,  frames:droneFrames('sky-sentry'),  def:{ x:192, y:320, patrolLeft:128, patrolRight:384, speed:55 }, grounded:false },
+  'wheel-drone': { cls:WheelDrone, frames:droneFrames('wheel-drone'), def:{ x:192, y:320, patrolLeft:128, patrolRight:384, speed:55 }, grounded:true },
+  'enforcer':    { cls:Enforcer,   frames:enforcerFrames(),           def:{ x:192, y:320, patrolLeft:128, patrolRight:414, speed:45, facing:1 }, grounded:true },
+};
 await S.loadManifest();
 S.setFilterCategory('enemy');
 const entries = S.filteredManifestItems();
-check(entries.length === 2, 'enemy category has exactly the two placeable entries');
-check(entries.map(e=>e.name).sort().join('|') === 'Sky Sentry|Wheel Drone', 'readable enemy names');
+check(entries.length === 3, 'enemy category has exactly the three placeable entries');
+check(entries.map(e=>e.name).sort().join('|') === 'Enforcer|Sky Sentry|Wheel Drone', 'readable enemy names');
+// The pack filter matches on a /purple_city/ path; none of the placeable enemies live there.
 S.setPurpleCityOnly(true);
 check(S.filteredManifestItems().length === 0, 'pack filter excludes unrelated enemy sprites');
 S.setPurpleCityOnly(false);
 for (const item of entries) {
   const type = item.raw.spawnsKind;
-  check(['sky-sentry','wheel-drone'].includes(type), `${type} enters entity spawn mode`);
-  for (let i=0;i<8;i++) {
-    const file = `assets/sprites/city-drones/${type}/frame_${String(i).padStart(3,'0')}.png`;
+  const kind = KINDS[type];
+  check(kind !== undefined, `${type} enters entity spawn mode`);
+  const fw = item.raw.frame_width, fh = item.raw.frame_height;
+  check(Number.isInteger(fw) && Number.isInteger(fh), `${type} manifest declares frame size`);
+  check(kind.frames.includes(item.raw.path), `${type} palette path is one of its audited frames`);
+  kind.frames.forEach((file, i) => {
     const png = fs.readFileSync(file);
-    check(png.readUInt32BE(16)===384 && png.readUInt32BE(20)===384, `${type} frame ${i} exists at declared dimensions`);
-  }
-  const def = { type, x:192, y:320, patrolLeft:128, patrolRight:384, speed:55 };
+    check(png.readUInt32BE(16)===fw && png.readUInt32BE(20)===fh, `${type} frame ${i} (${file}) exists at declared ${fw}x${fh}`);
+  });
+  const def = { type, ...kind.def };
   const level = flat();
   S.state.level = {cols:level.cols,tiles:level.tiles,enemies:[],decorations:[]};
   History.clearAll();
@@ -41,11 +55,12 @@ for (const item of entries) {
   History.redo(); check(S.state.level.enemies.length===1, `${type} redo restores entity`);
   const saved = JSON.parse(JSON.stringify(S.state.level));
   const runtime = new Level(saved).enemies[0];
-  check(runtime instanceof (type==='sky-sentry'?SkySentry:WheelDrone), `${type} JSON constructs correct runtime enemy`);
+  check(runtime instanceof kind.cls, `${type} JSON constructs correct runtime enemy`);
+  check(runtime.w===item.raw.boundingRect.w && runtime.h===item.raw.boundingRect.h, `${type} runtime collider equals manifest boundingRect`);
   const box = Selection.boundingRect('enemy',def);
-  check(box.w===runtime.w && box.h===runtime.h, `${type} selection matches runtime collider`);
+  check(box.w===runtime.w && box.h===runtime.h, `${type} selection matches runtime collider (${box.w}x${box.h} vs ${runtime.w}x${runtime.h})`);
   Tools.__testReanchor(new Map([[def,{x:def.x,y:def.y}]]));
-  check(type==='sky-sentry'?def.y===320:def.y+runtime.h===448, `${type} drag anchor floats or grounds correctly`);
+  check(kind.grounded ? def.y+runtime.h===448 : def.y===320, `${type} drag anchor floats or grounds correctly (y=${def.y})`);
 }
 const legacy = new Level({cols:40,tiles:flat().tiles,enemies:[{type:'drone',x:192,y:320,patrolLeft:128,patrolRight:384}]}).enemies[0];
 check(legacy instanceof SkySentry, 'legacy authored drone is replaced by Sky Sentry');
@@ -56,4 +71,12 @@ wheel._plasma[0].x=999;
 level.restore(snap);check(wheel._plasma[0].x===250, 'plasma snapshot detached from simulation');
 wheel._plasma[0].x=555;
 level.restore(snap);check(wheel._plasma[0].x===250, 'repeated plasma restore reuses pristine snapshot');
+// Enforcer rewind: combat state comes back from the checkpoint and queued events are dropped.
+const eLevel=flat(),enf=new Enforcer({x:192,y:402,patrolLeft:128,patrolRight:414,facing:-1});
+eLevel.enemies=[enf];
+const eSnap=eLevel.snapshot();
+enf.hp=1;enf.facing=1;enf.mode='stagger';enf.events.push({name:'enforcer-impact'});
+eLevel.restore(eSnap);
+check(enf.hp===4 && enf.facing===-1 && enf.mode==='patrol', 'Enforcer checkpoint restores hp, facing and mode');
+check(enf.events.length===0, 'Enforcer restore drops queued events');
 console.log(`RESULTS: ${count} passed, 0 failed`);

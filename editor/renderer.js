@@ -12,6 +12,7 @@ import { drawHvac, sourceBox, drawStreetlightPool, isNightCityStreetlight } from
 import { HERO_SIZE, HERO_FEET_Y } from '../src_scroll/hero-render.js';
 import { drawSpeechBubble } from '../src_scroll/npc.js';
 import { npcGeometry } from '../src_scroll/npc-geometry.js';
+import { ENFORCER_GEOMETRY, enforcerFacing } from './enforcer-geometry.js';
 
 const imgCache = new Map();  // path → HTMLImageElement (lazy loaded)
 function getImage(path) {
@@ -845,6 +846,36 @@ function _drawMarkers(ctx, arr, kind, glyph) {
   }
 }
 
+// Overlay drawn on top of an enemy sprite: glow outline of the collision box,
+// dashed patrol range line with end ticks, and the type label. Same look as the
+// city drone sprite branch in _drawEnemies.
+function _drawEnemyOverlay(ctx, e, p, ew, eh, z, stroke, label) {
+  ctx.save();
+  ctx.shadowBlur = Math.max(4, 6 * z); ctx.shadowColor = stroke;
+  ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1, 1.5 * z); ctx.globalAlpha = 0.55;
+  ctx.strokeRect(p.x, p.y, ew, eh);
+  ctx.shadowBlur = 0;
+  ctx.restore();
+  if (e.patrolLeft != null && e.patrolRight != null) {
+    const lineY = p.y + eh + 2;
+    const pl = worldToScreen(e.patrolLeft,  0).x;
+    const pr = worldToScreen(e.patrolRight, 0).x;
+    ctx.strokeStyle = stroke; ctx.globalAlpha = 0.5;
+    ctx.setLineDash([4, 3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pl, lineY); ctx.lineTo(pr, lineY); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.strokeStyle = stroke; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pl, lineY - 4); ctx.lineTo(pl, lineY + 4);
+    ctx.moveTo(pr, lineY - 4); ctx.lineTo(pr, lineY + 4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = stroke;
+  ctx.font = `${Math.max(7, Math.round(8 * z))}px monospace`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(label, p.x + ew + 2, p.y);
+}
+
 // Enemy: type-specific glow rect + patrol range line.
 // Colors and dimensions match the runtime draw calls in entities.js.
 function _drawEnemies(ctx, arr) {
@@ -854,15 +885,36 @@ function _drawEnemies(ctx, arr) {
     const type = e.type === 'drone' ? 'sky-sentry' : (e.type || 'patrol');
     const cityDrone = type === 'sky-sentry' || type === 'wheel-drone';
     // Derive dimensions from type — w/h NOT stored in JSON (match runtime class).
-    const eW = type === 'drain' ? 22 : type === 'sky-sentry' ? 40 : type === 'wheel-drone' ? 38 : 20;
-    const eH = type === 'drain' ? 24 : type === 'sky-sentry' ? 36 : type === 'wheel-drone' ? 34 : 26;
+    const enforcer = type === 'enforcer';
+    const eW = type === 'drain' ? 22 : type === 'sky-sentry' ? 40 : type === 'wheel-drone' ? 38 : enforcer ? ENFORCER_GEOMETRY.W : 20;
+    const eH = type === 'drain' ? 24 : type === 'sky-sentry' ? 36 : type === 'wheel-drone' ? 34 : enforcer ? ENFORCER_GEOMETRY.H : 26;
     const ew = eW * z, eh = eH * z;
     const p  = worldToScreen(e.x, e.y);
 
-    // Colour per type — mirrors runtime glow colours
+    // Colour per type — mirrors runtime glow colours (enforcer matches the
+    // inspector swatch in main.js)
     const stroke = type === 'drain'  ? '#ff3355'
+                 : enforcer         ? '#ff4466'
                  : cityDrone        ? '#ff5577'
                  :                     '#ff7733'; // patrol
+
+    // Enforcer (spec enforcer-unit Req 11.5): idle frame 000 placed exactly as
+    // Enforcer.draw in src_scroll/enforcer.js does it: feet centre of the box is
+    // the origin, mirrored for west, art offset in facing-relative space.
+    if (enforcer) {
+      const img = getImage(ENFORCER_GEOMETRY.IDLE_FRAME);
+      if (img.complete && img.naturalWidth > 0) {
+        const S = ENFORCER_GEOMETRY.DRAW_SIZE * z;
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(p.x + ew / 2, p.y + eh);
+        if (enforcerFacing(e.facing) < 0) ctx.scale(-1, 1);
+        ctx.drawImage(img, -S / 2 + ENFORCER_GEOMETRY.ART_OFFSET_X * z, -S * ENFORCER_GEOMETRY.FEET_ANCHOR, S, S);
+        ctx.restore();
+        _drawEnemyOverlay(ctx, e, p, ew, eh, z, stroke, 'ENFORCER');
+        continue;
+      }
+    }
 
     // City drones use the same sprite size and feet anchor as the runtime.
     if (cityDrone) {
@@ -903,7 +955,7 @@ function _drawEnemies(ctx, arr) {
       }
     }
 
-    // Schematic fallback (drain/patrol always; drone while image loads)
+    // Schematic fallback (drain/patrol always; drone/enforcer while image loads)
     // Glow border
     ctx.save();
     ctx.shadowBlur  = Math.max(6, 8 * z); ctx.shadowColor = stroke;
@@ -918,7 +970,7 @@ function _drawEnemies(ctx, arr) {
     ctx.fillRect(p.x, p.y, ew, eh);
 
     // Type glyph
-    const glyph = type === 'drain' ? 'DR' : type === 'drone' ? 'DN' : 'PT';
+    const glyph = type === 'drain' ? 'DR' : type === 'drone' ? 'DN' : enforcer ? 'EN' : 'PT';
     ctx.fillStyle = stroke;
     ctx.font = `bold ${Math.max(8, Math.round(9 * z))}px monospace`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

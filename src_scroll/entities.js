@@ -1356,7 +1356,10 @@ export class ElectricBolt {
       if (!e.alive) continue;
       if (this.cx >= e.x && this.cx <= e.x + e.w &&
           this.cy >= e.y && this.cy <= e.y + e.h) {
-        e.hit(level);
+        // The source lets the Enforcer's shield tell a bolt flying into his
+        // face from one hitting his back. Other enemies ignore it. The bolt
+        // is spent on any hit, blocked or not.
+        e.hit(level, { x: this.cx, dirX: Math.sign(this.vx) });
         this.alive = false;
         return;
       }

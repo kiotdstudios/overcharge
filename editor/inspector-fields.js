@@ -11,6 +11,23 @@
 // the `charge` KEY is unchanged (shared data contract with Codex), only the
 // on-screen LABEL changes to "Capacity" so Chief reads it as a capacity, not
 // a starting charge.
+// Enemy inspector. Every enemy type gets the same patrol fields; the Enforcer
+// also gets `facing` (spec enforcer-unit Req 11.4). It is a number field so the
+// JSON value stays numeric; the runtime reads any negative number as west,
+// anything else as east.
+export function enemyFields(ref) {
+  const fields = [
+    { label: 'type',        key: 'type',        ro: true },
+    { label: 'x',           key: 'x',           num: true },
+    { label: 'y',           key: 'y',           num: true },
+    { label: 'patrolLeft',  key: 'patrolLeft',  num: true },
+    { label: 'patrolRight', key: 'patrolRight', num: true },
+    { label: 'speed',       key: 'speed',       num: true, min: 1 },
+  ];
+  if ((ref?.type || 'patrol') === 'enforcer') fields.push({ label: 'facing (-1 W, 1 E)', key: 'facing', num: true });
+  return fields;
+}
+
 export function sourceFields(ref) {
   return [
     { label: 'label',     key: 'label',     text: true },

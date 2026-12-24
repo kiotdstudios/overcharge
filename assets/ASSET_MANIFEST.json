@@ -2008,6 +2008,34 @@
       "name": "Wheel Drone"
     },
     {
+      "id": "enforcer",
+      "path": "assets/sprites/enforcer/idle/frame_000.png",
+      "category": "enemy",
+      "tags": [
+        "enemy",
+        "mior",
+        "enforcer",
+        "spawn"
+      ],
+      "frame_width": 128,
+      "frame_height": 128,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "spawnsKind": "enforcer",
+      "boundingRect": {
+        "w": 30,
+        "h": 46
+      },
+      "notes": "Mior ground melee patrol with shield block and bash. 128x128 frame, drawn at DRAW_SIZE 104, feet anchor 126/128 (lowest opaque row 125 + 1). Collider 30x46. East-facing art, mirrored at draw time for west (facing < 0). Only this palette entry is placeable.",
+      "generation": {
+        "eligible": false,
+        "ineligible_reason": "Enemy placement â€” requires designer intent for patrol range and position"
+      },
+      "name": "Enforcer"
+    },
+    {
       "id": "night_city_pipe_short",
       "name": "Night City pipe - short",
       "path": "assets/objects/night-city-props/pipes/pipe-short.png",

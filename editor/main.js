@@ -39,7 +39,8 @@ import * as SnapUI from './snapshotui.js';
 import { mountWorkspace } from './workspace.js';
 import { facadeAction } from './facade.js';
 import { validateLevelShape } from './level-shape.js';
-import { sourceFields } from './inspector-fields.js';
+import { sourceFields, enemyFields } from './inspector-fields.js';
+import { enforcerSpawnObject } from './enforcer-geometry.js';
 import * as PlatformPath from './platform-path.js';
 
 mountWorkspace();
@@ -1610,7 +1611,7 @@ document.getElementById('import-backups-input')?.addEventListener('change', asyn
 
 // ── Spawn mode ──────────────────────────────────────────────────────────────
 // state.pendingSpawn = null | { kind } where kind is one of:
-//   'drain-enemy', 'patrol-enemy', 'drone-enemy' (legacy), 'sky-sentry', 'wheel-drone',
+//   'drain-enemy', 'patrol-enemy', 'drone-enemy' (legacy), 'sky-sentry', 'wheel-drone', 'enforcer',
 //   'source', 'source-hvac', 'switch', 'gate', 'checkpoint', 'platform', 'crate', 'chest'
 // Set by spawn buttons. Cleared after placement or Escape.
 
@@ -1698,6 +1699,11 @@ function _doSpawn(e, canvas) {
   } else if (kind === 'wheel-drone') {
     const w = 38, h = 34, px = _snapGrid(wx), py = _groundAt(wx, wy, h);
     obj = { type: 'wheel-drone', x: px, y: py, patrolLeft: px - 64, patrolRight: px + 64 + w, speed: 55 };
+    arr = L.enemies || (L.enemies = []); arrLabel = 'add_enemy';
+  } else if (kind === 'enforcer') {
+    // Grounded like the Wheel Drone: 30x46 box, feet on the floor below the click,
+    // patrol 64 px either side of the box, facing east (spec enforcer-unit Req 11.3, 11.10).
+    obj = enforcerSpawnObject(wx, wy, _snapGrid, _groundAt);
     arr = L.enemies || (L.enemies = []); arrLabel = 'add_enemy';
   } else if (kind === 'source') {
     // Chief directive 2026-09-12: a standard generator gives 4 energy, period.
@@ -1848,7 +1854,7 @@ function _doSpawn(e, canvas) {
     if (action) History.apply(action);
     const kindMap = {
       'drain-enemy': 'enemy', 'patrol-enemy': 'enemy', 'drone-enemy': 'enemy',
-      'sky-sentry': 'enemy', 'wheel-drone': 'enemy',
+      'sky-sentry': 'enemy', 'wheel-drone': 'enemy', 'enforcer': 'enemy',
       'source': 'source', 'switch': 'switch', 'gate': 'gate',
       'wall-switch': 'switch', 'fence': 'gate',
       'checkpoint': 'checkpoint', 'platform': 'platform', 'crate': 'crate',
@@ -1865,6 +1871,7 @@ function _doSpawn(e, canvas) {
   ['spawn-patrol',     'patrol-enemy'],
   ['spawn-drone',      'sky-sentry'],
   ['spawn-wheel-drone', 'wheel-drone'],
+  ['spawn-enforcer',   'enforcer'],
   ['spawn-source',     'source'],
   ['spawn-source-hvac', 'source-hvac'],
   ['spawn-switch',     'switch'],
@@ -2339,16 +2346,9 @@ function _refreshSelectedProps() {
   let badge = '', color = '#cdd', fields = [];
   if (kind === 'enemy') {
     const type = ref.type || 'patrol';
-    color = type === 'drain' ? '#ff3355' : ['drone', 'sky-sentry', 'wheel-drone'].includes(type) ? '#ff5577' : '#ff7733';
+    color = type === 'drain' ? '#ff3355' : type === 'enforcer' ? '#ff4466' : ['drone', 'sky-sentry', 'wheel-drone'].includes(type) ? '#ff5577' : '#ff7733';
     badge = 'ENEMY · ' + type.toUpperCase();
-    fields = [
-      { label:'type',       key:'type',       ro:true },
-      { label:'x',          key:'x',          num:true },
-      { label:'y',          key:'y',          num:true },
-      { label:'patrolLeft', key:'patrolLeft',  num:true },
-      { label:'patrolRight',key:'patrolRight', num:true },
-      { label:'speed',      key:'speed',       num:true, min:1 },
-    ];
+    fields = enemyFields(ref);
   } else if (kind === 'switch') {
     color = '#ff8800'; badge = 'SWITCH';
     const gateIds = (state.level?.gates || []).map(g => g.id||'').filter(Boolean);
