@@ -421,13 +421,13 @@ function _drawScrollGame() {
 function _drawDevBar() {
   ctx.fillStyle = 'rgba(5,8,15,0.75)';
   ctx.fillRect(0, 0, viewW(), 20);
-  ctx.fillStyle = '#3a5060';
-  ctx.font      = '10px monospace';
+  ctx.fillStyle = '#7fa3b8';
+  ctx.font      = '11px monospace';
   ctx.textAlign = 'center';
   const attacks = `${level.abilities.melee ? '   K MELEE' : ''}${level.abilities.bolt ? '   L BOLT' : ''}`;
   const controls = `\u2190\u2192 MOVE   SHIFT RUN   F+MOVE 2X   F+JUMP +2 TILES   G GRAPPLE   \u2191/W JUMP   \u2193/S DUCK   E ABSORB   SPACE CHARGE${attacks}`;
-  const devHints = _DEV_MODE && _DEV_LEVELS.length > 1
-    ? '   [F2] skip   [[] PREV   []] NEXT' : '   [F2] skip   [P] +charge';
+  const devHints = !_DEV_MODE ? ''
+    : _DEV_LEVELS.length > 1 ? '   [F2] skip   [[] PREV   []] NEXT' : '   [F2] skip   [P] +charge';
   ctx.fillText(controls + devHints, viewW() / 2, 13);
 }
 

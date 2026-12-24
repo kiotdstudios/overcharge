@@ -568,6 +568,14 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     } else {
       // Two-line prompt — shift both lines up so line 2 clears the gate's EXIT label.
       lineOff = 14;
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(10,6,12,0.82)';
+      ctx.fillRect(cx - 74, cy - lineOff - 13, 148, 33);
+      ctx.strokeStyle = '#ff4444';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - 73.5, cy - lineOff - 12.5, 147, 32);
+      ctx.restore();
       ctx.fillStyle   = '#ff4444';
       ctx.shadowBlur  = 8;
       ctx.shadowColor = '#ff4444';
