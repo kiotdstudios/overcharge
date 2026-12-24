@@ -8177,6 +8177,31 @@
         "rangePx": 0,
         "speedPxPerSec": 0,
         "turnPauseSec": 0
+      },
+      "dialogue": {
+        "enabled": true,
+        "trigger": "player_proximity",
+        "radiusPx": 110,
+        "triggerMode": "enter",
+        "cooldownMs": 6000,
+        "oncePerLevel": false,
+        "durationMs": 3500,
+        "selectionMode": "sequential",
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Wall's mine till sunrise. Watch your boots."
+          },
+          {
+            "id": "L2",
+            "text": "Power's been spiking all night. Lights keep dying."
+          },
+          {
+            "id": "L3",
+            "text": "Gate down the street needs juice. Lots of it."
+          }
+        ],
+        "speaker": "Tag"
       }
     },
     {
@@ -8214,7 +8239,8 @@
             "id": "L3",
             "text": "Don't tell the foreman I'm out here. He's already got a list."
           }
-        ]
+        ],
+        "speaker": "Dale"
       },
       "patrol": {
         "rangePx": 0,
@@ -8257,7 +8283,8 @@
             "id": "L3",
             "text": "Watch yourself near the gates, kid. They don't ask twice."
           }
-        ]
+        ],
+        "speaker": "Mo"
       },
       "patrol": {
         "rangePx": 0,
@@ -8275,6 +8302,27 @@
         "rangePx": 0,
         "speedPxPerSec": 0,
         "turnPauseSec": 0
+      },
+      "dialogue": {
+        "enabled": true,
+        "trigger": "player_proximity",
+        "radiusPx": 110,
+        "triggerMode": "enter",
+        "cooldownMs": 6000,
+        "oncePerLevel": false,
+        "durationMs": 3500,
+        "selectionMode": "sequential",
+        "lines": [
+          {
+            "id": "L1",
+            "text": "No bus coming. Not tonight."
+          },
+          {
+            "id": "L2",
+            "text": "Sparks in the lines again. Don't touch the red ones."
+          }
+        ],
+        "speaker": "Ray"
       }
     },
     {
@@ -8287,6 +8335,27 @@
         "rangePx": 0,
         "speedPxPerSec": 0,
         "turnPauseSec": 0
+      },
+      "dialogue": {
+        "enabled": true,
+        "trigger": "player_proximity",
+        "radiusPx": 110,
+        "triggerMode": "enter",
+        "cooldownMs": 6000,
+        "oncePerLevel": false,
+        "durationMs": 3500,
+        "selectionMode": "sequential",
+        "lines": [
+          {
+            "id": "L1",
+            "text": "Grid's down across the block. I'm just waiting."
+          },
+          {
+            "id": "L2",
+            "text": "If you fix the power, tell the bus."
+          }
+        ],
+        "speaker": "Kit"
       }
     },
     {
@@ -8313,22 +8382,19 @@
         "selectionMode": "sequential",
         "lines": [
           {
+            "id": "L1",
+            "text": "Lamp's flickering. That your doing?"
+          },
+          {
             "id": "L2",
-            "text": "Hey, handsome. You always light up the block like that?"
+            "text": "Street eats the unprepared. Keep your charge up."
           },
           {
             "id": "L3",
-            "text": "Mmm, look who's got a little spark."
-          },
-          {
-            "id": "L4",
-            "text": "Careful, baby. This street eats the unprepared."
-          },
-          {
-            "id": "L5",
-            "text": "You headed downtown? Watch those gates, sweetheart."
+            "text": "Gate downtown wants eight sources. Count them."
           }
-        ]
+        ],
+        "speaker": "Vee"
       }
     },
     {
@@ -8359,7 +8425,8 @@
             "id": "P1",
             "text": "Oh, thank God. It's back on."
           }
-        ]
+        ],
+        "speaker": "Tenant"
       },
       "patrol": {
         "rangePx": 0,

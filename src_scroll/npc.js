@@ -111,6 +111,7 @@ export class Npc {
         Array.isArray(def.poweredLines) ? def.poweredLines : [])
         .filter(l => l && typeof l.text === 'string' && l.text.length > 0),
       selectionMode: d.selectionMode === 'random' ? d.selectionMode : DEFAULT_DIALOGUE.selectionMode,
+      speaker:       typeof d.speaker === 'string' ? d.speaker.slice(0, 24) : '',
     };
 
     // Ambient idle<->smoke animation state machine (Order 23). `assetId` is
@@ -440,10 +441,12 @@ export class Npc {
 // already-placed one straight above it. A level with only one bubble ever
 // active at a time (nearly every level) gets lift=0 and is pixel-identical
 // to before.
-const BUBBLE_FONT       = '12px monospace';
+const BUBBLE_FONT       = '13px monospace';
+const BUBBLE_NAME_FONT  = 'bold 10px monospace';
+const BUBBLE_NAME_H     = 14;
 const BUBBLE_PAD        = 8;
-const BUBBLE_LINE_H     = 15;
-const BUBBLE_MAX_WIDTH  = 220;
+const BUBBLE_LINE_H     = 17;
+const BUBBLE_MAX_WIDTH  = 250;
 const BUBBLE_MAX_LINES  = 6;
 const BUBBLE_FILL       = '#0a0a16';
 const BUBBLE_BORDER_DIM = '#2a4a56';
@@ -488,12 +491,12 @@ function wrapText(ctx, text, maxWidth) {
 
 // Pure sizing — no position, no drawing — so drawNpcBubbles() can measure
 // every active bubble up front and resolve overlaps before anything renders.
-function measureBubble(ctx, text) {
+function measureBubble(ctx, text, name = '') {
   ctx.font = BUBBLE_FONT;
   const lines = wrapText(ctx, text, BUBBLE_MAX_WIDTH - BUBBLE_PAD * 2);
   const textW = Math.max(1, ...lines.map(l => ctx.measureText(l).width));
   const w = Math.min(BUBBLE_MAX_WIDTH, textW + BUBBLE_PAD * 2);
-  const h = lines.length * BUBBLE_LINE_H + BUBBLE_PAD * 2;
+  const h = lines.length * BUBBLE_LINE_H + BUBBLE_PAD * 2 + (name ? BUBBLE_NAME_H : 0);
   return { lines, w, h };
 }
 
@@ -517,10 +520,10 @@ function rectsOverlap(a, b) {
   return a.bx < b.bx + b.w && a.bx + a.w > b.bx && a.by < b.by + b.h && a.by + a.h > b.by;
 }
 
-export function drawSpeechBubble(ctx, anchorX, topY, text, viewport, liftExtra = 0, accent = BUBBLE_ACCENT, alpha = 1) {
+export function drawSpeechBubble(ctx, anchorX, topY, text, viewport, liftExtra = 0, accent = BUBBLE_ACCENT, alpha = 1, name = '') {
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  const { lines, w, h } = measureBubble(ctx, text);
+  const { lines, w, h } = measureBubble(ctx, text, name);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   const { bx, by } = positionBubble(anchorX, topY, w, h, viewport, liftExtra);
@@ -575,9 +578,16 @@ export function drawSpeechBubble(ctx, anchorX, topY, text, viewport, liftExtra =
   ctx.lineWidth = 1;
   ctx.stroke();
 
+  const textTop = byr + BUBBLE_PAD + (name ? BUBBLE_NAME_H : 0);
+  if (name) {
+    ctx.font = BUBBLE_NAME_FONT;
+    ctx.fillStyle = accent;
+    ctx.fillText(String(name).toUpperCase(), bxr + BUBBLE_PAD, byr + BUBBLE_PAD);
+    ctx.font = BUBBLE_FONT;
+  }
   ctx.fillStyle = BUBBLE_TEXT;
   lines.forEach((line, i) => {
-    ctx.fillText(line, bxr + BUBBLE_PAD, byr + BUBBLE_PAD + i * BUBBLE_LINE_H);
+    ctx.fillText(line, bxr + BUBBLE_PAD, textTop + i * BUBBLE_LINE_H);
   });
   ctx.restore();
 }
@@ -603,7 +613,8 @@ export function drawNpcBubbles(ctx, npcs, viewport) {
     const accent = active.length > 1 ? BUBBLE_ACCENT_PALETTE[i % BUBBLE_ACCENT_PALETTE.length] : BUBBLE_ACCENT;
     const alpha = npc._bubbleT < BUBBLE_FADE_MS ? Math.max(0, npc._bubbleT / BUBBLE_FADE_MS) : 1;
     ctx.save();
-    const measured = measureBubble(ctx, npc._bubbleText);
+    const nm = npc.dialogue && npc.dialogue.speaker || '';
+    const measured = measureBubble(ctx, npc._bubbleText, nm);
     ctx.restore();
     let lift = 0;
     for (let guard = 0; guard < 8; guard++) {
@@ -612,7 +623,7 @@ export function drawNpcBubbles(ctx, npcs, viewport) {
       if (!placed.some(r => rectsOverlap(rect, r))) { placed.push(rect); break; }
       lift += measured.h + 16; // extra room so the tail + glow of the stacked bubble clear the one below
     }
-    drawSpeechBubble(ctx, anchorX, topY, npc._bubbleText, viewport, lift, accent, alpha);
+    drawSpeechBubble(ctx, anchorX, topY, npc._bubbleText, viewport, lift, accent, alpha, nm);
   });
   // Returned so other screen-space systems that float their own text near a
   // world object (ui.js's "[E] ABSORB" etc.) can steer clear of wherever a
