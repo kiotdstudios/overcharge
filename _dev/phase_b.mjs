@@ -16,10 +16,11 @@ const tick = (p, l, keys = [], frames = 1) => {
   const feet = p.y + p.h;
   tick(p, l, ['ArrowDown', 'ArrowRight']);
   check(p.ducking && p.h === PLAYER_DUCK_H, 'Down ducks to the shorter hitbox');
-  check(p._sprites.state === 'duck' && /\/jump\/east\/frame_000\.png$/.test(p._sprites.currentFrame.src), 'Down shows the crouched hero pose');
-  const firstPose = p._sprites.currentFrame.src;
+  check(p._sprites.state === 'duck' && /\/duck\/east\/frame_000\.png/.test(p._sprites.currentFrame.src), 'Down starts the duck clip');
   tick(p, l, ['ArrowDown'], 25);
-  check(p._sprites.currentFrame.src === firstPose, 'duck holds one pose while stationary');
+  check(/\/duck\/east\//.test(p._sprites.currentFrame.src) && p._sprites._current._frame >= 3, 'held duck settles into the crouch hold loop');
+  tick(p, l, ['ArrowDown'], 120);
+  check(p._sprites._current._frame >= 3, 'crouch hold loop never replays the drop');
   check(Math.abs(p.y + p.h - feet) < 0.01, 'duck preserves foot position');
   check(p.vx === 0, 'walking input does not move while ducked');
   tick(p, l, []);
