@@ -1,5 +1,5 @@
 export const HERO_STATES = {
- idle:[6,true],duck:[1,true],walk:[10,true],run:[14,true],jump:[10,false],
+ idle:[6,true],duck:[16,true],walk:[10,true],run:[14,true],jump:[10,false],
  'ledge-climb':[10,false],death:[9,false],hurt:[16,false],stunned:[8,true],
  'energy-strike':[18,false],'projectile-cast':[20,false],'wall-slide':[8,true],grapple:[10,false],
  'ladder-up':[10,true],'ladder-down':[8,true],absorb:[10,true],discharge:[10,true],
@@ -46,16 +46,19 @@ export const HERO_PACKS = {
 export function isStandIn(pack,state){return (HERO_PACKS[pack]?.standIn||[]).includes(state);}
 export const DEFAULT_PACK='hero-v3';
 
+// hero-v3 duck (PixelLab animate_image from the v3 idle + crouch, snapped to the
+// v3 palette, feet at 496): frames 0-2 drop from standing into the crouch and
+// play once at the HERO_STATES fps, then 3-10 loop a breathing hold at holdFps.
+// rev busts the browser cache if the frames are regenerated in place.
+export const V3_DUCK={frames:11,loopFrom:3,holdFps:7,rev:1};
 const cache=new Map();
 function framesFor(state,dir,gaitRoot,pack){
  const spec=HERO_PACKS[pack]||HERO_PACKS[DEFAULT_PACK];
- // v3's takeoff frame is a grounded crouch. Hold that pose while ducking.
  if(state==='duck'&&pack===DEFAULT_PACK){
-  const key=`${spec.root}/duck/${dir}`;
-  if(!cache.has(key)){
-   const img=new Image();img.src=`${spec.root}/jump/${dir}/frame_000.png`;
-   cache.set(key,[img]);
-  }
+  const key=`${spec.root}/duck/${dir}/${V3_DUCK.frames}`;
+  if(!cache.has(key))cache.set(key,Array.from({length:V3_DUCK.frames},(_,i)=>{
+   const img=new Image();img.src=`${spec.root}/duck/${dir}/frame_${String(i).padStart(3,'0')}.png?r=${V3_DUCK.rev}`;return img;
+  }));
   return cache.get(key);
  }
  // The gait-v4 override only ever replaced v3's walk/run and does not apply to v6.
@@ -70,17 +73,20 @@ function framesFor(state,dir,gaitRoot,pack){
  }));return cache.get(key);
 }
 export class Animator{
- constructor(frames,fps=8,loop=true){this.frames=frames;this.fps=fps;this.loop=loop;this.reset();}
+ // loopFrom: a looping clip wraps to this frame instead of 0, so frames before
+ // it play once as an intro. holdFps (optional) is the rate once inside the loop.
+ constructor(frames,fps=8,loop=true,loopFrom=0,holdFps=0){this.frames=frames;this.fps=fps;this.loop=loop;this.loopFrom=loopFrom;this.holdFps=holdFps;this.reset();}
  reset(){this._frame=0;this._t=0;this.done=false;}
+ get rate(){return this.holdFps&&this._frame>=this.loopFrom?this.holdFps:this.fps;}
  update(dt){
   if(this.done&&!this.loop)return;
   this._t+=Math.max(0,dt);
-  while(this._t>=1/this.fps){
-   const next=this._frame+1;
+  while(this._t>=1/this.rate){
+   const step=1/this.rate,next=this._frame+1;
    if(next>=this.frames.length&&!this.loop){this.done=true;this._t=0;return;}
-   const index=next%this.frames.length;
-   if(!this.frames[index].complete||!this.frames[index].naturalWidth){this._t=Math.min(this._t,1/this.fps);return;}
-   this._t-=1/this.fps;this._frame=index;if(index===0)this.done=true;
+   const index=next>=this.frames.length?this.loopFrom:next;
+   if(!this.frames[index].complete||!this.frames[index].naturalWidth){this._t=Math.min(this._t,step);return;}
+   this._t-=step;this._frame=index;if(next>=this.frames.length)this.done=true;
   }
  }
  get image(){return this.frames[this._frame];}
@@ -104,7 +110,11 @@ export class PlayerSprites{
   const key=`${state}/${dir}`;
   if(!this.anims[key]){
    const [fps,loop]=HERO_STATES[state];
-   this.anims[key]=new Animator(framesFor(state,dir,this.gaitRoot,this.pack),fps*this.fpsScale,loop);
+   const v3duck=state==='duck'&&this.pack===DEFAULT_PACK;
+   // Packs without a duck clip alias it to idle, so play it at idle speed.
+   const rate=state==='duck'&&!v3duck?HERO_STATES.idle[0]:fps;
+   this.anims[key]=new Animator(framesFor(state,dir,this.gaitRoot,this.pack),rate*this.fpsScale,loop,
+    v3duck?V3_DUCK.loopFrom:0,v3duck?V3_DUCK.holdFps:0);
   }
   return this.anims[key];
  }
@@ -151,7 +161,7 @@ export class PlayerSprites{
   }
   // Both gaits advance with traveled distance; sprint acceleration stays in sync.
   const k=this.fpsScale;
-  this._current.fps=state==='walk'?Math.max(1,speed/11)*k:state==='run'?Math.max(1,speed/14)*k:HERO_STATES[state][0]*k;
+  this._current.fps=state==='walk'?Math.max(1,speed/11)*k:state==='run'?Math.max(1,speed/14)*k:(state==='duck'&&this.pack!==DEFAULT_PACK?HERO_STATES.idle[0]:HERO_STATES[state][0])*k;
   const before=this._current._frame;
   this._current.update(dt);
   if((state==='walk'||state==='run')&&speed>20){
