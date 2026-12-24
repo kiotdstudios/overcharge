@@ -1,8 +1,10 @@
 // Player: movement, jumping, absorb (E) / charge (SPACE) / attack (K), charge meter
 import {
   TILE, COLS, GRAVITY, PLAYER_SPEED, JUMP_FORCE,
-  PLAYER_W, PLAYER_H, PLAYER_DUCK_H, MAX_CHARGE, MAX_BANKED_PIPS, ABSORB_RATE, DISCHARGE_RATE, chargeTransferRate, C,
-  RUN_MULTIPLIER, STUN_DURATION, ATTACK_RADIUS, ATTACK_COOLDOWN, INTERACT_RADIUS,
+  PLAYER_W, PLAYER_H, PLAYER_DUCK_H, MAX_CHARGE, MAX_BANKED_PIPS, START_PIP_SLOTS, ABSORB_RATE, DISCHARGE_RATE, chargeTransferRate, C,
+  RUN_MULTIPLIER, CHARGE_SPRINT_MULTIPLIER, CHARGE_SPRINT_COST_PER_SECOND,
+  CHARGE_JUMP_FORCE, CHARGE_JUMP_COST,
+  STUN_DURATION, ATTACK_RADIUS, ATTACK_COOLDOWN, INTERACT_RADIUS,
   PROJECTILE_CHARGE_COST
 } from './constants.js';
 import * as Input from './input.js';
@@ -86,6 +88,7 @@ export class Player {
 
     // Banked charge pips
     this.bankedPips  = 0;
+    this.pipSlots    = START_PIP_SLOTS;  // unlocked bank capacity; HUD-only until CODEX 02's capacity upgrades
     this._pipBankFx  = 0;  // flash when a pip is banked
     this._pipSpendFx = 0;  // flash when a pip is spent
     this._pipSurgeT = 0;
@@ -116,6 +119,20 @@ export class Player {
     this._sprintSquash    = 0;     // >0: squash-and-stretch timer on sprint kick-in
     this._afterImages     = [];    // [{sx, sy, alpha}] ghost copies drawn behind player
     this._afterImageTimer = 0;     // time since last ghost was captured
+    // Body feel (2026-12 L1 pass): procedural squash/stretch layered on the
+    // sprite so landings, takeoffs, turns and ducks read with weight. Visual
+    // only: never touches the hitbox or physics.
+    this._landSquash  = 0;  // s remaining; strength scales with fall speed
+    this._landAmt     = 0;
+    this._jumpStretch = 0;
+    this._turnSquash  = 0;
+    this._duckSquash  = 0;
+    this._fxPrevGround = true;
+    this._fxPrevFacing = true;
+    this._fxPrevDuck   = false;
+    this._fxPeakVy     = 0;
+    this.chargeSprinting = false;  // read by the foot-spark feedback layer
+    this.chargeJumpCount = 0;      // increments only when a paid jump launches
 
     // Discharge state
     this.discharging       = false;
@@ -152,13 +169,25 @@ export class Player {
     this._pipSpendFx     = Math.max(0, this._pipSpendFx     - dt);
     this._pipSurgeT      = Math.max(0, this._pipSurgeT      - dt);
     this._sprintSquash   = Math.max(0, this._sprintSquash   - dt);
+    this._landSquash     = Math.max(0, this._landSquash     - dt);
+    this._jumpStretch    = Math.max(0, this._jumpStretch    - dt);
+    this._turnSquash     = Math.max(0, this._turnSquash     - dt);
+    this._duckSquash     = Math.max(0, this._duckSquash     - dt);
     // Decay after-image alphas; fully-faded ghosts are dropped
     for (const img of this._afterImages) img.alpha -= dt * 4;
     this._afterImages = this._afterImages.filter(img => img.alpha > 0);
 
     this._updateContext(level);       // context first — nearDevice/Enemy known before input
     this._handleMovement(dt, level);
+    const movementStartX = this.x;
     this._applyPhysics(dt, level);
+    // Charge only for distance actually traveled, so pushing into a wall is free.
+    if (this.chargeSprinting && dt > 0) {
+      const fraction = Math.min(1, Math.abs(this.x - movementStartX) /
+        (PLAYER_SPEED * CHARGE_SPRINT_MULTIPLIER * dt));
+      if (fraction > 0) this.spendEnergy(CHARGE_SPRINT_COST_PER_SECOND * dt * fraction);
+    }
+    this._updateBodyFeel();
     this._updateAbsorb(dt, level);    // hold E near source  → absorb
     this._updateAttack(dt, level);    // K melee; L charged projectile
     this._updateBolts(dt, level);     // advance + cull live bolts
@@ -394,6 +423,7 @@ export class Player {
 
   // ── Movement & jump ──────────────────────────
   _handleMovement(dt, level) {
+    this.chargeSprinting = false;
     // Stunned: bleed off velocity, ignore all input
     if (this._stunTime > 0) {
       this._ladder = null;
@@ -471,8 +501,11 @@ export class Player {
     else if (!down) this._standIfClear(level);
 
     const shift      = Input.heldAny('ShiftLeft', 'ShiftRight');
+    const charged    = Input.held('KeyF');
     const wasRampedUp = this._sprintRamp > 0.6;
-    this.running      = !this.ducking && shift && (left || right);
+    this.chargeSprinting = !this.ducking && charged && (left !== right) &&
+      this.canAfford(CHARGE_SPRINT_COST_PER_SECOND * dt);
+    this.running      = !this.ducking && (shift || this.chargeSprinting) && (left || right);
 
     // Smooth acceleration: reaches full sprint in ~0.14s, slides out in ~0.25s
     const rampTarget = this.running ? 1 : 0;
@@ -485,7 +518,8 @@ export class Player {
       this._sprintSquash = 0.14;
     }
 
-    const speed = PLAYER_SPEED * (1 + (RUN_MULTIPLIER - 1) * this._sprintRamp);
+    const speed = PLAYER_SPEED * (this.chargeSprinting ? CHARGE_SPRINT_MULTIPLIER :
+      1 + (RUN_MULTIPLIER - 1) * this._sprintRamp);
 
     if (this.ducking) { this.vx *= 0.75; if (Math.abs(this.vx) < 5) this.vx = 0; }
     else if (left)  { this.vx = -speed; this._facingRight = false; }
@@ -497,7 +531,12 @@ export class Player {
     this._jumpBuf = Math.max(0, this._jumpBuf - dt);
 
     if (this._jumpBuf > 0 && (this.grounded || this._coyote > 0)) {
-      this.vy        = JUMP_FORCE;
+      const chargeJump = charged && this.canAfford(CHARGE_JUMP_COST);
+      if (chargeJump) {
+        this.spendEnergy(CHARGE_JUMP_COST);
+        this.chargeJumpCount++;
+      }
+      this.vy        = chargeJump ? CHARGE_JUMP_FORCE : JUMP_FORCE;
       this.grounded  = false;
       this._coyote   = 0;
       this._jumpBuf  = 0;
@@ -511,6 +550,55 @@ export class Player {
     for (let tx = Math.floor(this.x / TILE); tx <= Math.floor((this.x + this.w - 1) / TILE); tx++)
       if (level.tileAt(tx, row) === 2) return true;
     return false;
+  }
+
+  // Watches state edges once per frame and arms the body-feel timers.
+  _updateBodyFeel() {
+    if (!this.grounded) this._fxPeakVy = Math.max(this._fxPeakVy, this.vy || 0);
+    if (this.grounded && !this._fxPrevGround) {
+      const v = this._fxPeakVy;
+      if (v > 160) { this._landSquash = 0.16; this._landAmt = Math.min(0.22, 0.06 + (v - 160) / 3000); }
+      this._fxPeakVy = 0;
+    }
+    if (!this.grounded && this._fxPrevGround && (this.vy || 0) < -150) this._jumpStretch = 0.18;
+    if (this._facingRight !== this._fxPrevFacing && this.grounded && Math.abs(this.vx) > 20) this._turnSquash = 0.12;
+    if (this.ducking && !this._fxPrevDuck) this._duckSquash = 0.14;
+    this._fxPrevGround = this.grounded;
+    this._fxPrevFacing = this._facingRight;
+    this._fxPrevDuck   = this.ducking;
+  }
+
+  // Combined body scale [sx, sy] about the feet, plus a run lean in radians.
+  bodyFeel() {
+    let bx = 1, by = 1;
+    if (this._landSquash > 0) {
+      const k = Math.sin((this._landSquash / 0.16) * Math.PI);
+      bx += this._landAmt * k; by -= this._landAmt * 0.8 * k;
+    }
+    if (this._jumpStretch > 0) {
+      const k = Math.sin((this._jumpStretch / 0.18) * Math.PI);
+      bx -= 0.08 * k; by += 0.12 * k;
+    }
+    if (!this.grounded && this._jumpStretch <= 0) {
+      // Airborne: a touch tall while rising fast, a touch wide at the apex.
+      const vy = this.vy || 0;
+      const s = Math.max(-0.05, Math.min(0.06, -vy / 9000));
+      bx -= s * 0.6; by += s;
+    }
+    if (this._turnSquash > 0) {
+      const k = Math.sin((this._turnSquash / 0.12) * Math.PI);
+      bx -= 0.12 * k; by += 0.03 * k;
+    }
+    if (this._duckSquash > 0) {
+      const k = Math.sin((this._duckSquash / 0.14) * Math.PI);
+      bx += 0.10 * k; by -= 0.10 * k;
+    }
+    let lean = 0;
+    if (this.grounded && !this.ducking) {
+      const sp = Math.abs(this.vx);
+      if (sp > 40) lean = Math.min(0.07, sp / 4000) * (this._facingRight ? 1 : -1);
+    }
+    return [bx, by, lean];
   }
 
   _duck() {
@@ -1358,6 +1446,18 @@ export class Player {
       ctx.translate(footX, footY);
       ctx.scale(1 + stretch, 1 - stretch * 0.6);             // wider + shorter = lean in
       ctx.translate(-footX, -footY);
+    }
+
+    {
+      const [bx, by, lean] = this.bodyFeel();
+      if (bx !== 1 || by !== 1 || lean !== 0) {
+        const footX = Math.round(this.cx);
+        const footY = Math.round(this.y + this.h);
+        ctx.translate(footX, footY);
+        if (lean) ctx.rotate(lean);
+        ctx.scale(bx, by);
+        ctx.translate(-footX, -footY);
+      }
     }
 
     if (frame && frame.complete && frame.naturalWidth > 0) {

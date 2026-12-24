@@ -85,7 +85,7 @@ check(Math.abs(wa.x - wb.x) < 220, 'the two workers are close enough on x to hav
   drawNpcBubbles(viaPass, [npc], null);
 
   const direct = makeCtx();
-  drawSpeechBubble(direct, npc.x, 352, npc._bubbleText, null);
+  drawSpeechBubble(direct, npc.x, 352, npc._bubbleText, null, 0, BUBBLE_ACCENT, 1, (npc.dialogue && npc.dialogue.speaker) || '');
 
   check(viaPass.bubbles.length === 1 && direct.bubbles.length === 1, 'both paths drew exactly one bubble');
   check(JSON.stringify(viaPass.bubbles[0]) === JSON.stringify(direct.bubbles[0]),

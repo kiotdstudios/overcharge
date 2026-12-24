@@ -93,9 +93,28 @@ function _drawLevelOneObjective(ctx, player, level, t) {
   ctx.fillRect(x, y, 3, h);
   ctx.fillStyle = second ? '#412875' : '#263f60';
   ctx.fillRect(x + 3, y + h - 2, w - 3, 2);
+  // Stage 2 progress (2026-12 L1 pass): the bottom rule fills with how much
+  // of the exit's requirement the player is carrying or has already put in,
+  // and a readout spells it out, so the card shows progress, not just a task.
+  let _need = 0, _have = 0;
+  if (second) {
+    const exit = level.gates?.find(g => g.isExit);
+    if (exit && exit.required > 0) {
+      _need = exit.required;
+      _have = Math.min(_need, (exit.charged || 0) + Math.max(0, player.usableEnergy || 0));
+      ctx.fillStyle = _have >= _need ? '#44ddff' : '#a565ef';
+      ctx.fillRect(x + 3, y + h - 2, Math.round((w - 3) * (_have / _need)), 2);
+    }
+  }
   ctx.fillStyle = second ? '#7ccaff' : '#ffc070';
   ctx.font = 'bold 8px monospace';
   ctx.fillText(second ? '02 / 02' : '01 / 02', x + 13, y + 12);
+  if (_need > 0) {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = _have >= _need ? '#44ddff' : '#c29aff';
+    ctx.fillText(`ENERGY ${Math.floor(_have)} / ${_need}`, x + w - 10, y + 12);
+    ctx.textAlign = 'left';
+  }
   ctx.strokeStyle = second ? '#9a6be0' : '#a06f37';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -568,6 +587,14 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     } else {
       // Two-line prompt — shift both lines up so line 2 clears the gate's EXIT label.
       lineOff = 14;
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(10,6,12,0.82)';
+      ctx.fillRect(cx - 74, cy - lineOff - 13, 148, 33);
+      ctx.strokeStyle = '#ff4444';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx - 73.5, cy - lineOff - 12.5, 147, 32);
+      ctx.restore();
       ctx.fillStyle   = '#ff4444';
       ctx.shadowBlur  = 8;
       ctx.shadowColor = '#ff4444';
@@ -675,11 +702,27 @@ function _drawProgressBar(ctx, player, level) {
   ctx.shadowColor = '#ffffff';
   ctx.fillStyle   = '#ffffff';
   ctx.fillRect(mx - 2, barY - 2, 4, barH + 4);
-  // Exit marker (purple dot)
+  // Energy source ticks (2026-12 L1 pass): the bar doubles as a route map.
+  // Lit = still has charge, dim = drained.
+  ctx.shadowBlur = 0;
+  for (const src of (level.sources || [])) {
+    if (!Number.isFinite(src.cx)) continue;
+    const sx = barX + barW * Math.max(0, Math.min(1, src.cx / level.pxW));
+    ctx.fillStyle = src.drained ? '#2a3a48' : '#ffd45a';
+    ctx.fillRect(Math.round(sx) - 1, barY + barH + 2, 2, 3);
+  }
+  // Exit marker at the real exit gate's position (falls back to the bar end).
+  const exit = (level.gates || []).find(g => g.isExit);
+  const ex = exit ? barX + barW * Math.max(0, Math.min(1, exit.cx / level.pxW)) : barX + barW;
   ctx.shadowBlur  = 8;
   ctx.shadowColor = '#cc44ff';
   ctx.fillStyle   = '#cc44ff';
-  ctx.fillRect(barX + barW - 3, barY - 1, 5, barH + 2);
+  ctx.fillRect(Math.round(ex) - 3, barY - 1, 5, barH + 2);
+  ctx.shadowBlur  = 0;
+  ctx.font        = 'bold 8px monospace';
+  ctx.textAlign   = 'center';
+  ctx.fillStyle   = exit && exit.open ? '#44ff88' : '#cc88ff';
+  ctx.fillText(exit && exit.open ? 'OPEN' : 'EXIT', Math.round(ex), barY - 5);
   ctx.restore();
 }
 

@@ -52,6 +52,8 @@ export class Level {
     this.rows    = Math.max(1, Math.min(MAX_ROWS, def.rows || derivedRows || ROWS));
     this.pxW     = this.cols * TILE;
     this.pxH     = this.rows * TILE;
+    this.depthShade = def.depthShade !== false;
+    this._shadeCanvas = null;
 
     this.sources  = (def.sources  || []).map(d => new ElectricalSource(d));
     this.gates    = (def.gates    || []).map(d => new PowerGate(d));
@@ -97,7 +99,7 @@ export class Level {
       img.src = d.src;
       // Preserve rotation ({0,90,180,270} deg) so TEST mode renders
       // decorations exactly as authored in the editor.
-      const dec = { img, x: d.x, y: d.y, w: d.w, h: d.h, rotation: d.rotation || 0, flipX: !!d.flipX, tileLayer: d.tileLayer === 'front' ? 'front' : 'back' };
+      const dec = { img, x: d.x, y: d.y, w: d.w, h: d.h, rotation: d.rotation || 0, flipX: !!d.flipX, tileLayer: d.tileLayer === 'front' ? 'front' : 'back', isTileArt: /\/tiles\//.test(String(d.src || '')) };
 
       if (Array.isArray(d.frames) && d.frames.length > 1) {
         dec.frames = d.frames.map(src => { const i = new Image(); i.src = src; return i; });
@@ -383,6 +385,67 @@ export class Level {
   // Front-most ambient layer. Drawn last by main.js, over lamps, NPCs, entities and the hero.
   drawLitter(ctx) { this.streetLitter.draw(ctx); }
 
+  // Depth lighting (2026-12 L1 dynamism pass). The tile art is authored and
+  // stays untouched; this is a light pass on top of it, like the juice layer.
+  // Each solid tile darkens with how deep it sits below the nearest exposed
+  // surface, so ground mass reads as volume instead of a flat brick wall, and
+  // every exposed top edge bleeds a soft neon glow down into the mass. Tiles
+  // never change at runtime, so the whole overlay is built once into a canvas.
+  // A level can opt out with "depthShade": false.
+  _buildDepthShade() {
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    const cv = document.createElement('canvas');
+    if (!cv || !cv.getContext) return null;
+    cv.width = this.pxW; cv.height = this.pxH;
+    const g = cv.getContext('2d');
+    if (!g || typeof g.createLinearGradient !== 'function') return null;
+    const solid = (tx, ty) => { const v = this.tileAt(tx, ty); return v === 1 || v >= 10; };
+    // Back-wall cells: grid-aligned 32px tile-art decorations on the back layer
+    // (e.g. the brick under L1's Quik Mart). They sit BEHIND the playfield, so
+    // they get a stronger base shade and recede; solid ground stays brightest.
+    const wall = new Set();
+    for (const d of this.decorations) {
+      if (!d.isTileArt || d.tileLayer !== 'back' || d.w !== TILE || d.h !== TILE) continue;
+      if (d.x % TILE || d.y % TILE) continue;
+      wall.add((d.y / TILE) * this.cols + d.x / TILE);
+    }
+    const isWall = (tx, ty) => wall.has(ty * this.cols + tx);
+    const shadeAt = (d, back) => back ? Math.min(0.46, 0.16 + d * 0.06)
+                                      : (d <= 1 ? 0 : Math.min(0.34, (d - 1) * 0.07));
+    for (let tx = 0; tx < this.cols; tx++) {
+      let depth = 0;
+      for (let ty = 0; ty < this.rows; ty++) {
+        const isSolid = solid(tx, ty);
+        const back = !isSolid && isWall(tx, ty);
+        if (!isSolid && !back) { depth = 0; continue; }
+        if (isSolid && ty > 0 && isWall(tx, ty - 1) && !solid(tx, ty - 1)) depth = 0;
+        const x = tx * TILE, y = ty * TILE;
+        const a0 = shadeAt(depth, back), a1 = shadeAt(depth + 1, back);
+        if (a0 > 0 || a1 > 0) {
+          const lg = g.createLinearGradient(0, y, 0, y + TILE);
+          lg.addColorStop(0, `rgba(4,2,12,${a0.toFixed(3)})`);
+          lg.addColorStop(1, `rgba(4,2,12,${a1.toFixed(3)})`);
+          g.fillStyle = lg;
+          g.fillRect(x, y, TILE, TILE);
+        }
+        if (depth === 0) {
+          const glow = g.createLinearGradient(0, y + 4, 0, y + 4 + TILE * 1.4);
+          glow.addColorStop(0, `rgba(170,90,255,${back ? 0.10 : 0.16})`);
+          glow.addColorStop(1, 'rgba(170,90,255,0)');
+          g.fillStyle = glow;
+          g.fillRect(x, y + 4, TILE, TILE * 1.4);
+        }
+        depth++;
+      }
+    }
+    return cv;
+  }
+
+  _drawDepthShade(ctx) {
+    if (this._shadeCanvas === null) this._shadeCanvas = this._buildDepthShade() || false;
+    if (this._shadeCanvas) ctx.drawImage(this._shadeCanvas, 0, 0);
+  }
+
   draw(ctx, t, viewport) {
     // 1. Background decorations (buildings, props) - behind ground tiles.
     // Older levels have no tileLayer field and retain this drawing order.
@@ -433,6 +496,9 @@ export class Level {
         }
       }
     }
+
+    // Depth lighting over the solid mass (runtime only, cached once).
+    if (this.depthShade) this._drawDepthShade(ctx);
 
     // Art explicitly moved above the ground in Builder stays above it in TEST.
     drawDecorations('front');
