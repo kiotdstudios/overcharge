@@ -1,0 +1,37 @@
+{
+  "frames": 374,
+  "fps": 12,
+  "seconds": 31.167,
+  "paint_frames": {
+    "layer0": [
+      66,
+      145
+    ],
+    "layer1": [
+      194,
+      233
+    ],
+    "layer2": [
+      283,
+      321
+    ]
+  },
+  "fade_frames": [
+    0,
+    23
+  ],
+  "figure_offset_x": 8,
+  "ground_y": 116,
+  "tag_box": [
+    140,
+    25,
+    96,
+    48
+  ],
+  "strip": [
+    138,
+    16,
+    238,
+    92
+  ]
+}

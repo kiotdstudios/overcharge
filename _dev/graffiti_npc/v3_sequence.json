@@ -1,0 +1,111 @@
+[
+ {
+  "clip": "swap_2",
+  "n": 32,
+  "ratio": 0.75,
+  "color": 2,
+  "color_to": 0,
+  "switch_at": 10,
+  "keep_small": true,
+  "fade": true
+ },
+ {
+  "clip": "shake_2",
+  "n": 40,
+  "ratio": 0.75,
+  "color": 0
+ },
+ {
+  "clip": "raise_1",
+  "n": 12,
+  "color": 0
+ },
+ {
+  "clip": "spray_2",
+  "n": 40,
+  "color": 0,
+  "paint": [
+   0,
+   0,
+   0.55
+  ]
+ },
+ {
+  "clip": "sprayhi_1",
+  "n": 40,
+  "color": 0,
+  "paint": [
+   0,
+   0.55,
+   1
+  ]
+ },
+ {
+  "clip": "lower_1",
+  "n": 12,
+  "color": 0
+ },
+ {
+  "clip": "swap_1",
+  "n": 32,
+  "ratio": 0.75,
+  "color": 0,
+  "color_to": 1,
+  "switch_at": 10,
+  "keep_small": true
+ },
+ {
+  "clip": "raise_1",
+  "n": 12,
+  "color": 1
+ },
+ {
+  "clip": "spray_3",
+  "n": 40,
+  "color": 1,
+  "paint": [
+   1,
+   0,
+   1
+  ]
+ },
+ {
+  "clip": "lower_1",
+  "n": 12,
+  "color": 1
+ },
+ {
+  "clip": "swap_4",
+  "n": 32,
+  "ratio": 0.75,
+  "color": 1,
+  "color_to": 2,
+  "switch_at": 10,
+  "keep_small": true
+ },
+ {
+  "clip": "raise_1",
+  "n": 12,
+  "color": 2
+ },
+ {
+  "clip": "spray_4",
+  "n": 40,
+  "color": 2,
+  "paint": [
+   2,
+   0,
+   1
+  ]
+ },
+ {
+  "clip": "lower_1",
+  "n": 12,
+  "color": 2
+ },
+ {
+  "clip": "inspect_1",
+  "n": 40,
+  "color": 2
+ }
+]

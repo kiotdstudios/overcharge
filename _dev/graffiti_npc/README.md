@@ -28,3 +28,27 @@ contact sheet, and metrics go to `v2_review/`.
 
 The Level 1 placement is (1000, 480) at scale 0.8. The painter stands on the
 raised roof and the paint strip sits inside the filler wall at x=1034..1162.
+
+## Full-body revision (v3, live)
+
+The v2 rig only rotated one arm and revealed each paint layer with a
+left-to-right crop, so it read as a wipe. v3 replaces both.
+
+- **Body:** every pose comes from PixelLab PixMiniMax clips (raw downloads in
+  `v3_src/<clip>/`, frame `000` is the input keyframe). He swaps cans from his
+  bag, shakes the can with his whole body, raises it, then paints with lunges,
+  crouches and overhead reaches before stepping back to admire the piece.
+  `v3_sequence.json` lists the clips in order, their retiming and can colour.
+- **Paint:** `build_graffiti_npc_v3.py` finds the nozzle in each frame, maps it
+  onto the wall, and stamps the tag pixels the spray actually hits, with grainy
+  build-up, overspray specks, running drips and a particle mist cone from the
+  nozzle to the wall. The last few frames of each pass touch up anything missed.
+  The finished piece fades while he swaps cans at the top of the loop.
+- **Output:** `python _dev/build_graffiti_npc_v3.py --publish [--gif]` writes
+  374 frames (12 fps, 31.2 s) to `assets/sprites/npc-graffiti-artist-v3/`; the
+  new folder name also busts the runtime frame cache. `v3_review/` gets
+  `contact.png`, `metrics.json` and, with `--gif`, `preview.gif`. The v2
+  frames were removed from `assets/`; v1/v2 builders stay as history.
+- **Check:** `python _dev/graffiti_npc_acceptance.py` (stroke-by-stroke reveal,
+  mist present only while spraying, colour order, full-body motion, feet on 116).
+
