@@ -1,6 +1,7 @@
 import { sourceBox } from '../src_scroll/source-visuals.js';
 import { HERO_SIZE, HERO_FEET_Y } from '../src_scroll/hero-render.js';
 import { npcGeometry } from '../src_scroll/npc-geometry.js';
+import { ENFORCER_GEOMETRY } from './enforcer-geometry.js';
 // selection.js — tracks what is currently selected in the editor.
 //
 // Selection covers every kind of level content:
@@ -268,8 +269,8 @@ export function boundingRect(kind, ref) {
   if (kind === 'checkpoint') return { x: ref.x - 22, y: ref.y - 56, w: 44, h: 56 };
   // Enemy: x,y = top-left. w/h NOT in JSON — derive from type to match runtime class.
   if (kind === 'enemy') {
-    const ew = ref.type === 'patrol' ? 20 : ['drone', 'sky-sentry'].includes(ref.type) ? 40 : ref.type === 'wheel-drone' ? 38 : 22;
-    const eh = ref.type === 'patrol' ? 26 : ['drone', 'sky-sentry'].includes(ref.type) ? 36 : ref.type === 'wheel-drone' ? 34 : 24;
+    const ew = ref.type === 'patrol' ? 20 : ['drone', 'sky-sentry'].includes(ref.type) ? 40 : ref.type === 'wheel-drone' ? 38 : ref.type === 'enforcer' ? ENFORCER_GEOMETRY.W : 22;
+    const eh = ref.type === 'patrol' ? 26 : ['drone', 'sky-sentry'].includes(ref.type) ? 36 : ref.type === 'wheel-drone' ? 34 : ref.type === 'enforcer' ? ENFORCER_GEOMETRY.H : 24;
     return { x: ref.x, y: ref.y, w: ew, h: eh };
   }
   // Platform: x,y = top-left. w/h explicit or defaulted to match MovingPlatform class.

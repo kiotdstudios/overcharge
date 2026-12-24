@@ -24,6 +24,7 @@ import {
 import * as Actions from './actions.js';
 import * as History from './history.js';
 import * as Selection from './selection.js';
+import { ENFORCER_GEOMETRY } from './enforcer-geometry.js';
 
 // Convert a mouse event into canvas-INTERNAL (backing-store) pixel coords.
 //
@@ -757,7 +758,9 @@ function _reanchorGameplay(origPositions) {
       switch:      { w: 22, h: 22 },
       checkpoint:  { w: 0,  h: 0  },
       crate:       { w: ref.w ?? 32, h: ref.h ?? 32 },
-      enemy:       { w: ref.type === 'wheel-drone' ? 38 : ref.type === 'patrol' ? 20 : 22, h: ref.type === 'wheel-drone' ? 34 : ref.type === 'patrol' ? 26 : 24 },
+      enemy:       ref.type === 'enforcer'
+                     ? { w: ENFORCER_GEOMETRY.W, h: ENFORCER_GEOMETRY.H }
+                     : { w: ref.type === 'wheel-drone' ? 38 : ref.type === 'patrol' ? 20 : 22, h: ref.type === 'wheel-drone' ? 34 : ref.type === 'patrol' ? 26 : 24 },
       playerStart: { w: 20, h: 30 },
     }[kind];
     if (!dims) continue;

@@ -1,0 +1,792 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for load fidelity in `_dev/enforcer_core.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798130227988
+    },
+    "2.5 Write property test for sight in `_dev/enforcer_core.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798130897147
+    },
+    "3.2 Write property test for the patrol range in `_dev/enforcer_motion.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131080663
+    },
+    "3.4 Write property test for Obstacles and ledges in `_dev/enforcer_motion.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131308677
+    },
+    "4.4 Write property test for the shield rule in `_dev/enforcer_combat.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131421477
+    },
+    "3.5 Write property test for the transition table in `_dev/enforcer_motion.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131471127
+    },
+    "4.5 Write property test for defeat payout in `_dev/enforcer_combat.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131586479
+    },
+    "3.6 Write property test for standing still in `_dev/enforcer_motion.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131588261
+    },
+    "4.6 Write property test for contact in `_dev/enforcer_combat.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131761718
+    },
+    "3.7 Write property test for the rush end reason in `_dev/enforcer_motion.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131793819
+    },
+    "5.2 Write property test for the checkpoint round trip in `_dev/enforcer_checkpoint.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798131868992
+    },
+    "9.6 Write the Builder suite `_dev/enforcer_builder.mjs`": {
+      "status": "passed",
+      "lastRunTimestamp": 1798134088743
+    }
+  },
+  "executionHistory": {
+    "1.1 Create or reuse the seeded generator `_dev/support/prng.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940054
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091978735
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798092271246
+      }
+    ],
+    "2.1 Create `src_scroll/enforcer.js` with `ENFORCER`, `normaliseFacing` and the `Enforcer` constructor": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940184
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091990152
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798092272235
+      }
+    ],
+    "2.3 Load the Enforcer in `src_scroll/level.js`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940272
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130166870
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130678871
+      }
+    ],
+    "2.4 Add `isFrontHit`, `seesPlayer` and `obstacleAhead` to `src_scroll/enforcer.js`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940354
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130179198
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130679874
+      }
+    ],
+    "3.1 Implement gravity and the patrol step in `Enforcer.update`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940478
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130701036
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131003868
+      }
+    ],
+    "3.3 Implement wind-up, rush, stagger and recover in `Enforcer.update`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940559
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131024041
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131147942
+      }
+    ],
+    "4.1 Implement `Enforcer.hit(level, source)`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940659
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131167695
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131331555
+      }
+    ],
+    "4.2 Pass the hit source from player melee and bolts": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940730
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131174298
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131332858
+      }
+    ],
+    "4.3 Implement `Enforcer.tryContact(player, level)`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940777
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131349750
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131490892
+      }
+    ],
+    "5.1 Add `Enforcer.snapshotCombat()` and reset events on restore": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940829
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131504606
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131610173
+      }
+    ],
+    "6. Checkpoint: runtime core": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940878
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798132067899
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798132144570
+      }
+    ],
+    "7.1 Generate the east-facing key pose from MIOR sheet entry 12": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940923
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798092002528
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130155625
+      }
+    ],
+    "7.2 Generate the animations from the approved key pose": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091940967
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130199772
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130681741
+      }
+    ],
+    "7.3 Export the frames into `assets/sprites/enforcer/<animation>/frame_NNN.png`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941013
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130715781
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131005396
+      }
+    ],
+    "8.1 Implement `Enforcer.draw(ctx)`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941089
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798132926964
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133149219
+      }
+    ],
+    "8.2 Wire the events to juice and audio": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941131
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133165527
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133540463
+      }
+    ],
+    "9.1 Add the Enforcer to `assets/ASSET_MANIFEST.json`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941176
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798132934357
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133150030
+      }
+    ],
+    "9.2 Add the button, spawn and inspector in `editor/editor.html` and `editor/main.js`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941220
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133175939
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133541165
+      }
+    ],
+    "9.3 Draw and size the Enforcer in the Builder": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941266
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133557543
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133822657
+      }
+    ],
+    "9.4 Update `_dev/enemy_builder.mjs` for three placeable enemies": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941310
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133567070
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133823498
+      }
+    ],
+    "9.5 Re-version the editor": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941363
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133832780
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798134114523
+      }
+    ],
+    "10.1 Run the browser proof through the Builder test path": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941430
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798134133584
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798135273773
+      }
+    ],
+    "10.2 Run the full suite and the scope checks": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941485
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798135283758
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798135449940
+      }
+    ],
+    "10.3 Update `KIRO_STATUS.md`, commit by file name and push": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941530
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798135471923
+      }
+    ],
+    "11. Final checkpoint": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091941576
+      }
+    ],
+    "2.2 Write property test for load fidelity in `_dev/enforcer_core.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091947513
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130187372
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130681355
+      }
+    ],
+    "2.5 Write property test for sight in `_dev/enforcer_core.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091948544
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130725673
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131005613
+      }
+    ],
+    "3.2 Write property test for the patrol range in `_dev/enforcer_motion.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091949469
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131031940
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131148936
+      }
+    ],
+    "3.4 Write property test for Obstacles and ledges in `_dev/enforcer_motion.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091950663
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131184250
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131333454
+      }
+    ],
+    "3.5 Write property test for the transition table in `_dev/enforcer_motion.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091952035
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131362727
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131492002
+      }
+    ],
+    "3.6 Write property test for standing still in `_dev/enforcer_motion.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091952533
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131511180
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131612120
+      }
+    ],
+    "3.7 Write property test for the rush end reason in `_dev/enforcer_motion.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091954090
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131627741
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131890414
+      }
+    ],
+    "3.8 Write movement examples in `_dev/enforcer_motion.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091955017
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131904201
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798132056451
+      }
+    ],
+    "4.4 Write property test for the shield rule in `_dev/enforcer_combat.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091956600
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131371659
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131492470
+      }
+    ],
+    "4.5 Write property test for defeat payout in `_dev/enforcer_combat.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091957231
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131518931
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131611301
+      }
+    ],
+    "4.6 Write property test for contact in `_dev/enforcer_combat.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091958874
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131636197
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131891399
+      }
+    ],
+    "4.7 Write combat examples in `_dev/enforcer_combat.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091959464
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131915682
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798132057345
+      }
+    ],
+    "5.2 Write property test for the checkpoint round trip in `_dev/enforcer_checkpoint.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091960431
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131645878
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131892962
+      }
+    ],
+    "7.4 Write the art audit suite `_dev/enforcer_assets.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091961384
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131039859
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131149989
+      }
+    ],
+    "8.3 Write drawing and feedback examples in `_dev/enforcer_draw.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091962389
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133579336
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133821677
+      }
+    ],
+    "9.6 Write the Builder suite `_dev/enforcer_builder.mjs`": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798091963192
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133847371
+      },
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798134115071
+      }
+    ],
+    "1. Shared test support": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798092271341
+      }
+    ],
+    "2. Enforcer runtime core": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798130679989
+      }
+    ],
+    "7. Art with PixelLab": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131005482
+      }
+    ],
+    "3. Movement and states": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131148026
+      }
+    ],
+    "4. Combat": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131490963
+      }
+    ],
+    "5. Checkpoints": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798131610262
+      }
+    ],
+    "8. Drawing and feedback": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798133540656
+      }
+    ],
+    "9. Builder placement": [
+      {
+        "executionId": "87430d80-efa7-428d-9f2c-f36b9b814c25",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798134114606
+      }
+    ]
+  }
+}

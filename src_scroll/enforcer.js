@@ -26,6 +26,15 @@ export const ENFORCER = Object.freeze({
   DRAW_SIZE: 104,   // px square the 128 art is drawn into: idle ~120 rows -> ~98 px, 1.5x the hero's ~65.6 px
   FEET_ANCHOR: 126 / 128, // (lowest opaque row 125 across idle+walk + 1) / 128, see assets/sprites/enforcer/README.md
   EVENTS_MAX: 8,
+  // Drawing only (task 8.1). The art's body centre sits 2 source px east of the
+  // frame centre (idle x 34-98 of 128, README "Anchor and size"); that is 1.6
+  // screen px, rounded to 2 so the frame stays on whole pixels. Negative = back
+  // toward his centre; it is in facing-relative space, so the mirror keeps it.
+  ART_OFFSET_X: -2,
+  SHIELD_X: 26,     // screen px from his centre to the shield's front edge (idle bbox right edge 98)
+  BASH_TIME: 0.3,   // bashT set by tryContact; the bash anim plays over it
+  BLOCK_FX_TIME: 0.15, // blockFxT set by a blocked hit
+  DEATH_HOLD: 0.4,  // s the last death frame stays (fading out) before he stops drawing
 });
 
 // -1 for any negative number (or numeric string), +1 for everything else.
@@ -118,6 +127,7 @@ export class Enforcer {
     this.blockFxT    = 0;
     this.drops       = [{ type: 'charge', value: ENFORCER.DROPS }];
     this.events      = []; // drained by juice.observe()
+    this._moved      = false; // drawing only, see update()
   }
 
   get cx() { return this.x + this.w / 2; }
@@ -141,12 +151,16 @@ export class Enforcer {
     this._hitFlash  = Math.max(0, this._hitFlash - dt);
     this.bashT      = Math.max(0, this.bashT - dt);
     this.blockFxT   = Math.max(0, this.blockFxT - dt);
+    const x0 = this.x;
     let remaining = Math.min(dt, 0.25);
     while (remaining > 0) {
       const h = Math.min(remaining, 1 / 120);
       remaining -= h;
       this._step(h, level, player);
     }
+    // Drawing only: patrol shows walk when he moved this frame, idle when he
+    // stood (boxed in, speed 0). Not in the snapshot; it is rewritten every frame.
+    this._moved = this.x !== x0;
   }
 
   // One sub-step: gravity and landing, the pending back-hit turn, then the
@@ -289,7 +303,7 @@ export class Enforcer {
     const front = isFrontHit(this, source);
     if (front && this.mode !== 'stagger') {
       this._emit('enforcer-block', { x: this.facing > 0 ? this.x + this.w : this.x });
-      this.blockFxT = 0.15;
+      this.blockFxT = ENFORCER.BLOCK_FX_TIME;
       return 'blocked';
     }
     this.hp = Math.max(0, this.hp - 1);
@@ -330,13 +344,75 @@ export class Enforcer {
     player.stun(STUN_DURATION, dir * ENFORCER.KNOCKBACK);
     player.scatter(level);
     this._cooldown = STUN_COOLDOWN;
-    this.bashT = 0.3;
+    this.bashT = ENFORCER.BASH_TIME;
     this._emit('enforcer-bash', { dir });
     if (this.mode === 'rush') this._setMode('recover');
   }
 
-  // Safe no-op stub so Level loading cannot crash; a later task fills it in.
-  draw(ctx) {}
+  // World-space draw, called by Level.draw for every enemy, dead or alive
+  // (Req 4.4, 7.2, 7.5, 7.8, 8.5, 10.3, 10.5, 10.6, 10.8). The animation is
+  // chosen by enforcerAnimFrame(). Origin = his feet centre; west mirrors the
+  // east-facing art. Frames that have not loaded draw a placeholder box.
+  draw(ctx) {
+    const pick = enforcerAnimFrame(this);
+    if (!pick) return; // death played and held: stop drawing (Req 7.5)
+    const S = ENFORCER.DRAW_SIZE;
+    const img = enforcerFrames(pick.anim)[pick.frame];
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.translate(Math.round(this.cx), Math.round(this.y + this.h));
+    if (this.facing < 0) ctx.scale(-1, 1); // local +x = facing side from here on
+    if (pick.alpha < 1) ctx.globalAlpha = pick.alpha;
+    // Hit flash, same flicker as drawBody in city-drones.js (Req 7.2). update()
+    // stops counting _hitFlash down once he is dead, so time it from deathT.
+    const flashing = this.alive ? this._hitFlash > 0 : this.deathT < ENFORCER.HIT_FLASH;
+    if (flashing) ctx.globalAlpha = pick.alpha * (.55 + .45 * Math.cos(this._t * 40));
+    if (img && img.complete && img.naturalWidth) {
+      ctx.drawImage(img, -S / 2 + ENFORCER.ART_OFFSET_X, -S * ENFORCER.FEET_ANCHOR, S, S);
+    } else {
+      // Placeholder (Req 10.6): dark grey collision box, red stripe on the facing side.
+      ctx.fillStyle = '#3b3a44';
+      ctx.fillRect(-this.w / 2, -this.h, this.w, this.h);
+      ctx.fillStyle = '#e0303a';
+      ctx.fillRect(this.w / 2 - 5, -this.h, 5, this.h);
+    }
+    ctx.globalAlpha = 1;
+    // Wind-up glow (Req 4.4): two additive red ellipses over his body, pulsing
+    // with 0.35 + 0.35*sin(_t*30). Pure canvas, no offscreen tint buffer: it
+    // also lights the background just around him, which reads as a glow.
+    if (this.alive && this.mode === 'windup') {
+      const a = 0.35 + 0.35 * Math.sin(this._t * 30);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#ff2a1a';
+      ctx.globalAlpha = a * 0.45;
+      ctx.beginPath(); ctx.ellipse(0, -S * 0.45, 30, 50, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = a * 0.55;
+      ctx.beginPath(); ctx.ellipse(0, -S * 0.42, 20, 36, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+    // Block spark at the shield's front edge, chest height, shrinking over
+    // blockFxT (juice adds its own sparks from the enforcer-block event).
+    if (this.alive && this.blockFxT > 0) {
+      const k = Math.min(1, this.blockFxT / ENFORCER.BLOCK_FX_TIME);
+      const sx = ENFORCER.SHIELD_X, sy = -(this.h - ENFORCER.CHEST_Y), r = Math.round(2 + 6 * k);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = k;
+      ctx.fillStyle = '#7fe8ff';
+      ctx.fillRect(sx - r, sy - 1, r * 2, 2);
+      ctx.fillRect(sx - 1, sy - r, 2, r * 2);
+      ctx.fillStyle = '#fffbe0';
+      ctx.fillRect(sx - 2, sy - 2, 4, 4);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    // HP bar, same as drawBody in city-drones.js (Req 7.8).
+    if (this.alive && this.hp < this.maxHp) {
+      ctx.fillStyle = '#24162f'; ctx.fillRect(this.x, this.y - 10, this.w, 3);
+      ctx.fillStyle = '#e05d93'; ctx.fillRect(this.x, this.y - 10, this.w * this.hp / this.maxHp, 3);
+    }
+  }
 
   // Checkpoint fields on top of the shared enemy snapshot in Level.snapshot,
   // which already stores x, y, vx, hp, alive, _cooldown, _hitFlash, _t
@@ -369,3 +445,63 @@ export const ENFORCER_ANIMS = Object.freeze({
   hit:    Object.freeze({ frames: 6, fps: 16, loop: false }),
   death:  Object.freeze({ frames: 8, fps: 10, loop: false }),
 });
+
+export function enforcerFramePath(anim, i) {
+  return `assets/sprites/enforcer/${anim}/frame_${String(i).padStart(3, '0')}.png`;
+}
+
+// Frames per animation, built on first use (from draw), never at import time,
+// so Node suites can import this module without an Image stub.
+const _frames = new Map();
+export function enforcerFrames(anim) {
+  let list = _frames.get(anim);
+  if (!list) {
+    list = Array.from({ length: ENFORCER_ANIMS[anim].frames }, (_, i) => {
+      const img = new Image();
+      img.src = enforcerFramePath(anim, i);
+      return img;
+    });
+    _frames.set(anim, list);
+  }
+  return list;
+}
+
+// Looping frame from a running clock, or a one-shot frame from the time since
+// it started, held on its last frame.
+function loopFrame(anim, t) {
+  const a = ENFORCER_ANIMS[anim];
+  return Math.floor(Math.max(0, t) * a.fps) % a.frames;
+}
+function onceFrame(anim, elapsed) {
+  const a = ENFORCER_ANIMS[anim];
+  return Math.min(a.frames - 1, Math.floor(Math.max(0, elapsed) * a.fps));
+}
+
+// Pure: which animation and frame draw(ctx) shows for Enforcer `e`, plus the
+// alpha for the death fade. Returns null when nothing is drawn. First match:
+//   dead      -> death, once from deathT; the last frame stays DEATH_HOLD s
+//                fading out, then null (Req 7.5)
+//   bashT > 0 -> bash, once over BASH_TIME (Req 8.5)
+//   stagger   -> hit, played once from modeT and held on its last frame (Req 10.8)
+//   _hitFlash -> hit, once over HIT_FLASH
+//   windup    -> windup, once from modeT, held (f004-f007 are the hold)
+//   rush      -> rush, loop on _t
+//   patrol    -> walk, loop on _t; idle when he did not move this frame
+//   recover   -> idle, loop on _t
+export function enforcerAnimFrame(e) {
+  if (!e.alive) {
+    const t = Math.max(0, e.deathT);
+    const a = ENFORCER_ANIMS.death;
+    const played = a.frames / a.fps;
+    if (t >= played + ENFORCER.DEATH_HOLD) return null;
+    const alpha = t <= played ? 1 : 1 - (t - played) / ENFORCER.DEATH_HOLD;
+    return { anim: 'death', frame: onceFrame('death', t), alpha };
+  }
+  if (e.bashT > 0) return { anim: 'bash', frame: onceFrame('bash', ENFORCER.BASH_TIME - e.bashT), alpha: 1 };
+  if (e.mode === 'stagger') return { anim: 'hit', frame: onceFrame('hit', e.modeT), alpha: 1 };
+  if (e._hitFlash > 0) return { anim: 'hit', frame: onceFrame('hit', ENFORCER.HIT_FLASH - e._hitFlash), alpha: 1 };
+  if (e.mode === 'windup') return { anim: 'windup', frame: onceFrame('windup', e.modeT), alpha: 1 };
+  if (e.mode === 'rush') return { anim: 'rush', frame: loopFrame('rush', e._t), alpha: 1 };
+  if (e.mode === 'patrol' && e._moved) return { anim: 'walk', frame: loopFrame('walk', e._t), alpha: 1 };
+  return { anim: 'idle', frame: loopFrame('idle', e._t), alpha: 1 };
+}

@@ -173,49 +173,49 @@ Rules that apply to every task:
     - The lowest opaque row of the idle and walk frames matches `FEET_ANCHOR` within 2 px.
     - _Requirements: 10.2, 10.4, 10.5_
 
-- [ ] 8. Drawing and feedback
-  - [~] 8.1 Implement `Enforcer.draw(ctx)`
+- [x] 8. Drawing and feedback
+  - [x] 8.1 Implement `Enforcer.draw(ctx)`
     - Load the frames once per animation into a module-level `Map`.
     - Choose the animation per the design table: death plays once and then nothing is drawn; bash; stagger holds the last hit frame; hit; windup; rush; walk; idle.
     - Mirror with `scale(-1,1)` when `facing < 0`, and anchor his feet at the bottom of the box.
     - Draw the wind-up red pulse, the hit-flash flicker and the HP bar (while alive and `hp < maxHp`).
     - If a frame is missing, draw the placeholder box with a red stripe on the facing side.
     - _Requirements: 4.4, 7.2, 7.5, 7.8, 8.5, 10.3, 10.5, 10.6, 10.8_
-  - [~] 8.2 Wire the events to juice and audio
+  - [x] 8.2 Wire the events to juice and audio
     - `src_scroll/juice.js` `observe`: for each enemy with an `events` array, emit each event by name. Add `sparks` for block and impact, and `shake(1.5, 0.12)` for impact. Then clear the array.
     - `src_scroll/audio.js`: add `enforcer-windup`, `enforcer-block`, `enforcer-impact` and `enforcer-bash` to `SOUNDS`, at low volumes like the existing recipes.
     - _Requirements: 4.5, 5.3, 6.4_
-  - [~]* 8.3 Write drawing and feedback examples in `_dev/enforcer_draw.mjs`
+  - [x]* 8.3 Write drawing and feedback examples in `_dev/enforcer_draw.mjs`
     - Use a fake 2D context that records calls.
     - Check the animation choice for each state, including the held stagger frame.
     - Check the west mirror, the placeholder when images are unloaded, the HP bar only below max, and that the death animation stops drawing after its last frame.
     - Check that juice emits each of the 4 events exactly once and then clears them.
     - _Requirements: 4.5, 5.3, 6.4, 7.5, 7.8, 8.5, 10.3, 10.6, 10.8_
 
-- [ ] 9. Builder placement
-  - [~] 9.1 Add the Enforcer to `assets/ASSET_MANIFEST.json`
+- [x] 9. Builder placement
+  - [x] 9.1 Add the Enforcer to `assets/ASSET_MANIFEST.json`
     - `id: "enforcer"`, `name: "Enforcer"`, `category: "enemy"`.
     - Tags `["enemy","mior","enforcer","spawn"]`, idle frame 000 as `path`, the real frame size, `spawnsKind: "enforcer"`.
     - `boundingRect` 30x46, `generation.eligible: false`, and anchor notes.
     - _Requirements: 11.1_
-  - [~] 9.2 Add the button, spawn and inspector in `editor/editor.html` and `editor/main.js`
+  - [x] 9.2 Add the button, spawn and inspector in `editor/editor.html` and `editor/main.js`
     - Add the `spawn-enforcer` "+ Enforcer" button after "+ Wheel Drone".
     - Add a `_doSpawn` branch: grid-snapped `x`, ground-snapped `y` for height 46, `patrolLeft: px-64`, `patrolRight: px+64+30`, `speed: 45`, `facing: 1`. Add the new kind to `kindMap` and to the spawn button list.
     - Enemy inspector: add the enforcer colour, plus a `facing` number field shown for `type === 'enforcer'`.
     - Update the spawn-kind comment.
     - _Requirements: 11.2, 11.3, 11.4, 11.9, 11.10_
-  - [~] 9.3 Draw and size the Enforcer in the Builder
+  - [x] 9.3 Draw and size the Enforcer in the Builder
     - `editor/renderer.js` `_drawEnemies`: 30x46 size. Draw the idle frame 000 with the runtime `DRAW_SIZE` and `FEET_ANCHOR`, mirrored when `facing < 0`, plus the patrol range line and the label `ENFORCER`.
     - `editor/selection.js` and `editor/tools.js`: the width and height lookups return 30x46 for `enforcer`.
     - _Requirements: 11.5, 11.6_
-  - [~] 9.4 Update `_dev/enemy_builder.mjs` for three placeable enemies
+  - [x] 9.4 Update `_dev/enemy_builder.mjs` for three placeable enemies
     - The enemy category has exactly 3 entries: Enforcer, Sky Sentry and Wheel Drone.
     - Frame checks use each entry's own folder and declared size.
     - _Requirements: 11.1, 12.3_
-  - [~] 9.5 Re-version the editor
+  - [x] 9.5 Re-version the editor
     - Run `node scripts/version_editor.mjs` after all editor JS edits, and commit the hash file it writes.
     - _Requirements: 11.2_
-  - [~]* 9.6 Write the Builder suite `_dev/enforcer_builder.mjs`
+  - [x]* 9.6 Write the Builder suite `_dev/enforcer_builder.mjs`
     - Examples:
       - the Manifest entry fields;
       - the button in `editor.html`;
@@ -228,7 +228,7 @@ Rules that apply to every task:
     - _Requirements: 11.3, 11.4, 11.6, 11.9, 11.10_
 
 - [ ] 10. Integration and proof
-  - [~] 10.1 Run the browser proof through the Builder test path
+  - [x] 10.1 Run the browser proof through the Builder test path
     - Use a Test level kept in localStorage (`overcharge.testLevel`, `?test=1`), never a level file. Drive it with the `_kiro_tools` Playwright scripts.
     - Take screenshots of:
       - patrol;
@@ -243,11 +243,11 @@ Rules that apply to every task:
       - the Builder preview with label and patrol line.
     - Open each screenshot and check it, then put them in front of Chief.
     - _Requirements: 4.4, 10.1, 11.5, 11.8_
-  - [~] 10.2 Run the full suite and the scope checks
+  - [x] 10.2 Run the full suite and the scope checks
     - `node _dev/run_all.mjs > file 2>&1` must show 0 failed.
     - `git diff --name-only` must show nothing under `src_scroll/levels/`, and `hero-mechanics.json` and `assets.zip` must be unstaged.
     - _Requirements: 12.1, 12.2, 12.3, 12.4_
-  - [~] 10.3 Update `KIRO_STATUS.md`, commit by file name and push
+  - [-] 10.3 Update `KIRO_STATUS.md`, commit by file name and push
     - The status entry covers what shipped, the PixelLab generations used, the open question on the back-hit turn (Req 6.5), and how to switch it off.
     - Push with `git push origin agent/orcha-gameplay`. The report ends with `KIRO_STATUS.md UPDATED: YES / COMMIT: <SHA> / PUSHED: YES`.
     - _Requirements: 12.4_

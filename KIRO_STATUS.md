@@ -2511,3 +2511,37 @@ Aki is removing the relay beacon and moving it to Level 7 (not sold on it for Le
 
 ### Still open
 Exit signpost (Chief picks), the fork question, everything in the roadmap's finish list. The workflow for it is in `.kiro/specs/level1-finish/`.
+
+## Enforcer unit (spec enforcer-unit)
+
+### Chief's ask
+A shielded Enforcer enemy from the MIOR sheet (entry 12): blocks hits from the front, rushes the player, and can be placed from the Builder. Spec, design and task list in `.kiro/specs/enforcer-unit/`.
+
+### CONFIRMED: what shipped
+- **Runtime enemy:** new enemy `type: "enforcer"` in `src_scroll/enforcer.js`.
+  - Shield blocks K (melee) and L (bolt) hits from the front unless he is staggered. Hits from behind land.
+  - 4 HP. Drops 3 charge.
+  - Sees the player when the player is ahead of him, within 192 px, on his floor (feet within 16 px) and with a clear line.
+  - 0.6 s red wind-up, then a rush at 260 px/s for up to 256 px.
+  - A rush that ends in a wall, ledge, crate or closed gate staggers him for 1.2 s with the guard down. Otherwise he recovers for 0.5 s. Rush cooldown 1.0 s.
+  - Touching him stuns the player, with 420 knockback and a charge scatter.
+  - Checkpoints snapshot and restore his state.
+  - Sounds (`enforcer-windup`, `enforcer-block`, `enforcer-impact`, `enforcer-bash`) and sparks/shake go through juice events.
+  - K melee and L bolts now pass the hit source (`hit(level, {x, dirX})`). The other enemies ignore it.
+- **Art:** `assets/sprites/enforcer/` (idle 4, walk 6, windup 8, rush 8, bash 8, hit 6, death 8 frames; 128 x 128; east only, mirrored for west). Key pose: PixelLab candidate 3, approved by Chief.
+- **PixelLab generations used: 36** (9 key pose + 27 animations).
+- **Builder:** palette entry (manifest id `enforcer`) and a "+ Enforcer" button. Placement snaps to the grid and the ground, with a ±64 px patrol, speed 45, facing 1. New `facing` field in the inspector (-1 west, 1 east). Sprite preview with an ENFORCER label, 30 x 46 selection box. The geometry copy in `editor/enforcer-geometry.js` is asserted equal to the runtime by `_dev/enforcer_builder.mjs`.
+- **No level files changed.** He is not placed in any level; Chief places him.
+- **Tests:** new suites `prng_selfcheck`, `enforcer_core`, `enforcer_motion`, `enforcer_combat`, `enforcer_checkpoint`, `enforcer_assets`, `enforcer_draw`, `enforcer_builder` (12 properties, 200 seeded cases each); `enemy_builder` updated.
+- **Full run (`_dev/run_all.mjs`): 3633 passed, 6 failed across 95 suites.** All 6 failures are pre-existing and come from Chief's Builder saves of `level3.json`: `aki27_charge_defaults` 1 (generator charge 20), `drone_sensing` 2, `parity_regression` 4 (one wheel drone and three sky sentries floating 8 to 70 px). The same 6 fail on upstream tip `622b4fb` without the Enforcer code. Not fixed, because Chief owns the level files. This means Req 12.3 (0 failed) is not met by the repo as a whole.
+- **Browser proof:** `C:\Users\diepowel\Documents\_kiro_tools\enforcer\proof\PROOF.md` and `proof_sheet.png`. Every rule above was observed in the real game through the Builder test path (Test level in localStorage, no level file).
+
+### RECOMMENDED (built, Chief can overturn)
+1. **Back-hit turn (Req 6.5):** after a hit from behind while patrolling, he turns to face you 0.3 s later. Built ON. To switch it off, set `TURN_ON_BACK_HIT: false` in the `ENFORCER` object at the top of `src_scroll/enforcer.js`. Seen in the proof: next to a wall he turns, then the wall turns him back, so he twitches.
+2. **MIOR chevron on the shield:** the plain shield shipped. A hand-painted chevron version for comparison is at `_kiro_tools\enforcer\chevron\compare_plain_vs_chevron_x4.png`. It is faint at game size and would need 2 px strokes.
+
+### OPEN for Chief
+1. Keep the back-hit turn on or switch it off (see above).
+2. Plain shield or chevron.
+3. Polish notes from the proof: the wind-up red glow is a big ellipse over his whole body; the impact spark is small; knockback only carries the player about 27 px because player movement damps it; the "[K] MELEE" prompt overlaps his chest; the Builder patrol dashed line is hard to see on the floor edge.
+4. `level3.json`: the floating enemies and the generator charge behind the 6 failing tests (Chief's file).

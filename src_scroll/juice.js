@@ -235,6 +235,20 @@ export function createJuice(opts = {}) {
                          chargeJumpCount: 0,
                          absorbOn: false, chargeOn: false, absorbRate: 0, chargeRate: 0 };
     }
+    // Enemies that push their own events (the Enforcer): emit each by name for the audio bus, add the
+    // matching effect, then clear the list. Emitting does not depend on `enabled`; the effects do.
+    for (const e of level.enemies || []) {
+      if (!Array.isArray(e.events) || !e.events.length) continue;
+      const facing = e.facing < 0 ? -1 : 1;
+      for (const ev of e.events) {
+        emit(ev.name, ev);
+        const out = (ev.dir ?? facing) < 0 ? Math.PI : 0;       // out of the shield, toward the facing side
+        if (ev.name === 'enforcer-block') sparks(ev.x, ev.y, out, 6);
+        else if (ev.name === 'enforcer-impact') { sparks(ev.x, ev.y, out + Math.PI, 12); shake(1.5, 0.12); }
+        else if (ev.name === 'enforcer-bash') dust(ev.x, (e.y ?? ev.y) + (e.h || 0), ev.dir || 0, 0.4);
+      }
+      e.events.length = 0;
+    }
     // landing / jumping
     if (!player.grounded) s.peakFall = Math.max(s.peakFall, player.vy || 0);
     if (player.grounded && !s.grounded) { landing(feetX, feetY, Math.max(s.vy, s.peakFall)); s.peakFall = 0; }
