@@ -755,7 +755,21 @@ async function _fetchRemoteSha(apiUrl, headers) {
     return { ok: true, sha: j.sha, content: j.content };
   }
   if (r.status === 404) return { ok: true, sha: null, content: null };
-  return { ok: false, message: `GitHub API error ${r.status} fetching SHA.` };
+  // Chief 2026-12-24: a dead token surfaced here as "GitHub API error 401 fetching SHA",
+  // because this GET is the first request of every save. Name the real cause.
+  const auth = _authFailureMessage(r.status);
+  if (auth) return { ok: false, message: auth };
+  return { ok: false, message: `GitHub API error ${r.status} reading the current version of the level.` };
+}
+
+// 401/403 mean the token, not the level, is the problem. Shared by the version
+// read and the write so a bad token reads the same at either step. Returns null
+// for any other status.
+function _authFailureMessage(status) {
+  if (status === 401) return 'Token rejected (401) — regenerate your PAT and update it with 🔑 TOKEN. Your edits are not lost.';
+  if (status === 403) return `GitHub refused access (403) — the token needs write access to ${_GH_REPO} ` +
+    '(classic: repo scope; fine-grained: Contents read and write), or the API rate limit was hit. Your edits are not lost.';
+  return null;
 }
 
 async function _doPut(apiUrl, headers, levelJson, levelNumber, sha) {
@@ -814,7 +828,8 @@ async function _pushLevelToGitHubOnce(levelJson, levelNumber, pat, retriesLeft) 
     return { ok: true, sha: sha7, message: `✓ Saved to ${_GH_BRANCH} (${sha7}) — Pages deployment pending` };
   }
 
-  if (r.status === 401) return { ok: false, message: 'Token rejected (401) — regenerate your PAT and update it with 🔑 TOKEN.' };
+  const auth = _authFailureMessage(r.status);
+  if (auth) return { ok: false, message: auth };
   if (r.status === 409) {
     // Retries exhausted or a genuine external change was detected above.
     // Do NOT overwrite. Keep local edits dirty and surface an explicit conflict.

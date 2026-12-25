@@ -383,10 +383,20 @@ console.log('\n[ Placement: grid alignment + grounding ]');
     // A hovering drone is SUPPOSED to float, and a moving platform legitimately
     // sits in mid-air. Recording the counts means a future reader can see they
     // were considered, not overlooked.
-    const drones = (L.enemies ?? []).filter(e => e.type === 'drone');
-    const ground = (L.enemies ?? []).filter(e => e.type !== 'drone');
-    for (const e of ground)
-      checkPlacement('enemies', e, e.w ?? 20, e.h ?? 26, `enemy ${e.id ?? e.type}`);
+    // 'sky-sentry' is the replacement for the legacy hovering 'drone' (level.js
+    // loads both as SkySentry), so it is exempt from grounding for the same reason.
+    const hovers = e => e.type === 'drone' || e.type === 'sky-sentry';
+    const drones = (L.enemies ?? []).filter(hovers);
+    // Enemy w/h are NOT stored in level JSON; the runtime class owns them (the
+    // Enforcer is 30x46, the Wheel Drone 38x34). Read them from the loaded
+    // Level so the grounding check uses the box the game actually stands on
+    // the floor, instead of assuming every enemy is 20x26.
+    const runtimeEnemies = new Level(L).enemies;
+    (L.enemies ?? []).forEach((e, i) => {
+      if (hovers(e)) return;
+      const rt = runtimeEnemies[i];
+      checkPlacement('enemies', e, e.w ?? rt?.w ?? 20, e.h ?? rt?.h ?? 26, `enemy ${e.id ?? e.type}`);
+    });
     check(true,
       `${filename}: ${drones.length} drone(s) and ${(L.platforms ?? []).length} platform(s) exempt from grounding by design`);
   }
