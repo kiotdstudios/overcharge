@@ -1,7 +1,7 @@
 // Electrical objects: sources, gates, switches, pickups
 import { ABSORB_RADIUS, INTERACT_RADIUS, PICKUP_GRAVITY, PICKUP_LIFETIME, TILE } from './constants.js';
 import { drawSparks, drawGlowRect, drawText } from './render.js';
-import { drawHvac, sourceBox, drawSourceReaction, drawStreetlightPool, drawStreetlightMotes, isNightCityStreetlight } from './source-visuals.js';
+import { drawHvac, sourceBox, drawSourceReaction, drawStreetlightPool, isNightCityStreetlight } from './source-visuals.js';
 
 function dist(ax, ay, bx, by) {
   const dx = ax - bx, dy = ay - by;
@@ -166,7 +166,6 @@ export class ElectricalSource {
     const img = this._frames[Math.min(fi, this._frames.length - 1)];
     if (img && img.complete && img.naturalWidth > 0) {
       ctx.drawImage(img, b.dX, b.dY, b.dW, b.dH);
-      if (isNightCityStreetlight(this)) drawStreetlightMotes(ctx, this);
     } else {
       // Art not loaded yet. Draw a placeholder rather than nothing, so a broken sprite path
       // is visible in-game instead of an invisible-but-absorbable source, which would read
