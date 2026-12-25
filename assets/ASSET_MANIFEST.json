@@ -1789,9 +1789,9 @@
       "displayHeightPx": 60,
       "trim": {
         "x": 0.3203,
-        "y": 0.0859,
+        "y": 0.1016,
         "w": 0.3672,
-        "h": 0.875
+        "h": 0.8594
       },
       "notes": "Independent grounded adult NPC waiting near the shelter. 48-frame, 8-second idle loop at 6 fps (CODEX 04): four quiet beats around a fixed base pose, planted feet, no seam pop. Builder-placeable with optional dialogue.",
       "fps": 6,
@@ -1865,9 +1865,9 @@
       "displayHeightPx": 60,
       "trim": {
         "x": 0.2891,
-        "y": 0.0469,
+        "y": 0.0703,
         "w": 0.4219,
-        "h": 0.9141
+        "h": 0.8906
       },
       "notes": "Independent grounded commuter NPC with backpack, waiting at the bus stop. 48-frame, 8-second idle loop at 6 fps (CODEX 04): four quiet beats around a fixed base pose, planted feet, no seam pop. Builder-placeable with optional dialogue.",
       "fps": 6,
@@ -3162,11 +3162,12 @@
       "directions": null,
       "loop": true,
       "notes": "Ambient background NPC, dark navy coveralls, leaning against wall on a smoke break. IDLE loop: relaxed standing, subtle 1px breathing settle. Order 023 split this out of the old single blended loop; the raise/drag/exhale/lower motion now lives in npc_smoke_break_worker_a_smoke, played once by the ambient state machine in src_scroll/npc.js. Purely cosmetic: no collision, no AI, no gameplay interaction.",
+      "displayHeightPx": 60,
       "trim": {
         "x": 0.358,
-        "y": 0.1477,
+        "y": 0.2614,
         "w": 0.25,
-        "h": 0.7045
+        "h": 0.5966
       },
       "spawnsKind": "npc"
     },
@@ -3189,11 +3190,12 @@
       "directions": null,
       "loop": false,
       "notes": "One-shot smoke action for npc_smoke_break_worker_a: starts and ends on the same neutral pose as the idle loop (zero pop on either transition), raises cigarette, drags, exhales, lowers. Played once per ambient cycle by src_scroll/npc.js's idle->smoke->idle state machine, never looped. Not independently placeable (no spawnsKind), same convention as a greeting asset.",
+      "displayHeightPx": 60,
       "trim": {
         "x": 0.358,
-        "y": 0.1477,
+        "y": 0.2614,
         "w": 0.25,
-        "h": 0.7045
+        "h": 0.5966
       }
     },
     {
@@ -3214,11 +3216,12 @@
       "directions": null,
       "loop": true,
       "notes": "Ambient background NPC, gray/charcoal coveralls with cap, standing on a smoke break. IDLE loop: relaxed standing, subtle 1px breathing settle. Order 023 split this out of the old single blended loop; the raise/drag/exhale/lower motion now lives in npc_smoke_break_worker_b_smoke, played once by the ambient state machine in src_scroll/npc.js. Purely cosmetic: no collision, no AI, no gameplay interaction.",
+      "displayHeightPx": 60,
       "trim": {
         "x": 0.4091,
-        "y": 0.125,
+        "y": 0.25,
         "w": 0.2443,
-        "h": 0.7273
+        "h": 0.608
       },
       "spawnsKind": "npc"
     },
@@ -3252,9 +3255,9 @@
       ],
       "trim": {
         "x": 0.2118644068,
-        "y": 0.1610169492,
+        "y": 0.1695,
         "w": 0.4661016949,
-        "h": 0.7838983051
+        "h": 0.7712
       }
     },
     {
@@ -3276,11 +3279,12 @@
       "directions": null,
       "loop": false,
       "notes": "One-shot smoke action for npc_smoke_break_worker_b: starts and ends on the same neutral pose as the idle loop (zero pop on either transition), raises cigarette, drags, exhales, lowers. Played once per ambient cycle by src_scroll/npc.js's idle->smoke->idle state machine, never looped. Not independently placeable (no spawnsKind), same convention as a greeting asset.",
+      "displayHeightPx": 60,
       "trim": {
         "x": 0.4091,
-        "y": 0.125,
+        "y": 0.25,
         "w": 0.2443,
-        "h": 0.7273
+        "h": 0.608
       }
     },
     {
@@ -3861,11 +3865,12 @@
       "frame_count": 374,
       "fps": 12,
       "loop": true,
+      "displayHeightPx": 60,
       "trim": {
         "x": 0.2,
-        "y": 0.2,
+        "y": 0.2422,
         "w": 0.24,
-        "h": 0.70625
+        "h": 0.6641
       },
       "notes": "Full-body hooded graffiti artist in a transparent 374-frame, 12 fps loop (31.2 s). Every pose is generated (PixelLab PixMiniMax clips): he swaps cans from his bag, shakes the can with his whole body, raises it and paints with lunges, crouches and overhead reaches. The tag is painted stroke by stroke where the nozzle points, with a particle mist cone, overspray and running drips: cyan first, then violet, then amber; the finished piece fades during the opening can swap so the loop never hard-cuts. Place facing right against a wall with about 80px clear space to the right at scale 0.8. No collision or dialogue. Source clips, sequence and builder: _dev/graffiti_npc/v3_src, _dev/graffiti_npc/v3_sequence.json, _dev/build_graffiti_npc_v3.py."
     },

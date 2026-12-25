@@ -19,10 +19,14 @@ assert npc["assetId"] == asset["id"] and npc["facing"] == "right"
 assert npc["patrol"]["rangePx"] == 0
 assert npc["x"] == 1000 and npc["y"] == 480
 assert level["tiles"][15 * level["cols"] + npc["x"] // 32] != 0
+# He is a 60 px NPC like the others: the manifest's displayHeightPx sets his
+# size and the placement carries no scale override.
+assert asset["displayHeightPx"] == 60 and "scale" not in npc
+scale = asset["displayHeightPx"] / (asset["frame_height"] * asset["trim"]["h"])
 # The scaled painted strip lands on the filler wall at x=1034..1162.
-anchor_x = (asset["trim"]["x"] + asset["trim"]["w"] / 2) * asset["frame_width"] * npc["scale"]
-paint_left = npc["x"] + 138 * npc["scale"] - anchor_x
-paint_right = npc["x"] + 238 * npc["scale"] - anchor_x
+anchor_x = (asset["trim"]["x"] + asset["trim"]["w"] / 2) * asset["frame_width"] * scale
+paint_left = npc["x"] + 138 * scale - anchor_x
+paint_right = npc["x"] + 238 * scale - anchor_x
 assert 1034 <= paint_left < paint_right <= 1162, (paint_left, paint_right)
 
 assert sorted(p.name for p in directory.glob("*.png")) == [f"{i:03d}.png" for i in range(N)]
