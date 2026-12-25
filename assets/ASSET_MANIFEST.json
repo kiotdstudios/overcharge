@@ -1550,6 +1550,608 @@
       "notes": "Blue rooftop building tile at row 4 col 13, right building (c11-c13). 16x16px."
     },
     {
+      "id": "env_ncw_roof_l",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_roof_l.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Rooftop cap, left end: neon trim wraps the corner, brick pilaster below. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_roof_c",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_roof_c.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Rooftop cap, middle: neon trim + stone coping over the filler-wall brick. Use for floors and wide ledges. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_roof_r",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_roof_r.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Rooftop cap, right end. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_roof_c_drip",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_roof_c_drip.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Rooftop cap, middle variant with a teal leak under the coping. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_fill_l",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_fill_l.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Solid brick fill under a cap, left edge. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_fill_c",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_fill_c.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Solid brick fill under a cap. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_fill_r",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_fill_r.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Solid brick fill under a cap, right edge. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_slab_l",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_slab_l.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Thin one-row ledge, left end (cap on top, stone lip + purple underglow below). 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_slab_c",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_slab_c.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Thin one-row ledge, middle. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "env_ncw_slab_r",
+      "path": "assets/tilesets/night_city_wall/tiles/ncw_slab_r.png",
+      "category": "tile",
+      "tags": [
+        "tile",
+        "night_city_wall",
+        "rooftop"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "notes": "Night City Wall solid tile. Thin one-row ledge, right end. 32x32 at 1x, shares the filler-wall brick grid."
+    },
+    {
+      "id": "wall_ncw_wall_c_a",
+      "name": "Night City Wall - Wall, plain A",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_c_a.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_c_b",
+      "name": "Night City Wall - Wall, plain B",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_c_b.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_c_c",
+      "name": "Night City Wall - Wall, plain C",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_c_c.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_c_crack",
+      "name": "Night City Wall - Wall, cracked brick",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_c_crack.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_c_stain",
+      "name": "Night City Wall - Wall, teal grime stain",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_c_stain.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_c_glow",
+      "name": "Night City Wall - Wall, purple neon spill",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_c_glow.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_c_drip",
+      "name": "Night City Wall - Wall, leak drips",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_c_drip.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_l",
+      "name": "Night City Wall - Wall, left end (pilaster)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_l.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_r",
+      "name": "Night City Wall - Wall, right end (pilaster)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_r.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_top_c",
+      "name": "Night City Wall - Wall under a ledge (cast shadow)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_top_c.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_top_drip",
+      "name": "Night City Wall - Wall under a ledge, drips",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_top_drip.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_top_l",
+      "name": "Night City Wall - Wall under a ledge, left end",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_top_l.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_top_r",
+      "name": "Night City Wall - Wall under a ledge, right end",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_top_r.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_base_c",
+      "name": "Night City Wall - Wall base on the floor (grime + wet sheen)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_base_c.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_base_l",
+      "name": "Night City Wall - Wall base, left end",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_base_l.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_base_r",
+      "name": "Night City Wall - Wall base, right end",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_base_r.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_wall_shaft",
+      "name": "Night City Wall - Recessed shaft behind a ladder gap in a ledge",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_wall_shaft.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_stain_r0c0",
+      "name": "Night City Wall - Stain decal 2x2, piece row 0 col 0 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_stain_r0c0.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_stain_r0c1",
+      "name": "Night City Wall - Stain decal 2x2, piece row 0 col 1 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_stain_r0c1.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_stain_r1c0",
+      "name": "Night City Wall - Stain decal 2x2, piece row 1 col 0 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_stain_r1c0.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_stain_r1c1",
+      "name": "Night City Wall - Stain decal 2x2, piece row 1 col 1 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_stain_r1c1.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_glow_r0c0",
+      "name": "Night City Wall - Glow decal 2x2, piece row 0 col 0 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_glow_r0c0.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_glow_r0c1",
+      "name": "Night City Wall - Glow decal 2x2, piece row 0 col 1 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_glow_r0c1.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_glow_r1c0",
+      "name": "Night City Wall - Glow decal 2x2, piece row 1 col 0 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_glow_r1c0.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_glow_r1c1",
+      "name": "Night City Wall - Glow decal 2x2, piece row 1 col 1 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_glow_r1c1.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_leak_r0c0",
+      "name": "Night City Wall - Leak decal 1x2, piece row 0 col 0 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_leak_r0c0.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
+      "id": "wall_ncw_decal_leak_r1c0",
+      "name": "Night City Wall - Leak decal 1x2, piece row 1 col 0 (place the set together)",
+      "path": "assets/tilesets/night_city_wall/walls/ncw_decal_leak_r1c0.png",
+      "category": "wall",
+      "tags": [
+        "night_city_wall",
+        "wall",
+        "backdrop",
+        "noncolliding"
+      ],
+      "frame_width": 32,
+      "frame_height": 32,
+      "frame_count": 1,
+      "notes": "Back-wall piece, 32x32, snaps to the tile grid and draws behind tiles. Every piece shares one brick grid, so any piece sits next to any other with no gap or seam. No collision."
+    },
+    {
       "id": "prop_ncp_fuse_box",
       "spawnsKind": "source-prop",
       "path": "assets/objects/night-city-props/fuse-box/00.png",
@@ -3123,10 +3725,10 @@
         "ladder",
         "climbable"
       ],
-      "frame_width": 128,
-      "frame_height": 605,
+      "frame_width": 32,
+      "frame_height": 96,
       "frame_count": 1,
-      "notes": "Resizable climbable ladder (native art 128x605). Up/W climbs; Down/S descends. Place between upper and lower walkable surfaces; top needs a supporting tile to stand on."
+      "notes": "Resizable climbable ladder (native art 32x96 strip: top / body / feet; any height draws top + repeated body + feet at 1:1, see src_scroll/strip-art.js). Up/W climbs; Down/S descends. Place between upper and lower walkable surfaces; top needs a supporting tile to stand on."
     },
     {
       "id": "night_city_grapple_anchor",

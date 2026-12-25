@@ -1020,7 +1020,9 @@ export function placeAssetAt(asset, worldX, worldY) {
     w:    dims.w,
     h:    dims.h,
     snap,
-    tileLayer: 'front', // match the Builder preview until the author sends it behind tiles
+    // Wall pieces are a backdrop the tiles sit on, so they start behind the tiles; everything
+    // else matches the Builder preview until the author sends it behind tiles.
+    tileLayer: isWall ? 'back' : 'front',
   };
   // Persist modular-family tag so future placements and drag-moves can find
   // this piece's siblings without re-resolving the manifest.

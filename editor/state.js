@@ -105,6 +105,18 @@ export const TILE_ID_REGISTRY = Object.freeze({
   57: 'env_bt_bldg_r04_c11',
   58: 'env_bt_bldg_r04_c12',
   59: 'env_bt_bldg_r04_c13',
+  // Night City Wall (12-25): 32x32 1x-density rooftop cap / fill / thin-slab pieces that
+  // share the filler-wall brick grid, so walls and walkable tiles meet without a seam.
+  60: 'env_ncw_roof_l',
+  61: 'env_ncw_roof_c',
+  62: 'env_ncw_roof_r',
+  63: 'env_ncw_roof_c_drip',
+  64: 'env_ncw_fill_l',
+  65: 'env_ncw_fill_c',
+  66: 'env_ncw_fill_r',
+  67: 'env_ncw_slab_l',
+  68: 'env_ncw_slab_c',
+  69: 'env_ncw_slab_r',
 });
 // Reverse map (asset id â†’ tile value). Computed once at module load.
 const _TILE_REV_REGISTRY = Object.freeze(
@@ -419,7 +431,7 @@ export const state = {
   // and mart; in asset library on builder". The art was all on disk and in the manifest —
   // only the quick-filter chips were missing, so the four packs were reachable solely by
   // typing in the search box or by eyeballing the 20 entries under Buildings.
-  filter: { category: 'all', search: '', purpleCityOnly: false, purpleRooftopOnly: false, blueRooftopOnly: false, hvacOnly: false, nightCityRailOnly: false, electricOnly: false, neonRiseOnly: false, pipeOnly: false, traversalOnly: false, buildingOnly: false, warehouseOnly: false, coffeeBarOnly: false, apartmentOnly: false, martOnly: false, libraryOnly: false, electronicsOnly: false, checkpointOnly: false, chestOnly: false, npcOnly: false, litterOnly: false },
+  filter: { category: 'all', search: '', purpleCityOnly: false, purpleRooftopOnly: false, blueRooftopOnly: false, hvacOnly: false, nightCityRailOnly: false, electricOnly: false, neonRiseOnly: false, pipeOnly: false, traversalOnly: false, buildingOnly: false, warehouseOnly: false, coffeeBarOnly: false, apartmentOnly: false, martOnly: false, libraryOnly: false, electronicsOnly: false, nightCityWallOnly: false, checkpointOnly: false, chestOnly: false, npcOnly: false, litterOnly: false },
 
   // UI toggles
   showGrid: true,
@@ -586,7 +598,7 @@ export function manifestCategories() {
 // Background-category assets are excluded here â€” they appear in filteredBackgroundItems().
 export function filteredManifestItems() {
   if (!state.manifest) return [];
-  const { category, search, purpleCityOnly, purpleRooftopOnly, blueRooftopOnly, hvacOnly, nightCityRailOnly, electricOnly, neonRiseOnly, pipeOnly, traversalOnly, buildingOnly, warehouseOnly, coffeeBarOnly, apartmentOnly, martOnly, libraryOnly, electronicsOnly, checkpointOnly, chestOnly, npcOnly, litterOnly } = state.filter;
+  const { category, search, purpleCityOnly, purpleRooftopOnly, blueRooftopOnly, hvacOnly, nightCityRailOnly, electricOnly, neonRiseOnly, pipeOnly, traversalOnly, buildingOnly, warehouseOnly, coffeeBarOnly, apartmentOnly, martOnly, libraryOnly, electronicsOnly, nightCityWallOnly, checkpointOnly, chestOnly, npcOnly, litterOnly } = state.filter;
   const q = search.trim().toLowerCase();
   return state.manifest.items.filter(it => {
     // Hand-authored spawn assets stay available even when random generation
@@ -620,6 +632,8 @@ export function filteredManifestItems() {
     // folder but belongs under HVAC/Electric, rather than the terrain filter.
     if (purpleRooftopOnly && (it.category !== 'tile' || !/\/purple_rooftop\/tiles\//.test(it.path || ''))) return false;
     if (blueRooftopOnly   && (it.category !== 'tile' || !/\/blue_rooftop\/tiles\//.test(it.path || ''))) return false;
+    // Night City Wall: the walkable cap/fill/slab tiles AND the back-wall pieces in one palette.
+    if (nightCityWallOnly && !/\/night_city_wall\/(tiles|walls)\//.test(it.path || '')) return false;
     if (hvacOnly          && !(it.tags && it.tags.indexOf('hvac') >= 0)) return false;
     if (nightCityRailOnly && !isSpawnAsset && !/\/night-city-rail\//.test(it.path || '')) return false;
     // Electric groups the HVAC source WITH the 5 props (Chief's ruling above). It is a tag
@@ -723,6 +737,7 @@ export function setHvacOnly(v)             { state.filter.hvacOnly = !!v; notify
 export function setNightCityRailOnly(v)    { state.filter.nightCityRailOnly = !!v; notify(); }
 export function setElectricOnly(v)       { state.filter.electricOnly = !!v; notify(); }
 export function setNeonRiseOnly(v)       { state.filter.neonRiseOnly = !!v; notify(); }
+export function setNightCityWallOnly(v)  { state.filter.nightCityWallOnly = !!v; notify(); }
 export function setPipeOnly(v)           { state.filter.pipeOnly = !!v; notify(); }
 export function setBuildingOnly(v)       { state.filter.buildingOnly = !!v; notify(); }
 // Chief 2026-10-03 — the four night-city building packs.

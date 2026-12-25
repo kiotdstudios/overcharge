@@ -12,6 +12,7 @@ import { drawHvac, sourceBox, drawStreetlightPool, isNightCityStreetlight } from
 import { HERO_SIZE, HERO_FEET_Y } from '../src_scroll/hero-render.js';
 import { drawSpeechBubble } from '../src_scroll/npc.js';
 import { npcGeometry } from '../src_scroll/npc-geometry.js';
+import { isStripArt, drawStripArt } from '../src_scroll/strip-art.js';
 import { ENFORCER_GEOMETRY, enforcerFacing } from './enforcer-geometry.js';
 
 const imgCache = new Map();  // path → HTMLImageElement (lazy loaded)
@@ -148,7 +149,7 @@ export function render(ctx, canvas) {
       const flip = getTileFlip(col, r);
       if (img && img.complete && img.naturalWidth > 0) {
         if (rot === 0 && !flip) {
-          ctx.drawImage(img, 0, 0, 16, 16, p.x, p.y, tsz, tsz);
+          ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, p.x, p.y, tsz, tsz);
         } else {
           // Rotate/mirror the tile around its center. 16×16 source keeps pixel
           // crispness on 90° turns.
@@ -164,7 +165,7 @@ export function render(ctx, canvas) {
           ctx.translate(p.x + tsz / 2, p.y + tsz / 2);
           if (flip) ctx.scale(-1, 1);
           ctx.rotate(rot * Math.PI / 180);
-          ctx.drawImage(img, 0, 0, 16, 16, -tsz / 2, -tsz / 2, tsz, tsz);
+          ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, -tsz / 2, -tsz / 2, tsz, tsz);
           ctx.restore();
         }
       } else {
@@ -188,7 +189,9 @@ export function render(ctx, canvas) {
         if (img.complete && img.naturalWidth > 0) {
           const rot  = d.rotation || 0;
           const flip = !!d.flipX;
-          if (rot === 0 && !flip) {
+          if (rot === 0 && !flip && isStripArt(d.src, img)) {
+            drawStripArt(ctx, img, p.x, p.y, dw, dh);
+          } else if (rot === 0 && !flip) {
             ctx.drawImage(img, p.x, p.y, dw, dh);
           } else {
             // Rotate/mirror around visual-bbox center. Source draw dims match the

@@ -60,6 +60,18 @@ const TILE_ID_REGISTRY = Object.freeze({
   57: 'env_bt_bldg_r04_c11',
   58: 'env_bt_bldg_r04_c12',
   59: 'env_bt_bldg_r04_c13',
+  // Night City Wall (12-25): 32x32 1x-density rooftop cap / fill / thin-slab pieces that
+  // share the filler-wall brick grid, so walls and walkable tiles meet without a seam.
+  60: 'env_ncw_roof_l',
+  61: 'env_ncw_roof_c',
+  62: 'env_ncw_roof_r',
+  63: 'env_ncw_roof_c_drip',
+  64: 'env_ncw_fill_l',
+  65: 'env_ncw_fill_c',
+  66: 'env_ncw_fill_r',
+  67: 'env_ncw_slab_l',
+  68: 'env_ncw_slab_c',
+  69: 'env_ncw_slab_r',
 });
 const TILE_DEFAULT_KEY = 'env_rt_tile_mid_a';
 // Explicit per-name path map — replaces the old `purple_city/tiles/${name}` string
@@ -108,6 +120,16 @@ const TILE_PATHS = Object.freeze({
   'env_bt_bldg_r04_c11': 'assets/tilesets/blue_rooftop/tiles/bt_bldg_r04_c11.png',
   'env_bt_bldg_r04_c12': 'assets/tilesets/blue_rooftop/tiles/bt_bldg_r04_c12.png',
   'env_bt_bldg_r04_c13': 'assets/tilesets/blue_rooftop/tiles/bt_bldg_r04_c13.png',
+  'env_ncw_roof_l': 'assets/tilesets/night_city_wall/tiles/ncw_roof_l.png',
+  'env_ncw_roof_c': 'assets/tilesets/night_city_wall/tiles/ncw_roof_c.png',
+  'env_ncw_roof_r': 'assets/tilesets/night_city_wall/tiles/ncw_roof_r.png',
+  'env_ncw_roof_c_drip': 'assets/tilesets/night_city_wall/tiles/ncw_roof_c_drip.png',
+  'env_ncw_fill_l': 'assets/tilesets/night_city_wall/tiles/ncw_fill_l.png',
+  'env_ncw_fill_c': 'assets/tilesets/night_city_wall/tiles/ncw_fill_c.png',
+  'env_ncw_fill_r': 'assets/tilesets/night_city_wall/tiles/ncw_fill_r.png',
+  'env_ncw_slab_l': 'assets/tilesets/night_city_wall/tiles/ncw_slab_l.png',
+  'env_ncw_slab_c': 'assets/tilesets/night_city_wall/tiles/ncw_slab_c.png',
+  'env_ncw_slab_r': 'assets/tilesets/night_city_wall/tiles/ncw_slab_r.png',
 });
 // Preload all registered tiles using the explicit path map.
 const _pc = {};
@@ -152,8 +174,8 @@ export function drawTile(ctx, tx, ty, T, type, topOpen = false, rot = 0, flipX =
   const img    = _pc[texKey];
   if (img.complete && img.naturalWidth > 0) {
     if (!rot && !flipX) {
-      // Tiles are true 16×16 as of Aki Batch 1 — full source blit, no crop.
-      ctx.drawImage(img, 0, 0, 16, 16, x, y, T, T);
+      // Full source blit, no crop: 16×16 tiles draw at 2x, 32×32 (Night City Wall) at 1x.
+      ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, x, y, T, T);
     } else {
       // Rotate/mirror around tile center. Editor stores rotation in degrees {0,90,180,270}
       // and the horizontal mirror as a 1 in the parallel tileFlips array.
@@ -168,7 +190,7 @@ export function drawTile(ctx, tx, ty, T, type, topOpen = false, rot = 0, flipX =
       ctx.translate(x + T / 2, y + T / 2);
       if (flipX) ctx.scale(-1, 1);
       ctx.rotate(rot * Math.PI / 180);
-      ctx.drawImage(img, 0, 0, 16, 16, -T / 2, -T / 2, T, T);
+      ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, -T / 2, -T / 2, T, T);
       ctx.restore();
     }
   } else {

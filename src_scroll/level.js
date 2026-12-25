@@ -7,6 +7,7 @@ import { SkySentry, WheelDrone } from './city-drones.js';
 import { Enforcer } from './enforcer.js';
 import { DrainEnemy, PatrolEnemy, Checkpoint, MovingPlatform, Crate, Chest } from './entities.js';
 import { animationFor, framesFor, phaseFor, frameAt } from './deco-anim.js';
+import { isStripArt, drawStripArt } from './strip-art.js';
 import { Npc, drawNpcBubbles } from './npc.js';
 import { StreetLitter } from './street-litter.js';
 
@@ -99,7 +100,7 @@ export class Level {
       img.src = d.src;
       // Preserve rotation ({0,90,180,270} deg) so TEST mode renders
       // decorations exactly as authored in the editor.
-      const dec = { img, x: d.x, y: d.y, w: d.w, h: d.h, rotation: d.rotation || 0, flipX: !!d.flipX, tileLayer: d.tileLayer === 'front' ? 'front' : 'back', isTileArt: /\/tiles\//.test(String(d.src || '')) };
+      const dec = { img, x: d.x, y: d.y, w: d.w, h: d.h, rotation: d.rotation || 0, flipX: !!d.flipX, tileLayer: d.tileLayer === 'front' ? 'front' : 'back', isTileArt: /\/tiles\//.test(String(d.src || '')), src: String(d.src || '') };
 
       if (Array.isArray(d.frames) && d.frames.length > 1) {
         dec.frames = d.frames.map(src => { const i = new Image(); i.src = src; return i; });
@@ -459,7 +460,9 @@ export class Level {
         if (!(img && img.complete && img.naturalWidth > 0)) continue;
         const rot  = dec.rotation || 0;
         const flip = !!dec.flipX;
-        if (rot === 0 && !flip) {
+        if (rot === 0 && !flip && isStripArt(dec.src, img)) {
+          drawStripArt(ctx, img, dec.x, dec.y, dec.w, dec.h);
+        } else if (rot === 0 && !flip) {
           ctx.drawImage(img, dec.x, dec.y, dec.w, dec.h);
         } else {
           // Rotation swaps the visual bbox — source draw dims are h,w when
