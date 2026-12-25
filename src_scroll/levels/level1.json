@@ -3757,7 +3757,7 @@
     }
   ],
   "platforms": [],
-  "enemies": [],
+  "enemies": [{ "type": "enforcer", "x": 2816, "y": 562, "patrolLeft": 2560, "patrolRight": 3136, "speed": 45, "facing": -1 }],
   "tileRotations": [
     0,
     0,
