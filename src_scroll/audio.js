@@ -93,6 +93,29 @@ export function createAudio(opts = {}) {
     'source-dry': () => { tone({ type: 'sine', f0: 240, f1: 55, dur: 0.38, vol: 0.14 }); noise({ filter: 'bandpass', f0: 1800, f1: 300, dur: 0.25, vol: 0.06, q: 4 }); },
     hurt: () => { tone({ type: 'sawtooth', f0: 220, f1: 70, dur: 0.22, vol: 0.12 }); noise({ filter: 'bandpass', f0: 2200, f1: 500, dur: 0.18, vol: 0.1, q: 2 }); },
     'relay-click': () => noise({ filter: 'highpass', f0: 3000, dur: 0.025, vol: 0.08 }),
+    // Projectiles (projectile-fx.js events). `pitch` is a small per-shot jitter so repeats never sound identical.
+    'bolt-fire': ({ pitch = 1 } = {}) => {
+      tone({ type: 'square', f0: 900 * pitch, f1: 1700 * pitch, dur: 0.07, vol: 0.035 });
+      noise({ filter: 'highpass', f0: 4200, f1: 2400, dur: 0.06, vol: 0.04 });
+    },
+    'bolt-wall': ({ pitch = 1 } = {}) => {
+      noise({ filter: 'bandpass', f0: 2800 * pitch, f1: 600, dur: 0.13, vol: 0.07, q: 3 });
+      tone({ type: 'triangle', f0: 320 * pitch, f1: 110, dur: 0.09, vol: 0.05 });
+    },
+    'bolt-hit': ({ pitch = 1 } = {}) => {
+      tone({ type: 'sawtooth', f0: 560 * pitch, f1: 170, dur: 0.12, vol: 0.07 });
+      noise({ filter: 'highpass', f0: 3000, dur: 0.08, vol: 0.06 });
+    },
+    'bolt-kill': ({ pitch = 1 } = {}) => {
+      tone({ type: 'sine', f0: 170 * pitch, f1: 45, dur: 0.32, vol: 0.13 });
+      noise({ filter: 'lowpass', f0: 1900, f1: 180, dur: 0.26, vol: 0.1 });
+      tone({ type: 'triangle', f0: 1250 * pitch, f1: 620, dur: 0.16, vol: 0.05, at: 0.03 });
+    },
+    'bolt-fizzle': ({ pitch = 1 } = {}) => noise({ filter: 'highpass', f0: 5200 * pitch, f1: 2600, dur: 0.11, vol: 0.03 }),
+    'blast-wall': ({ pitch = 1 } = {}) => {
+      noise({ filter: 'lowpass', f0: 1500 * pitch, f1: 200, dur: 0.15, vol: 0.07 });
+      tone({ type: 'sine', f0: 150 * pitch, f1: 60, dur: 0.12, vol: 0.06 });
+    },
     // The Enforcer (enforcer.js events, emitted by juice.observe): wind-up rise, shield clang,
     // wall thud at the end of a rush, and the bash that knocks the hero back.
     'enforcer-windup': () => tone({ type: 'sawtooth', f0: 70, f1: 240, dur: 0.6, vol: 0.05, attack: 0.08 }),

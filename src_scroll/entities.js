@@ -5,6 +5,9 @@
 import { TILE, STUN_DURATION, STUN_COOLDOWN, GRAVITY, CRATE_CONTACT_PAD, CRATE_SIZE, INTERACT_RADIUS, ABSORB_RADIUS } from './constants.js';
 import { ChargePickup, PipPickup } from './electricity.js';
 import { drawGlowRect } from './render.js';
+import { blocked as weaponBlocked } from './drone-weapons.js';
+import { BOLT_PALETTES, HOSTILE_PALETTES, nextShotSeed, shotLook, impact, fizzle, shed, trackTrail, trailOf,
+  drawTrail, drawCrackle, pixGlow, tintedFrame, hash01 } from './projectile-fx.js';
 
 function _resolveDrops(drops, cx, cy, level) {
   for (const drop of drops) {
@@ -722,7 +725,7 @@ export class DroneEnemy {
       y: this.cy + ay * muzzle - C.B_H / 2,
       vx: ax * C.B_SPEED,
       vy: ay * C.B_SPEED,
-      life: C.B_LIFE, dir,
+      life: C.B_LIFE, dir, seed: nextShotSeed(),
     });
   }
 
@@ -737,7 +740,16 @@ export class DroneEnemy {
       b.y += (b.vy || 0) * dt;      // aimed blasts descend; `|| 0` keeps old flat
                                     // blasts valid if any are mid-flight on reload
       b.life -= dt;
-      if (b.life <= 0 || !player) continue;
+      const bx = b.x + C.B_W / 2, by = b.y + C.B_H / 2;
+      trackTrail(b, bx, by, 7);
+      // Blasts stop on walls, crates and closed gates now (they used to fly through), with an impact.
+      if (weaponBlocked(level, bx, by)) {
+        const l = Math.hypot(b.vx, b.vy || 0) || 1;
+        impact(bx, by, { nx: -b.vx / l, ny: -(b.vy || 0) / l, pal: HOSTILE_PALETTES.blast, power: 0.8, sound: 'blast-wall' });
+        b.life = 0; continue;
+      }
+      if (b.life <= 0) { fizzle(bx, by, HOSTILE_PALETTES.blast, { sound: null }); continue; }
+      if (!player) continue;
       // A hit routes through the SAME player methods contact damage uses, so a
       // blast cannot invent its own energy path (single-authority rule).
       const hit = !(b.x + C.B_W <= player.x || b.x >= player.x + player.w ||
@@ -746,6 +758,8 @@ export class DroneEnemy {
         player.stun(STUN_DURATION, b.dir * 260);
         player.scatter(level);
         this._cooldown = STUN_COOLDOWN;
+        const l = Math.hypot(b.vx, b.vy || 0) || 1;
+        impact(bx, by, { nx: -b.vx / l, ny: -(b.vy || 0) / l, pal: HOSTILE_PALETTES.blast, power: 1, surface: 'player', sound: null });
         b.life = 0;
       }
     }
@@ -760,16 +774,26 @@ export class DroneEnemy {
     // "Value is not JSON serializable: dict". This matches the vector-fallback
     // pattern used throughout this codebase; drop the PNG in here when retrievable
     // and nothing else needs to change.
-    ctx.save();
+    // Projectile FX pass (2026-12-25): a hot slug oriented along its flight, with a stepped ember trail,
+    // a flicker and a per-shot size, instead of one flat orange box.
+    const p = HOSTILE_PALETTES.blast, t = this._t || 0;
     for (const b of this._blasts) {
+      const seed = b.seed || 1, bx = b.x + C.B_W / 2, by = b.y + C.B_H / 2;
+      const a = Math.atan2(b.vy || 0, b.vx), s = 0.9 + hash01(seed, 1) * 0.3;
+      const fl = 1 + (hash01(seed, Math.floor(t * 30)) - 0.5) * 0.25;
+      ctx.save();
       ctx.globalAlpha = Math.min(1, b.life * 4);      // fade as it expires
-      ctx.shadowBlur  = 14; ctx.shadowColor = '#ff5522';
-      ctx.fillStyle   = '#ff7733';
-      ctx.fillRect(b.x, b.y, C.B_W, C.B_H);
-      ctx.fillStyle   = '#ffffff';
-      ctx.fillRect(b.x + C.B_W * 0.25, b.y + 2, C.B_W * 0.5, C.B_H - 4);
+      drawTrail(ctx, trailOf(b), p, seed, t, { skip: 6, width: 4, amp: 1.5, forks: false });
+      pixGlow(ctx, bx, by, 10 * s, p.mid, 0.14);
+      ctx.translate(Math.round(bx), Math.round(by));
+      ctx.rotate(a);
+      const L = Math.round(C.B_W * s * fl), H = Math.round(C.B_H * s);
+      ctx.fillStyle = p.deep; ctx.fillRect(-L / 2 - 3, -H / 2, L + 3, H);
+      ctx.fillStyle = p.mid;  ctx.fillRect(-L / 2, -H / 2 + 1, L, H - 2);
+      ctx.fillStyle = p.hot;  ctx.fillRect(-L / 4, -H / 2 + 1, L * 0.7, H - 2);
+      ctx.fillStyle = p.core; ctx.fillRect(L / 4 - 1, -1, Math.max(3, L * 0.3), 2);
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   hit(level) {
@@ -1320,8 +1344,12 @@ function getBoltFrames() {
   return boltFrames;
 }
 
+// Projectile FX pass (Chief, 2026-12-25): the bolt now has a look per shot (charge-band colour, size,
+// wobble, crackle, lightning trail), stops on crates and closed gates as well as terrain, and every end
+// is an event: wall impact with a cooling scorch mark, enemy hit, kill burst, shield deflect, or a
+// fizzle when it runs out of range. Flight speed, hitbox and damage are unchanged.
 export class ElectricBolt {
-  constructor(x, y, vx, vy) {
+  constructor(x, y, vx, vy, opts = {}) {
     this.x  = x - BOLT_W / 2;
     this.y  = y - BOLT_H / 2;
     this.vx = vx;
@@ -1331,7 +1359,15 @@ export class ElectricBolt {
     this.alive = true;
     this._life = 0;
     this._t    = 0;   // sprite animation clock
+    this.variant = BOLT_PALETTES[opts.variant] ? opts.variant : 'high';
+    this.power   = this.variant === 'banked' ? 1.4 : 1;
+    this.seed    = Number.isFinite(opts.seed) ? opts.seed : nextShotSeed();
+    this.look    = shotLook(this.seed, this.power);
+    this.endedBy = null;  // 'wall' | 'enemy' | 'kill' | 'shield' | 'range' once it is spent
+    this._shedT  = 0;
+    trackTrail(this, this.cx, this.cy, this.look.trail);
   }
+  get pal() { return BOLT_PALETTES[this.variant]; }
 
   get cx() { return this.x + this.w / 2; }
   get cy() { return this.y + this.h / 2; }
@@ -1340,15 +1376,41 @@ export class ElectricBolt {
     if (!this.alive) return;
     this._life += dt;
     this._t    += dt;
-    if (this._life > BOLT_MAX_LIFE) { this.alive = false; return; }
+    if (this._life > BOLT_MAX_LIFE) { this._end('range', this.cx, this.cy); return; }
 
+    const ox = this.cx, oy = this.cy;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
+    trackTrail(this, this.cx, this.cy, this.look.trail);
+    this._shedT -= dt;
+    if (this._shedT <= 0) { this._shedT = 0.05 + hash01(this.seed, Math.floor(this._t * 50)) * 0.06; shed(this.cx, this.cy, Math.atan2(this.vy, this.vx), this.pal); }
 
     // solidAt takes tile coords (world_px / TILE)
     const TILE = 32;
-    if (level.solidAt(Math.floor(this.cx / TILE), Math.floor(this.cy / TILE))) {
-      this.alive = false;
+    const tx = Math.floor(this.cx / TILE), ty = Math.floor(this.cy / TILE);
+    if (level.solidAt(tx, ty)) {
+      // Surface normal from the tile edge actually crossed, so sparks fly off the wall, not through it.
+      const otx = Math.floor(ox / TILE), oty = Math.floor(oy / TILE);
+      let nx = 0, ny = 0, hx = this.cx, hy = this.cy;
+      if (tx !== otx && level.solidAt(tx, oty)) {
+        nx = tx > otx ? -1 : 1; hx = nx < 0 ? tx * TILE : (tx + 1) * TILE;
+        hy = oy + (hx - ox) * (this.vx ? this.vy / this.vx : 0);
+      } else if (ty !== oty) {
+        ny = ty > oty ? -1 : 1; hy = ny < 0 ? ty * TILE : (ty + 1) * TILE;
+        hx = ox + (hy - oy) * (this.vy ? this.vx / this.vy : 0);
+      } else {
+        // Spawned inside the wall (point-blank): put the hit on the face toward the shooter, so it stays on screen.
+        nx = -Math.sign(this.vx); ny = -Math.sign(this.vy);
+        if (nx) hx = nx > 0 ? (tx + 1) * TILE : tx * TILE;
+        if (ny && !nx) hy = ny > 0 ? (ty + 1) * TILE : ty * TILE;
+      }
+      this._end('wall', hx, hy, nx, ny);
+      return;
+    }
+    // Crates and closed gates read as solid, so the bolt stops on them too.
+    if ((level.crates?.length || level.gates?.length) && weaponBlocked({ solidAt: () => false, crates: level.crates, gates: level.gates }, this.cx, this.cy)) {
+      const l = Math.hypot(this.vx, this.vy) || 1;
+      this._end('wall', ox, oy, -this.vx / l, -this.vy / l);
       return;
     }
 
@@ -1359,28 +1421,47 @@ export class ElectricBolt {
         // The source lets the Enforcer's shield tell a bolt flying into his
         // face from one hitting his back. Other enemies ignore it. The bolt
         // is spent on any hit, blocked or not.
-        e.hit(level, { x: this.cx, dirX: Math.sign(this.vx) });
-        this.alive = false;
+        const res = e.hit(level, { x: this.cx, dirX: Math.sign(this.vx) });
+        const l = Math.hypot(this.vx, this.vy) || 1;
+        this._end(res === 'blocked' ? 'shield' : !e.alive ? 'kill' : 'enemy', this.cx, this.cy, -this.vx / l, -this.vy / l);
         return;
       }
     }
+  }
+
+  _end(how, x, y, nx = 0, ny = -1) {
+    this.alive = false;
+    this.endedBy = how;
+    if (how === 'range') fizzle(x, y, this.pal);
+    else impact(x, y, { nx, ny, pal: this.pal, power: this.power, surface: how });
   }
 
   draw(ctx) {
     if (!this.alive) return;
     const frames = getBoltFrames();
     const frame = frames[Math.floor(this._t * 12) % frames.length];
+    const L = this.look, p = this.pal, ang = Math.atan2(this.vy, this.vx);
+    // Launch kick: the bolt leaves the hand oversized and settles in 90 ms; then a fast flicker pulse.
+    const kick = this._t < 0.09 ? 1 + (1 - this._t / 0.09) * 0.55 : 1;
+    const s = L.scale * kick * (1 + Math.sin(this._t * 42 + L.phase) * 0.06);
+    const wob = Math.sin(this._t * L.wobFreq + L.phase) * L.wobAmp;   // visual only; the hitbox flies straight
+    const hx = this.cx - Math.sin(ang) * wob, hy = this.cy + Math.cos(ang) * wob;
+    drawTrail(ctx, trailOf(this), p, this.seed, this._t, { skip: 10 * L.scale, width: 3 + (this.power > 1 ? 1 : 0), amp: L.jag });
+    pixGlow(ctx, hx, hy, 11 * s * this.power, p.mid, 0.12);
     ctx.save();
     ctx.translate(Math.round(this.cx), Math.round(this.cy));
-    ctx.rotate(Math.atan2(this.vy, this.vx));
+    ctx.rotate(ang);
+    ctx.translate(0, Math.round(wob));
+    ctx.scale(s, s);
     ctx.imageSmoothingEnabled = false;
     if (frame.complete && frame.naturalWidth > 0) {
-      ctx.drawImage(frame, -BOLT_FRAME_SIZE / 2, -BOLT_FRAME_SIZE / 2, BOLT_FRAME_SIZE, BOLT_FRAME_SIZE);
+      ctx.drawImage(tintedFrame(frame, this.variant), -BOLT_FRAME_SIZE / 2, -BOLT_FRAME_SIZE / 2, BOLT_FRAME_SIZE, BOLT_FRAME_SIZE);
     } else {
       // A brief fallback while the four PNGs load; gameplay hitbox stays 6x6.
-      ctx.fillStyle = '#8ff8ff';
+      ctx.fillStyle = p.hot;
       ctx.fillRect(-BOLT_W / 2, -BOLT_H / 2, BOLT_W, BOLT_H);
     }
     ctx.restore();
+    drawCrackle(ctx, hx, hy, ang, p, this.seed, this._t, L.arcs, 9 * s * this.power);
   }
 }

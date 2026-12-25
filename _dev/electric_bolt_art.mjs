@@ -8,12 +8,17 @@ const { ElectricBolt } = await import('../src_scroll/entities.js');
 images.length = 0;
 
 const calls = [];
-const ctx = {
-  save() {}, restore() {},
+// The bolt also draws its trail, glow and crackle (projectile FX pass, 2026-12-25); those calls are
+// no-ops here. The sprite assertions below are unchanged.
+const recorded = {
   translate(...args) { calls.push(['translate', ...args]); },
   rotate(angle) { calls.push(['rotate', angle]); },
   drawImage(...args) { calls.push(['drawImage', ...args]); },
 };
+const ctx = new Proxy({}, {
+  get: (_, k) => recorded[k] || (() => {}),
+  set: () => true,
+});
 const bolt = new ElectricBolt(100, 200, -320, 0);
 assert.equal(bolt.w, 6);
 assert.equal(bolt.h, 6);

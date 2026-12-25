@@ -1,6 +1,7 @@
 import {DroneEnemy, DrainEnemy} from './entities.js';
 import {TILE, GRAVITY} from './constants.js';
 import {muzzle,sees,ray,damage,beamHits,updatePlasma,drawPlasma,drawLaser} from './drone-weapons.js';
+import {HOSTILE_PALETTES,impact,shed} from './projectile-fx.js';
 
 const sprites=new Map();
 function frames(type){
@@ -34,6 +35,10 @@ export class SkySentry extends DroneEnemy {
   if(!this._laser)return;
   const b=this._laser,o=muzzle(this);b.time+=dt;b.length=ray(level,o,b.angle,520);
   if(b.time>=.55&&b.time<.79){this._flashT=.2;
+   // where the beam lands it burns: one impact when it fires, then a spray of sparks while it holds
+   const ex=o.x+Math.cos(b.angle)*b.length,ey=o.y+Math.sin(b.angle)*b.length;
+   if(!b.fx){b.fx=true;impact(ex,ey,{nx:-Math.cos(b.angle),ny:-Math.sin(b.angle),pal:HOSTILE_PALETTES.laser,power:.9,sound:b.length<520?'blast-wall':null});}
+   else shed(ex,ey,b.angle,HOSTILE_PALETTES.laser,2);
    if(!b.hit&&beamHits(o,b.angle,b.length,player)){damage(this,player,level,Math.cos(b.angle)<0?-1:1);b.hit=true;}
   }
   if(b.time>=.79)this._laser=null;
@@ -99,7 +104,7 @@ export class WheelDrone extends DrainEnemy {
  }
  tryContact(player,level){if(player)super.tryContact(player,level);}
  draw(ctx){drawPlasma(ctx,this._plasma,this._t);if(this.alive){drawBody(ctx,this,(this._alert?4:0)+Math.floor(this._t*10)%4);
-  if(this._charging){const o=muzzle(this);ctx.save();ctx.fillStyle='#ff6a88';ctx.globalAlpha=.5+.5*Math.sin(this._t*30);ctx.fillRect(o.x-3,o.y-3,6,6);ctx.restore();}
+  if(this._charging){const o=muzzle(this);ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='#ff5a3c';ctx.globalAlpha=.5+.5*Math.sin(this._t*30);const r=3+Math.round((.5-this._weaponT)*8);ctx.fillRect(o.x-r,o.y-1,r*2,3);ctx.fillRect(o.x-1,o.y-r,3,r*2);ctx.fillStyle='#ffe0a0';ctx.fillRect(o.x-2,o.y-2,4,4);ctx.restore();}
  }}
  snapshotCombat(){return {vy:this.vy,_alert:this._alert,_weaponT:this._weaponT,_burst:this._burst,_charging:this._charging,_plasma:this._plasma.map(b=>({...b}))};}
 }

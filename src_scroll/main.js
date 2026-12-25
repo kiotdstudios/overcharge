@@ -19,6 +19,7 @@ import { maxCamY, camYForSpawn, nextCamY } from './camera.js';
 import { logLevelSource } from './levelsig.js';
 import { unlockFootsteps, playFootstep } from './footsteps.js';
 import { createJuice } from './juice.js';
+import { updateProjectileFx, drawProjectileFx, drawProjectileDecals, drainProjectileEvents, clearProjectileFx } from './projectile-fx.js';
 import { createAudio } from './audio.js';
 import { createAchievements } from './achievements.js';
 
@@ -234,6 +235,7 @@ function advanceLevel() {
 function _respawn() {
   _applySnapshot();
   juice.clear();
+  clearProjectileFx();
 }
 
 // ── Loop ───────────────────────────────────────
@@ -259,6 +261,7 @@ function _update(dt) {
 
     case STATES.PLAYING:
       juice.update(dt);
+      updateProjectileFx(dt);
       if (juice.frozen()) break;          // hit-stop: hold the world for a few frames
       player.update(dt, level);
       if (player._sprites.footfall && player.grounded) playFootstep();
@@ -284,6 +287,13 @@ function _update(dt) {
         sfx.setLoop('ac_hum', acGain > 0, 1, acGain);
       }
       juice.observe(player, level, dt);
+      // Projectile impacts (projectile-fx.js) ask for shake / hit-stop and a sound; juice owns the
+      // first two (so reduced motion and ?juice=off still apply), the audio bus the third.
+      for (const ev of drainProjectileEvents()) {
+        if (ev.shake) juice.shake(ev.shake, 0.14);
+        if (ev.stop) juice.hitStop(ev.stop);
+        sfx.handle(ev.name, ev);
+      }
       _updateCamera();
       _cpFlash = Math.max(0, _cpFlash - dt);
 
@@ -408,7 +418,9 @@ function _drawScrollGame() {
   ctx.rect(0, 0, level.pxW, level.pxH);
   ctx.clip();
   level.draw(ctx, t, { x: camX, y: camY + 156, w: viewW(), h: viewH() - 156 });
+  if (juice.enabled) drawProjectileDecals(ctx);   // scorch marks sit under the actors
   player.draw(ctx);
+  if (juice.enabled) drawProjectileFx(ctx);       // impact sparks, rings and arcs over them
   juice.draw(ctx);
   // Street litter is the front-most world object (Chief, 2026-10-16): it never hides behind a lamp,
   // an NPC or the hero. Level.draw() no longer draws it; Level.drawLitter() is called here, last.

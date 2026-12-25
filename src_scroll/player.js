@@ -11,6 +11,7 @@ import * as Input from './input.js';
 import { drawGlowRect, drawSparks, drawLightningArc } from './render.js';
 import { ChargePickup, ElectricalSource, PowerGate, Switch } from './electricity.js';
 import { ElectricBolt } from './entities.js';
+import { boltVariant, muzzleFlash, BOLT_PALETTES } from './projectile-fx.js';
 import { PlayerSprites } from './hero-sprites.js';
 import { HERO_SIZE, HERO_FEET_Y } from './hero-render.js';
 import { tileIsSolid, tileAllowsLanding } from './terrain-policy.js';
@@ -1021,14 +1022,14 @@ export class Player {
     // Normalize diagonal so speed is consistent in every direction
     if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
 
+    // The shot's colour is the charge band it was fired from (read before the cost is paid).
+    const variant = boltVariant(this.charge, MAX_CHARGE, this.bankedPips);
     this.spendEnergy(PROJECTILE_CHARGE_COST);
 
-    this._bolts.push(new ElectricBolt(
-      this.cx + (this._facingRight ? BOLT_HAND_X : -BOLT_HAND_X),
-      this.y + this.h - BOLT_HAND_ABOVE_FEET,
-      dx * BOLT_LAUNCH_SPEED,
-      dy * BOLT_LAUNCH_SPEED
-    ));
+    const handX = this.cx + (this._facingRight ? BOLT_HAND_X : -BOLT_HAND_X);
+    const handY = this.y + this.h - BOLT_HAND_ABOVE_FEET;
+    this._bolts.push(new ElectricBolt(handX, handY, dx * BOLT_LAUNCH_SPEED, dy * BOLT_LAUNCH_SPEED, { variant }));
+    muzzleFlash(handX, handY, Math.atan2(dy, dx), BOLT_PALETTES[variant], { power: variant === 'banked' ? 1.4 : 1 });
     this._attackAnimationProjectile = true;
     this._attackCooldown = ATTACK_COOLDOWN;
     this._attackFx       = 0.15;
