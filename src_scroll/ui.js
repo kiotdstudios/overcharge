@@ -2,6 +2,7 @@
 import { MAX_CHARGE, MAX_BANKED_PIPS, C, W, H } from './constants.js';
 import { drawGlowRect, drawText } from './render.js';
 import { drawEnergyHUD } from './energy-hud.js';
+import { HUD, drawPanel, chamferPath, text as hudText, measure, keyCap, hudFont, loadHudFont } from './hud-kit.js';
 import { viewW, safeInsetX } from './viewport.js';
 import { isNightCityStreetlight } from './source-visuals.js';
 import { PowerGate, Switch } from './electricity.js';
@@ -12,16 +13,127 @@ import { PowerGate, Switch } from './electricity.js';
 // can fire the "achievement" chime for it (Chief: objective completion should sound just
 // like earning an achievement). false the rest of the time, including the easter-egg card
 // branch, which has its own completion sound (sfx.play('egg-complete')) wired in main.js.
+// UI overhaul (2026-12-25): one design language for the whole HUD (hud-kit.js).
+//   top-left   status plate (portrait, CHARGE segments, BANK cells), controls dock under it
+//   top-right  objective card (or the Easter egg card), level tag under it
+//   top-centre level intro title for the first few seconds of a level
+//   bottom     route rail (hero, lamps, exit)
+// The old full-width control strip is gone; the dock shows for the first 14 s of
+// a level, then folds to an [H] CONTROLS chip. H toggles it.
+const HUD_M = 8;
 export function drawHUD(ctx, player, level, t) {
-  _drawPlayerAvatar(ctx);
-  drawEnergyHUD(ctx, player, t, { x: safeInsetX() + 84, y: 22 });
-  _drawLevelBanner(ctx, level, t);
+  loadHudFont();
+  const left = safeInsetX() + HUD_M;
+  const plate = drawEnergyHUD(ctx, player, t, { x: left, y: HUD_M }) || { h: 50 };
+  _drawLevelIntro(ctx, level, t);
   let objectiveJustCompleted = false;
-  if (_easterEggActive(level, t)) _drawEasterEggCard(ctx, t);
-  else objectiveJustCompleted = _drawLevelOneObjective(ctx, player, level, t);
+  let rightBottom = HUD_M;
+  if (_easterEggActive(level, t)) rightBottom = _drawEasterEggCard(ctx, t) || rightBottom;
+  else {
+    objectiveJustCompleted = _drawLevelOneObjective(ctx, player, level, t);
+    if (_lastObjectiveBottom) rightBottom = _lastObjectiveBottom;
+  }
+  _drawLevelBanner(ctx, level, t, rightBottom);
+  _drawControlsDock(ctx, level, t, left, HUD_M + plate.h + 6, plate.w || 235);
   if (level.cols > 25) _drawProgressBar(ctx, player, level);
   return objectiveJustCompleted;
 }
+
+// ── Level intro title (top centre, first 3.6 s of a level) ─────────────────────
+const _introAt = new WeakMap();
+function _levelAge(level, t) {
+  if (!_introAt.has(level)) _introAt.set(level, t);
+  return t - _introAt.get(level);
+}
+function _drawLevelIntro(ctx, level, t) {
+  const age = _levelAge(level, t);
+  const DUR = 3.6;
+  if (!level?.name || age < 0 || age > DUR) return;
+  const reduced = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const a = Math.max(0, Math.min(1, age / 0.3, (DUR - age) / 0.7));
+  const k = reduced ? 1 : Math.min(1, age / 0.45);
+  const cx = Math.round(viewW() / 2), y0 = 62;
+  const name = String(level.name).toUpperCase();
+  const w = Math.max(200, measure(ctx, name, 24, true) + 60);
+  ctx.save();
+  ctx.globalAlpha = a;
+  const rw = Math.round(w * k);
+  // dark band between the rules keeps the title legible over busy scenery
+  const band = ctx.createLinearGradient(cx - rw / 2, 0, cx + rw / 2, 0);
+  band.addColorStop(0, 'rgba(5,6,18,0)'); band.addColorStop(0.18, 'rgba(5,6,18,0.72)');
+  band.addColorStop(0.82, 'rgba(5,6,18,0.72)'); band.addColorStop(1, 'rgba(5,6,18,0)');
+  ctx.fillStyle = band; ctx.fillRect(cx - Math.round(rw / 2), y0 + 1, rw, 41);
+  ctx.fillStyle = HUD.cyan;   ctx.fillRect(cx - Math.round(rw / 2), y0, rw, 1);
+  ctx.fillStyle = HUD.violet; ctx.fillRect(cx - Math.round(rw / 2), y0 + 42, rw, 1);
+  hudText(ctx, `LEVEL ${level.number}`, cx, y0 + 13, { color: HUD.cyan, align: 'center' });
+  hudText(ctx, name, cx, y0 + 36, { size: 24, bold: true, color: HUD.text, align: 'center', glow: reduced ? 0 : 10, glowColor: HUD.violet });
+  ctx.restore();
+}
+
+// ── Controls dock (under the status plate) ─────────────────────────────────────
+let _dockMode = 'auto';          // 'auto' = shown for the first DOCK_AUTO s of a level, then folded
+let _dockShown = false;
+const DOCK_AUTO = 14;
+export function toggleControls() { _dockMode = _dockShown ? 'off' : 'on'; return _dockMode; }
+export function controlsDockMode() { return _dockMode; }
+function _dockRows(level) {
+  const ab = level?.abilities || {};
+  const r2 = [[['E'], 'ABSORB'], [['SPACE'], 'CHARGE'], [['F', '+', '<', '>'], '2X'], [['F', '+', '^'], '+2 TILES']];
+  if (ab.melee) r2.push([['K'], 'MELEE']);
+  if (ab.bolt) r2.push([['L'], 'BOLT']);
+  return [[[['<', '>'], 'MOVE'], [['^', 'W'], 'JUMP'], [['v', 'S'], 'DUCK'], [['SHIFT'], 'RUN'], [['G'], 'GRAPPLE']], r2];
+}
+function _drawKeyItem(ctx, x, y, keys, label, draw) {
+  let cx = x;
+  for (const k of keys) {
+    if (k === '+') { if (draw) hudText(ctx, '+', cx + 1, y + 8, { color: HUD.label }); cx += 7; continue; }
+    if (draw) cx += keyCap(ctx, cx, y, k) + 2;
+    else cx += (k.length === 1 && '<>^v'.includes(k) ? 9 : Math.max(11, measure(ctx, k) + 6)) + 2;
+  }
+  cx += 2;
+  if (draw) hudText(ctx, label, cx, y + 8, { color: HUD.textDim });
+  return cx + measure(ctx, label) - x;
+}
+function _drawControlsDock(ctx, level, t, x, y, maxW = 235) {
+  const age = _levelAge(level, t);
+  const auto = age < DOCK_AUTO;
+  _dockShown = _dockMode === 'on' || (_dockMode === 'auto' && auto);
+  if (!_dockShown) {
+    const cw = 11 + 4 + measure(ctx, 'CONTROLS') + 8;
+    ctx.save(); ctx.globalAlpha = 0.85;
+    drawPanel(ctx, x, y, cw, 15, { c: 3, accent: HUD.cyanDim, glow: 0 });
+    const w = keyCap(ctx, x + 2, y + 2, 'H');
+    hudText(ctx, 'CONTROLS', x + 2 + w + 4, y + 10, { color: HUD.textDim });
+    ctx.restore();
+    return;
+  }
+  const fade = _dockMode === 'on' ? 1 : Math.max(0, Math.min(1, (DOCK_AUTO - age) / 0.8, age / 0.4));
+  // Wrap the key items so the dock is never wider than the status plate above it.
+  const items = _dockRows(level).flat();
+  const rows = [[]];
+  let rowW = -10;
+  for (const it of items) {
+    const iw = _drawKeyItem(ctx, 0, 0, it[0], it[1], false) + 10;
+    if (rows[rows.length - 1].length && rowW + iw > maxW - 16) { rows.push([]); rowW = -10; }
+    rows[rows.length - 1].push(it); rowW += iw;
+  }
+  const widths = rows.map(r => r.reduce((s, [k, l]) => s + _drawKeyItem(ctx, 0, 0, k, l, false) + 10, -10));
+  const w = Math.max(maxW, Math.max(...widths) + 16), rowH = 15, h = rows.length * rowH + 21;
+  ctx.save();
+  ctx.globalAlpha = fade;
+  drawPanel(ctx, x, y, w, h, { accent: HUD.cyanDim });
+  hudText(ctx, 'CONTROLS', x + 8, y + 12, { color: HUD.label });
+  const hw = measure(ctx, 'HIDE');
+  hudText(ctx, 'HIDE', x + w - 8, y + 12, { color: HUD.label, align: 'right' });
+  keyCap(ctx, x + w - 8 - hw - 15, y + 4, 'H', { color: HUD.textDim, rim: HUD.rim });
+  rows.forEach((row, ri) => {
+    let cx = x + 8;
+    const ry = y + 17 + ri * rowH;
+    for (const [k, l] of row) cx += _drawKeyItem(ctx, cx, ry, k, l, true) + 10;
+  });
+  ctx.restore();
+}
+
 
 // Level 1's two short onboarding objectives are derived from live gameplay state.
 // A checkpoint restore therefore rewinds the checklist along with sources and gates.
@@ -73,7 +185,9 @@ export function advanceLevelOneObjectivePresentation(state, objective, t) {
 }
 
 const _objectivePresentations = new WeakMap();
+let _lastObjectiveBottom = 0;
 function _drawLevelOneObjective(ctx, player, level, t) {
+  _lastObjectiveBottom = 0;
   const objective = levelOneObjective(level, player);
   if (!objective) return false;
   const state = advanceLevelOneObjectivePresentation(_objectivePresentations.get(level), objective, t);
@@ -83,62 +197,50 @@ function _drawLevelOneObjective(ctx, player, level, t) {
   const task = second ? 'Absorb enough energy to exit gate' : 'Try absorbing power from a street lamp';
   const reducedMotion = !!(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const reveal = reducedMotion ? 1 : Math.min(1, Math.max(0, (t - state.enteredAt) / 0.42));
-  const w = 302, h = 62;
-  const x = viewW() - safeInsetX() - w - 16, y = 51;
-  ctx.save();
-  ctx.beginPath(); ctx.rect(x, y, w * reveal, h); ctx.clip();
-  ctx.fillStyle = 'rgba(4, 7, 20, 0.91)';
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = second ? '#7150ae' : '#b77d3b';
-  ctx.fillRect(x, y, 3, h);
-  ctx.fillStyle = second ? '#412875' : '#263f60';
-  ctx.fillRect(x + 3, y + h - 2, w - 3, 2);
-  // Stage 2 progress (2026-12 L1 pass): the bottom rule fills with how much
-  // of the exit's requirement the player is carrying or has already put in,
-  // and a readout spells it out, so the card shows progress, not just a task.
+  const accent = second ? HUD.violet : HUD.amber;
+  const accentHi = second ? HUD.violetHi : '#ffd68a';
+  const w = Math.max(232, measure(ctx, title, 16, true) + 24, measure(ctx, task) + 40);
+  const h = 56;
+  const x = viewW() - safeInsetX() - HUD_M - w, y = HUD_M;
+  _lastObjectiveBottom = y + h;
+  // Stage 2 progress (2026-12 L1 pass): how much of the exit's requirement the
+  // player is carrying or has already put in, as a rule plus a readout.
   let _need = 0, _have = 0;
   if (second) {
     const exit = level.gates?.find(g => g.isExit);
     if (exit && exit.required > 0) {
       _need = exit.required;
       _have = Math.min(_need, (exit.charged || 0) + Math.max(0, player.usableEnergy || 0));
-      ctx.fillStyle = _have >= _need ? '#44ddff' : '#a565ef';
-      ctx.fillRect(x + 3, y + h - 2, Math.round((w - 3) * (_have / _need)), 2);
     }
   }
-  ctx.fillStyle = second ? '#7ccaff' : '#ffc070';
-  ctx.font = 'bold 8px monospace';
-  ctx.fillText(second ? '02 / 02' : '01 / 02', x + 13, y + 12);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x - 2, y - 2, (w + 6) * reveal, h + 6); ctx.clip();
+  drawPanel(ctx, x, y, w, h, { accent, glow: reducedMotion ? 0 : 3 });
+  hudText(ctx, `OBJECTIVE ${second ? 2 : 1}/2`, x + 10, y + 13, { color: accent });
   if (_need > 0) {
-    ctx.textAlign = 'right';
-    ctx.fillStyle = _have >= _need ? '#44ddff' : '#c29aff';
-    ctx.fillText(`ENERGY ${Math.floor(_have)} / ${_need}`, x + w - 10, y + 12);
-    ctx.textAlign = 'left';
+    const done = _have >= _need;
+    hudText(ctx, `${Math.floor(_have)}/${_need}`, x + w - 10, y + 13, { bold: true, color: done ? HUD.cyan : accentHi, align: 'right' });
+    hudText(ctx, 'ENERGY', x + w - 14 - measure(ctx, `${Math.floor(_have)}/${_need}`, 8, true), y + 13, { color: HUD.label, align: 'right' });
   }
-  ctx.strokeStyle = second ? '#9a6be0' : '#a06f37';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(x + 19, y + 20); ctx.lineTo(x + 26, y + 27);
-  ctx.lineTo(x + 19, y + 34); ctx.lineTo(x + 12, y + 27);
-  ctx.closePath(); ctx.stroke();
-  ctx.fillStyle = second ? '#c29aff' : '#ffc070';
-  ctx.font = 'bold italic 13px monospace';
-  ctx.textAlign = 'left';
-  ctx.fillText(title, x + 38, y + 30);
-  const boxX = x + 39, boxY = y + 40;
-  ctx.strokeStyle = state.checked ? '#44ddff' : '#88a3b8';
+  hudText(ctx, title, x + 10, y + 32, { size: 16, bold: true, color: accentHi, glow: reducedMotion ? 0 : 4, glowColor: accent });
+  const boxX = x + 10, boxY = y + 37;
+  ctx.fillStyle = HUD.track; ctx.fillRect(boxX, boxY, 9, 9);
+  ctx.strokeStyle = state.checked ? HUD.cyan : HUD.rimHi;
   ctx.lineWidth = 1;
-  ctx.strokeRect(boxX + 0.5, boxY + 0.5, 11, 11);
+  ctx.strokeRect(boxX + 0.5, boxY + 0.5, 8, 8);
   if (state.checked) {
-    ctx.strokeStyle = '#44ddff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(boxX + 2, boxY + 6); ctx.lineTo(boxX + 5, boxY + 9);
-    ctx.lineTo(boxX + 10, boxY + 2); ctx.stroke();
+    ctx.fillStyle = HUD.cyan;
+    ctx.fillRect(boxX + 2, boxY + 4, 1, 2); ctx.fillRect(boxX + 3, boxY + 5, 1, 2);
+    ctx.fillRect(boxX + 4, boxY + 4, 1, 2); ctx.fillRect(boxX + 5, boxY + 3, 1, 2); ctx.fillRect(boxX + 6, boxY + 2, 1, 2);
   }
-  ctx.fillStyle = state.checked ? '#7ecbd7' : '#c2cfda';
-  ctx.font = '10px monospace';
-  ctx.fillText(task, x + 57, y + 50);
+  hudText(ctx, task, x + 24, y + 45, { color: state.checked ? '#7ecbd7' : HUD.text });
+  // progress rule along the bottom edge
+  const rx = x + 10, rw = w - 20, ry = y + h - 6;
+  ctx.fillStyle = HUD.track; ctx.fillRect(rx, ry, rw, 2);
+  if (_need > 0) {
+    ctx.fillStyle = _have >= _need ? HUD.cyan : accent;
+    ctx.fillRect(rx, ry, Math.round(rw * (_have / _need)), 2);
+  } else if (state.checked) { ctx.fillStyle = HUD.cyan; ctx.fillRect(rx, ry, rw, 2); }
   // Square pixel sparks radiate from the checkbox only when it becomes checked.
   const age = t - state.sparkAt;
   if (!reducedMotion && age >= 0 && age < 0.55) {
@@ -146,9 +248,9 @@ function _drawLevelOneObjective(ctx, player, level, t) {
     ctx.globalAlpha = 1 - age / 0.55;
     for (let i = 0; i < 8; i++) {
       const angle = i * Math.PI / 4;
-      ctx.fillStyle = i % 2 ? '#a565ef' : '#44ddff';
-      ctx.fillRect(Math.round(boxX + 6 + Math.cos(angle) * distance),
-        Math.round(boxY + 6 + Math.sin(angle) * distance), 3, 3);
+      ctx.fillStyle = i % 2 ? HUD.violet : HUD.cyan;
+      ctx.fillRect(Math.round(boxX + 4 + Math.cos(angle) * distance),
+        Math.round(boxY + 4 + Math.sin(angle) * distance), 3, 3);
     }
     ctx.globalAlpha = 1;
   }
@@ -156,7 +258,7 @@ function _drawLevelOneObjective(ctx, player, level, t) {
   // The reveal edge flickers in pixel steps, then disappears once fully charged in.
   if (!reducedMotion && reveal > 0 && reveal < 1) {
     ctx.save();
-    ctx.fillStyle = second ? '#a565ef' : '#44ddff';
+    ctx.fillStyle = second ? HUD.violet : HUD.cyan;
     const edge = x + Math.round(w * reveal);
     for (let i = 0; i < 4; i++) ctx.fillRect(edge + (i % 2) * 3, y + 8 + i * 12, 3, 4);
     ctx.restore();
@@ -177,271 +279,12 @@ export function drawWorldPrompts(ctx, player, t, bubbleRects) {
   _drawContextPrompts(ctx, player, t, bubbleRects);
 }
 
-// ── Player avatar box — top-left corner ──────────────────────────
-// Shows a 52×52 panel with the player idle sprite (frame_001).
-// Sits at x=safeInsetX()+4, y=4 — pip rack starts at +64 to clear it.
-
-let _avatarImg = null;
-function _initAvatarImg() {
-  if (_avatarImg || typeof Image === 'undefined') return;
-  _avatarImg = Object.assign(new Image(), { src: 'assets/sprites/hero-v3/idle/east/frame_000.png' });
-}
-
-function _drawPlayerAvatar(ctx) {
-  _initAvatarImg();
-  const ax = safeInsetX() + 4;
-  const ay = 20;
-  const aw = 72, ah = 72;
-  ctx.save();
-  // dark background panel
-  ctx.fillStyle = 'rgba(3,5,12,0.92)';
-  ctx.fillRect(ax, ay, aw, ah);
-  // cyan border (matches HUD palette)
-  ctx.strokeStyle = 'rgba(68,221,255,0.35)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(ax + 0.5, ay + 0.5, aw - 1, ah - 1);
-  // Head crop: source region x=35,y=14,w=21,h=26 (measured from idle east frame).
-  // Scale to fill box height, preserve aspect ratio, nearest-neighbor for pixel crispness.
-  if (_avatarImg?.complete && _avatarImg.naturalWidth > 0) {
-    ctx.imageSmoothingEnabled = false;
-    const sx = 210, sy = 78, sw = 120, sh = 135; // hero-v3 head and shoulders
-    const dh = ah - 8;                            // fill most of box height
-    const dw = Math.round(dh * sw / sh);          // preserve aspect ratio (~52px wide)
-    ctx.drawImage(_avatarImg, sx, sy, sw, sh, ax + (aw - dw) / 2, ay + (ah - dh) / 2, dw, dh);
-  }
-  ctx.restore();
-}
-
-// ── Banked pip rack — power-up display, top-left above charge bar ──
-// Sprites: assets/objects/pip/element.png (empty), charged.png (banked).
-// Geometry from assets/objects/pip/GEOMETRY.md — MEASURED, do not re-derive.
-//
-//   element.png  65x65  content bottom px 60  (uncharged slot)
-//   charged.png  83x83  content bottom px 69  (banked pip — pulses)
-//
-// Anchor from content bottom: base stays fixed, charge glow grows upward.
-// Scale 0.38 keeps sprites within the pip panel height above the charge bar.
-
-let _pipImgs = null;
-function _initPipImgs() {
-  if (_pipImgs || typeof Image === 'undefined') return;
-  const mk = src => Object.assign(new Image(), { src });
-  _pipImgs = {
-    charged:   mk('assets/objects/pip/charged.png'),
-    uncharged: mk('assets/objects/pip/element.png'),
-  };
-}
-const _PIP_GEO = {
-  charged:   { cw: 83, ch: 83, cBot: 69 },
-  uncharged: { cw: 65, ch: 65, cBot: 60 },
-};
-const _PIP_SCALE = 0.72;  // bumped again — Chief: make bigger
-
-function _drawBankedPips(ctx, player, t) {
-  _initPipImgs();
-  const pipW    = 48;   // bigger — Chief: make section bigger
-  const pipH    = 40;   // taller to match scale 0.72
-  const gap     = 4;
-  const startX  = safeInsetX() + 84;  // clear 72px avatar (4+72+8)
-  const startY  = 26;   // moved down 16px from top edge
-  const count   = player.bankedPips;
-  const maxed   = count >= MAX_BANKED_PIPS;
-  const bankFx  = player._pipBankFx  > 0;
-  const spendFx = player._pipSpendFx > 0;
-  const totalW  = MAX_BANKED_PIPS * (pipW + gap) - gap;
-  const baseY   = startY + pipH;   // content-bottom anchor — stays fixed
-
-  ctx.save();
-
-  // ── Background panel ──
-  const panelX = startX - 6;
-  const panelY = startY - 4;
-  const panelW = totalW + 70;
-  const panelH = pipH + 8;
-  ctx.fillStyle = 'rgba(3,5,12,0.92)';
-  ctx.fillRect(panelX, panelY, panelW, panelH);
-  const borderAlpha = maxed ? 0.5 + 0.5 * Math.abs(Math.sin(t * 9)) : 0.18;
-  ctx.strokeStyle = `rgba(255,210,30,${borderAlpha})`;
-  ctx.lineWidth   = maxed ? 1.5 : 1;
-  ctx.strokeRect(panelX + 0.5, panelY + 0.5, panelW - 1, panelH - 1);
-
-  // ── Pips ──
-  for (let i = 0; i < MAX_BANKED_PIPS; i++) {
-    const filled  = i < count;
-    const key     = filled ? 'charged' : 'uncharged';
-    const geo     = _PIP_GEO[key];
-    const img     = _pipImgs?.[key];
-    const centerX = startX + i * (pipW + gap) + pipW / 2;
-    const dw      = geo.cw * _PIP_SCALE;
-    const dh      = geo.ch * _PIP_SCALE;
-    const dx      = centerX - dw / 2;
-    const dy      = baseY - geo.cBot * _PIP_SCALE;  // anchor content bottom to baseY
-
-    if (filled) {
-      const isNewest = bankFx && i === count - 1;
-      const pulse = isNewest
-        ? 0.5 + 0.5 * Math.abs(Math.sin(t * 26))
-        : maxed
-          ? 0.55 + 0.45 * Math.abs(Math.sin(t * 9 + i * 0.3))
-          : 0.7  + 0.3  * Math.sin(t * 5 + i * 1.1);
-
-      ctx.shadowBlur  = isNewest ? 32 * pulse : (maxed ? 22 * pulse : 14 * pulse);
-      ctx.shadowColor = maxed ? '#ffee44' : '#ffcc00';
-
-      if (img?.complete && img.naturalWidth > 0) {
-        ctx.globalAlpha = 0.7 + 0.3 * pulse;
-        ctx.drawImage(img, dx, dy, dw, dh);
-        ctx.globalAlpha = 1;
-      } else {
-        // Fallback rectangle until image loads
-        const g = Math.round(165 + 75 * pulse);
-        ctx.fillStyle = `rgb(255,${g},15)`;
-        ctx.fillRect(dx, dy, dw, dh);
-        ctx.shadowBlur = 0;
-        ctx.fillStyle  = `rgba(255,255,190,${0.45 * pulse})`;
-        ctx.fillRect(dx + 3, dy + 2, dw - 6, 5);
-        ctx.shadowBlur  = 6 * pulse;
-        ctx.shadowColor = '#fff8a0';
-        ctx.fillStyle   = `rgba(255,255,130,${0.85 + 0.15 * pulse})`;
-        ctx.font        = `bold ${Math.round(9 + 2 * pulse)}px monospace`;
-        ctx.textAlign   = 'center';
-        ctx.fillText('⚡', centerX, baseY - 3);
-      }
-      ctx.shadowBlur = 0;
-
-    } else {
-      // Empty slot
-      if (img?.complete && img.naturalWidth > 0) {
-        ctx.globalAlpha = 0.5;
-        ctx.drawImage(img, dx, dy, dw, dh);
-        ctx.globalAlpha = 1;
-      } else {
-        ctx.shadowBlur  = 0;
-        ctx.fillStyle   = 'rgba(8,12,22,0.9)';
-        ctx.fillRect(dx, dy, dw, dh);
-        ctx.strokeStyle = '#1a2d3d';
-        ctx.lineWidth   = 1;
-        ctx.strokeRect(dx + 0.5, dy + 0.5, dw - 1, dh - 1);
-        ctx.fillStyle  = 'rgba(30,50,70,0.6)';
-        ctx.font       = '9px monospace';
-        ctx.textAlign  = 'center';
-        ctx.fillText('⚡', centerX, baseY - 3);
-      }
-    }
-  }
-
-  // ── Label ──
-  const labelX = startX + MAX_BANKED_PIPS * (pipW + gap) + 6;
-  const labelY = startY + pipH - 3;
-  ctx.shadowBlur = 0;
-  if (maxed) {
-    const mPulse = 0.5 + 0.5 * Math.abs(Math.sin(t * 10));
-    ctx.shadowBlur  = 10 * mPulse;
-    ctx.shadowColor = '#ffee44';
-    ctx.fillStyle   = `rgba(255,230,40,${0.7 + 0.3 * mPulse})`;
-    ctx.font        = 'bold 10px monospace';
-    ctx.textAlign   = 'left';
-    ctx.fillText('MAX!', labelX, labelY);
-  } else if (count > 0) {
-    ctx.shadowBlur  = 6;
-    ctx.shadowColor = '#aa8800';
-    ctx.fillStyle   = '#cc9900';
-    ctx.font        = 'bold 9px monospace';
-    ctx.textAlign   = 'left';
-    ctx.fillText(`×${count}`, labelX, labelY);
-  } else {
-    ctx.fillStyle = '#2a3a4a';
-    ctx.font      = '8px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('PWR', labelX, labelY);
-  }
-
-  // ── Spend flash — whole panel burst ──
-  if (spendFx) {
-    const alpha = Math.min(0.8, player._pipSpendFx * 2.2);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle   = '#ffe040';
-    ctx.shadowBlur  = 24;
-    ctx.shadowColor = '#ffffff';
-    ctx.fillRect(panelX, panelY, panelW, panelH);
-    ctx.globalAlpha = 1;
-  }
-
-  ctx.restore();
-}
-
-
-// ── Charge meter (top-left) — smooth bar, no numbers ─────────────
-function _drawChargeMeter(ctx, player, t) {
-  const barX  = safeInsetX() + 84;     // clear 72px avatar
-  const barY  = 70;   // moved down — sits below bigger pip panel
-  const barW  = 272;
-  const barH  = 20;
-  const fill  = player.charge / MAX_CHARGE;
-
-  // Color tracks charge level
-  let color;
-  if      (fill > 0.6) color = C.CHARGE_HIGH;   // cyan
-  else if (fill > 0.3) color = C.CHARGE_MED;    // yellow
-  else if (fill > 0)   color = C.CHARGE_LOW;    // red
-  else                 color = '#223344';         // empty / dark
-
-  // Glow: fast + bright while absorbing, slow idle pulse otherwise
-  const freq  = player.absorbing ? 18 : 3;
-  const pulse = 0.65 + 0.35 * Math.sin(t * freq);
-  const glow  = player.absorbing ? 24 * pulse : (fill > 0 ? 7 * pulse : 0);
-
-  ctx.save();
-
-  // Background track
-  ctx.fillStyle   = 'rgba(5,8,15,0.85)';
-  ctx.fillRect(barX - 4, barY - 4, barW + 8, barH + 8);
-  ctx.strokeStyle = '#1a2a3a';
-  ctx.lineWidth   = 1;
-  ctx.strokeRect(barX - 4, barY - 4, barW + 8, barH + 8);
-
-  // Empty track
-  ctx.fillStyle = 'rgba(20,30,50,0.9)';
-  ctx.fillRect(barX, barY, barW, barH);
-
-  // Filled portion
-  if (fill > 0) {
-    ctx.shadowBlur  = glow;
-    ctx.shadowColor = color;
-    ctx.fillStyle   = color;
-    ctx.fillRect(barX, barY, Math.round(barW * fill), barH);
-  }
-
-  // Thin tick marks (every 10% = 1 charge unit) — structure without numbers
-  ctx.shadowBlur  = 0;
-  ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-  ctx.lineWidth   = 1;
-  for (let i = 1; i < MAX_CHARGE; i++) {
-    const tx = barX + Math.round(barW * i / MAX_CHARGE);
-    ctx.beginPath();
-    ctx.moveTo(tx, barY + 2);
-    ctx.lineTo(tx, barY + barH - 2);
-    ctx.stroke();
-  }
-
-  // Label only — no numbers
-  ctx.fillStyle = player.absorbing ? '#ffe040' : '#4a6a8a';
-  ctx.font      = '9px monospace';
-  ctx.textAlign = 'left';
-  ctx.fillText('CHARGE', barX, barY + barH + 11);
-
-  ctx.restore();
-}
-
-// ── Level name banner (top-right) ────────────
-function _drawLevelBanner(ctx, level, t) {
-  const x = viewW() - safeInsetX() - 16;   // right edge of the HUD safe area
-  ctx.fillStyle = '#3a5570';
-  ctx.font      = '10px monospace';
-  ctx.textAlign = 'right';
-  ctx.fillText(`LV ${level.number}`, x, 26);
-  ctx.fillStyle = '#8aaabb';
-  ctx.fillText(level.name, x, 40);
+function _drawLevelBanner(ctx, level, t, top = HUD_M) {
+  const x = viewW() - safeInsetX() - HUD_M;   // right edge of the HUD safe area
+  const y = top + 13;
+  const name = String(level.name || '').toUpperCase();
+  hudText(ctx, name, x, y, { color: HUD.textDim, align: 'right' });
+  hudText(ctx, `LV ${level.number}`, x - measure(ctx, name) - 6, y, { bold: true, color: HUD.cyanDim, align: 'right' });
 }
 
 // ── Context prompts ───────────────────────────
@@ -501,7 +344,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.fillStyle   = '#ffe040';
-    ctx.font        = 'bold 11px monospace';
+    ctx.font        = hudFont(8, true);
     ctx.textAlign   = 'center';
     ctx.shadowBlur  = 8;
     ctx.shadowColor = '#ffcc00';
@@ -518,7 +361,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.fillStyle = '#b981f3';
-    ctx.font = 'bold 11px monospace';
+    ctx.font = hudFont(8, true);
     ctx.textAlign = 'center';
     const chargeCy = anchor ? anchor.belowY : src.y + src.h + 12;
     ctx.fillText('[SPACE] CHARGE', src.cx, _clearOfBubbles(ctx, src.cx, chargeCy, '[SPACE] CHARGE', bubbleRects));
@@ -530,7 +373,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.fillStyle   = '#ff4466';
-    ctx.font        = 'bold 11px monospace';
+    ctx.font        = hudFont(8, true);
     ctx.textAlign   = 'center';
     ctx.shadowBlur  = 8;
     ctx.shadowColor = '#ff2244';
@@ -567,7 +410,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.textAlign   = 'center';
-    ctx.font        = 'bold 11px monospace';
+    ctx.font        = hudFont(8, true);
 
     // lineOff: extra upshift applied only to multi-line prompts so the second
     // line never lands on the gate's own EXIT label (which sits ~1px below cy).
@@ -589,17 +432,13 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
       lineOff = 14;
       ctx.save();
       ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(10,6,12,0.82)';
-      ctx.fillRect(cx - 74, cy - lineOff - 13, 148, 33);
-      ctx.strokeStyle = '#ff4444';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(cx - 73.5, cy - lineOff - 12.5, 147, 32);
+      drawPanel(ctx, cx - 74, cy - lineOff - 13, 148, 33, { fill: 'rgba(18,6,14,0.88)', rim: '#6a2a3a', accent: '#ff4444' });
       ctx.restore();
       ctx.fillStyle   = '#ff4444';
       ctx.shadowBlur  = 8;
       ctx.shadowColor = '#ff4444';
       ctx.fillText('POWER REQUIRED', cx, cy - lineOff);
-      ctx.font        = 'bold 9px monospace';
+      ctx.font        = hudFont(8, true);
       ctx.fillStyle   = '#ff8888';
       ctx.fillText('ABSORB MORE ENERGY', cx, cy - lineOff + 12);
     }
@@ -613,7 +452,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
       const pipPulse = 0.7 + 0.3 * Math.sin(t * 5);
       ctx.globalAlpha = pulse * pipPulse;
       ctx.fillStyle   = '#ffcc00';
-      ctx.font        = 'bold 10px monospace';
+      ctx.font        = hudFont(8, true);
       ctx.shadowBlur  = 8;
       ctx.shadowColor = '#ffaa00';
       ctx.fillText(`[Q] SPEND PIP (${player.bankedPips})`, cx, cy - lineOff + 26);
@@ -637,7 +476,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.textAlign   = 'center';
-    ctx.font        = 'bold 11px monospace';
+    ctx.font        = hudFont(8, true);
 
     if (player.crateBridge === 'ok' && player.crateTarget) {
       if (player.discharging) {
@@ -651,7 +490,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
         ctx.shadowBlur  = 8;
         ctx.shadowColor = ctx.fillStyle;
         ctx.fillText('[SPACE] CHARGE VIA CRATE', cx, cy);
-        ctx.font      = 'bold 9px monospace';
+        ctx.font      = hudFont(8, true);
         ctx.fillStyle = '#aa88cc';
         ctx.fillText(`-> ${player.crateTarget.id}`, cx, cy + 11);
       }
@@ -661,7 +500,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
       ctx.shadowBlur  = 8;
       ctx.shadowColor = '#ffaa22';
       ctx.fillText('AMBIGUOUS CONTACT', cx, cy);
-      ctx.font      = 'bold 9px monospace';
+      ctx.font      = hudFont(8, true);
       ctx.fillStyle = '#ddaa66';
       ctx.fillText('TOUCH ONLY ONE DEVICE', cx, cy + 11);
     } else {
@@ -669,7 +508,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
       ctx.shadowBlur  = 6;
       ctx.shadowColor = '#8899aa';
       ctx.fillText('NOT CONNECTED', cx, cy);
-      ctx.font      = 'bold 9px monospace';
+      ctx.font      = hudFont(8, true);
       ctx.fillStyle = '#667788';
       ctx.fillText('PUSH IT TO A GATE', cx, cy + 11);
     }
@@ -679,50 +518,36 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
 
 // ── Level progress bar (scroll levels) — bottom-center ───────────
 function _drawProgressBar(ctx, player, level) {
-  const barW = 240;
-  const barH = 5;
-  const barX = viewW() / 2 - barW / 2;
-  const barY = H - 12;
-  const pct  = Math.max(0, Math.min(1, player.cx / level.pxW));
-
+  const w = Math.round(Math.min(420, Math.max(220, viewW() * 0.36)));
+  const x = Math.round(viewW() / 2 - w / 2);
+  const y = H - 13;
+  const at = v => x + Math.round(w * Math.max(0, Math.min(1, v / level.pxW)));
+  const pct = Math.max(0, Math.min(1, player.cx / level.pxW));
   ctx.save();
-  ctx.fillStyle = 'rgba(5,8,15,0.8)';
-  ctx.fillRect(barX - 3, barY - 3, barW + 6, barH + 6);
-  ctx.fillStyle = '#0d1a28';
-  ctx.fillRect(barX, barY, barW, barH);
-  if (pct > 0) {
-    ctx.shadowBlur  = 6;
-    ctx.shadowColor = '#44ddff';
-    ctx.fillStyle   = '#44ddff';
-    ctx.fillRect(barX, barY, barW * pct, barH);
-  }
-  // Player marker
-  const mx = barX + barW * pct;
-  ctx.shadowBlur = 8;
-  ctx.shadowColor = '#ffffff';
-  ctx.fillStyle   = '#ffffff';
-  ctx.fillRect(mx - 2, barY - 2, 4, barH + 4);
-  // Energy source ticks (2026-12 L1 pass): the bar doubles as a route map.
-  // Lit = still has charge, dim = drained.
-  ctx.shadowBlur = 0;
+  drawPanel(ctx, x - 10, y - 6, w + 20, 15, { c: 3 });
+  ctx.fillStyle = HUD.track; ctx.fillRect(x, y, w, 3);
+  ctx.fillStyle = HUD.cyanDim; ctx.fillRect(x, y, Math.round(w * pct), 3);
+  // Energy sources double the rail as a route map: lit = still has charge, dim = drained.
   for (const src of (level.sources || [])) {
     if (!Number.isFinite(src.cx)) continue;
-    const sx = barX + barW * Math.max(0, Math.min(1, src.cx / level.pxW));
-    ctx.fillStyle = src.drained ? '#2a3a48' : '#ffd45a';
-    ctx.fillRect(Math.round(sx) - 1, barY + barH + 2, 2, 3);
+    const sx = at(src.cx);
+    ctx.fillStyle = HUD.trackLine; ctx.fillRect(sx - 2, y - 1, 5, 5);
+    ctx.fillStyle = src.drained ? '#2e3656' : HUD.amber; ctx.fillRect(sx - 1, y, 3, 3);
   }
-  // Exit marker at the real exit gate's position (falls back to the bar end).
+  // Exit at the real gate's position (falls back to the rail end).
   const exit = (level.gates || []).find(g => g.isExit);
-  const ex = exit ? barX + barW * Math.max(0, Math.min(1, exit.cx / level.pxW)) : barX + barW;
-  ctx.shadowBlur  = 8;
-  ctx.shadowColor = '#cc44ff';
-  ctx.fillStyle   = '#cc44ff';
-  ctx.fillRect(Math.round(ex) - 3, barY - 1, 5, barH + 2);
-  ctx.shadowBlur  = 0;
-  ctx.font        = 'bold 8px monospace';
-  ctx.textAlign   = 'center';
-  ctx.fillStyle   = exit && exit.open ? '#44ff88' : '#cc88ff';
-  ctx.fillText(exit && exit.open ? 'OPEN' : 'EXIT', Math.round(ex), barY - 5);
+  const ex = exit ? at(exit.cx) : x + w;
+  const open = !!(exit && exit.open);
+  ctx.shadowBlur = 6; ctx.shadowColor = open ? HUD.green : HUD.violet;
+  ctx.fillStyle = open ? HUD.green : HUD.violet;
+  ctx.fillRect(ex - 1, y - 3, 3, 9);
+  ctx.shadowBlur = 0;
+  hudText(ctx, open ? 'OPEN' : 'EXIT', ex, y - 8, { bold: true, color: open ? HUD.green : HUD.violetHi, align: 'center' });
+  // Hero marker
+  const mx = x + Math.round(w * pct);
+  ctx.shadowBlur = 6; ctx.shadowColor = HUD.cyan;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - 1, y - 3, 3, 9);
+  ctx.shadowBlur = 0;
   ctx.restore();
 }
 
@@ -830,21 +655,21 @@ export function drawLevelComplete(ctx, level, timer, t) {
   ctx.shadowBlur = 0;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#aebddd';
-  ctx.font = 'bold 14px monospace';
+  ctx.font = hudFont(16, true);
   ctx.fillText('CIRCUIT CLOSED  //  POWER RESTORED', w / 2, y + 49, panelW - 28);
   ctx.shadowColor = '#cc44ff';
   ctx.shadowBlur = reducedMotion ? 0 : 22 * pulse;
   ctx.fillStyle = '#efe5ff';
-  ctx.font = `bold ${Math.min(53, Math.max(25, panelW / 13))}px monospace`;
+  ctx.font = hudFont(panelW >= 520 ? 40 : 24, true);
   ctx.fillText('LEVEL COMPLETE', w / 2, y + 200, panelW - 24);
   ctx.shadowBlur = 0;
   ctx.fillStyle = '#7de6ff';
-  ctx.font = 'bold 20px monospace';
+  ctx.font = hudFont(24, true);
   ctx.fillText(`LV ${level.number}  //  ${level.name}`, w / 2, y + 249, panelW - 30);
   ctx.fillStyle = '#586b90';
   ctx.fillRect(x + 48, y + 281, panelW - 96, 2);
   ctx.fillStyle = '#cbaaff';
-  ctx.font = '14px monospace';
+  ctx.font = hudFont(16);
   ctx.globalAlpha = alpha * (reducedMotion ? 1 : 0.72 + 0.28 * Math.sin(timer * 4));
   ctx.fillText('[SPACE / ENTER] CONTINUE', w / 2, y + 333, panelW - 24);
   ctx.restore();
@@ -1066,7 +891,7 @@ export function drawTitleScreen(ctx, t) {
   // instead of running at a constant amplitude, which is what sells it as one effect.
   const split = 2 + S.flash * 4.5;
   const offsets = [[-split, 0, 'rgba(255,40,80,0.7)'], [split, 0, 'rgba(40,220,255,0.7)'], [0, 0, '#ffffff']];
-  ctx.font = 'bold 72px monospace';
+  ctx.font = hudFont(64, true);
   ctx.textAlign = 'center';
   for (const [dx, dy, color] of offsets) {
     ctx.fillStyle   = color;
@@ -1077,18 +902,18 @@ export function drawTitleScreen(ctx, t) {
   ctx.shadowBlur = 0;
 
   ctx.fillStyle = '#3a5570';
-  ctx.font      = '14px monospace';
+  ctx.font      = hudFont(16);
   ctx.fillText('Explore. Steal the current. Solve the circuit.', w / 2, 245);
 
   const pulse = 0.6 + 0.4 * Math.sin(t * 3);
   ctx.globalAlpha = pulse;
   ctx.fillStyle   = '#44ddff';
-  ctx.font        = '16px monospace';
+  ctx.font        = hudFont(16);
   ctx.fillText('[SPACE] to start', w / 2, 310);
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = '#1e2e3e';
-  ctx.font      = '11px monospace';
+  ctx.font      = hudFont(8);
   ctx.fillText('KIOTD STUDIOS', w / 2, 430);
 }
 
@@ -1100,19 +925,19 @@ export function drawGameOver(ctx, t, player = null) {
   ctx.shadowBlur  = 20;
   ctx.shadowColor = '#ff3355';
   ctx.fillStyle   = '#ff3355';
-  ctx.font        = 'bold 48px monospace';
+  ctx.font        = hudFont(48, true);
   ctx.textAlign   = 'center';
   ctx.fillText('DISCHARGED', viewW() / 2, 200);
   ctx.shadowBlur  = 0;
 
   ctx.fillStyle = '#5a7a8a';
-  ctx.font      = '14px monospace';
+  ctx.font      = hudFont(16);
   ctx.fillText(player?.dead ? 'All charge lost.' : 'Not enough charge to power the exit.', viewW() / 2, 240);
 
   const pulse = 0.6 + 0.4 * Math.sin(t * 3);
   ctx.globalAlpha = pulse;
   ctx.fillStyle   = '#cc4466';
-  ctx.font        = '16px monospace';
+  ctx.font        = hudFont(16);
   ctx.fillText('[R] Retry  [SPACE] Title', viewW() / 2, 300);
   ctx.globalAlpha = 1;
 }
@@ -1165,7 +990,7 @@ function _drawEasterEggCard(ctx, t) {
   const { age, left, card } = s;
   const reduced = !!(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const w = 302, h = 82;
-  const x = viewW() - safeInsetX() - w - 16, y = 51;
+  const x = viewW() - safeInsetX() - w - HUD_M, y = HUD_M;
   const cx = Math.round(x + w / 2), cy = Math.round(y + h / 2);
   const fade = Math.min(1, left / 0.6);
   const reveal = reduced ? 1 : Math.min(1, Math.max(0, (age - 0.28) / 0.55));
@@ -1208,14 +1033,9 @@ function _drawEasterEggCard(ctx, t) {
       }
     } else ctx.rect(x, y, w, h);
     ctx.clip();
-    ctx.fillStyle = 'rgba(8, 6, 22, 0.94)';
-    ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#d9a63f'; ctx.fillRect(x, y, 3, h);
-    ctx.fillStyle = '#4a2f7c'; ctx.fillRect(x + 3, y + h - 2, w - 3, 2);
-    ctx.strokeStyle = `rgba(255,207,106,${0.35 + 0.35 * pulse})`; ctx.lineWidth = 1;
-    ctx.strokeRect(x + 3.5, y + 0.5, w - 4, h - 1);
+    drawPanel(ctx, x, y, w, h, { fill: 'rgba(8,6,22,0.94)', rim: `rgba(255,207,106,${0.35 + 0.35 * pulse})`, accent: '#ffcf6a' });
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ffcf6a'; ctx.font = 'bold 8px monospace';
+    ctx.fillStyle = '#ffcf6a'; ctx.font = hudFont(8, true);
     const icon = _eggIcon(s.card.icon);
     const L = s.card.icon ? 76 : 13;                       // left edge of the text column
     ctx.fillText('EASTER EGG COMPLETE', x + L, y + 13, 170);
@@ -1262,14 +1082,14 @@ function _drawEasterEggCard(ctx, t) {
       ctx.fillStyle = '#2a1840'; ctx.fillRect(dx - 1, dy - 3, 2, 4); ctx.fillRect(dx - 1, dy + 2, 2, 2);
     }
     if (!reduced) { ctx.shadowColor = '#cc44ff'; ctx.shadowBlur = 10 * pulse; }
-    ctx.fillStyle = '#f4ecff'; ctx.font = 'bold italic 16px monospace';
+    ctx.fillStyle = '#f4ecff'; ctx.font = hudFont(16, true);
     ctx.fillText(card.title, x + tx, y + 46, w - tx - 12);
     ctx.shadowBlur = 0;
     // the checked box and the achievement text
     const bx = x + tx + 1, by = y + 56;
     ctx.strokeStyle = '#44ddff'; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, 11, 11);
     ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 2, by + 6); ctx.lineTo(bx + 5, by + 9); ctx.lineTo(bx + 10, by + 2); ctx.stroke();
-    ctx.fillStyle = '#9fe4ee'; ctx.font = '10px monospace';
+    ctx.fillStyle = '#9fe4ee'; ctx.font = hudFont(8);
     ctx.fillText(card.text, bx + 18, y + 66, w - tx - 30);    // time left, as a thin bar
     ctx.fillStyle = 'rgba(255,207,106,0.55)';
     ctx.fillRect(x + 3, y + h - 3, Math.round((w - 3) * Math.max(0, left / s.seconds)), 1);
@@ -1286,4 +1106,5 @@ function _drawEasterEggCard(ctx, t) {
     }
   }
   ctx.restore();
+  return y + h;
 }

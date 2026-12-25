@@ -11,9 +11,10 @@ import { Level }  from './level.js';
 import { init as bgInit, update as bgUpdate } from './background.js';
 import { loadDecoAnimations } from './deco-anim.js';
 import { Player } from './player.js';
-import { drawHUD, drawWorldPrompts, drawLevelComplete, drawTitleScreen, drawGameOver, showEasterEggCard } from './ui.js';
+import { drawHUD, drawWorldPrompts, drawLevelComplete, drawTitleScreen, drawGameOver, showEasterEggCard, toggleControls } from './ui.js';
+import { HUD, drawPanel, text as hudText } from './hud-kit.js';
 import { W, H, C, MAX_CHARGE, MAX_BANKED_PIPS, AC_HUM_RADIUS } from './constants.js';
-import { initViewport, viewW, viewH } from './viewport.js';
+import { initViewport, viewW, viewH, safeInsetX } from './viewport.js';
 import { maxCamY, camYForSpawn, nextCamY } from './camera.js';
 import { logLevelSource } from './levelsig.js';
 import { unlockFootsteps, playFootstep } from './footsteps.js';
@@ -307,6 +308,7 @@ function _update(dt) {
       // (fill bar first, roll to pip when bar tops out). No shortcut
       // that bypasses the charge model.
       if (Input.pressed('KeyP')) player.giveEnergy(2);
+      if (Input.pressed('KeyH')) toggleControls();   // show / hide the controls dock (ui.js)
 
       // Fall off level → respawn at last checkpoint (not a full game over).
       // _respawn() restores the full snapshot: level state + player
@@ -418,30 +420,24 @@ function _drawScrollGame() {
   ctx.restore();
 }
 
+// The full-width control strip that lived here is now the controls dock in ui.js
+// (UI overhaul 2026-12-25). Only the dev-only hints remain, small, bottom-right.
 function _drawDevBar() {
-  ctx.fillStyle = 'rgba(5,8,15,0.75)';
-  ctx.fillRect(0, 0, viewW(), 20);
-  ctx.fillStyle = '#7fa3b8';
-  ctx.font      = '11px monospace';
-  ctx.textAlign = 'center';
-  const attacks = `${level.abilities.melee ? '   K MELEE' : ''}${level.abilities.bolt ? '   L BOLT' : ''}`;
-  const controls = `\u2190\u2192 MOVE   SHIFT RUN   F+MOVE 2X   F+JUMP +2 TILES   G GRAPPLE   \u2191/W JUMP   \u2193/S DUCK   E ABSORB   SPACE CHARGE${attacks}`;
-  const devHints = !_DEV_MODE ? ''
-    : _DEV_LEVELS.length > 1 ? '   [F2] skip   [[] PREV   []] NEXT' : '   [F2] skip   [P] +charge';
-  ctx.fillText(controls + devHints, viewW() / 2, 13);
+  if (!_DEV_MODE) return;
+  const hints = _DEV_LEVELS.length > 1 ? 'F2 SKIP   [ PREV   ] NEXT' : 'F2 SKIP   P +CHARGE';
+  hudText(ctx, `DEV  ${hints}`, viewW() - safeInsetX() - 8, H - 4, { color: HUD.label, align: 'right' });
 }
 
 function _drawCpFlash() {
   if (_cpFlash <= 0) return;
   const alpha = Math.min(1, _cpFlash * 1.5);
+  const w = 168, h = 22, x = Math.round(viewW() / 2 - w / 2), y = Math.round(H / 2 - 64);
   ctx.save();
-  ctx.globalAlpha = alpha * (0.6 + 0.4 * Math.sin(t * 9));
-  ctx.shadowBlur  = 14;
-  ctx.shadowColor = '#44ff88';
-  ctx.fillStyle   = '#44ff88';
-  ctx.font        = 'bold 16px monospace';
-  ctx.textAlign   = 'center';
-  ctx.fillText('\u2713 CHECKPOINT SAVED', viewW() / 2, H / 2 - 40);
+  ctx.globalAlpha = alpha;
+  drawPanel(ctx, x, y, w, h, { accent: HUD.green, glow: 6 });
+  ctx.fillStyle = HUD.green;
+  for (const [dx, dy] of [[0,3],[1,4],[2,5],[3,4],[4,3],[5,2],[6,1],[7,0]]) ctx.fillRect(x + 12 + dx, y + 8 + dy, 1, 2);
+  hudText(ctx, 'CHECKPOINT SAVED', x + 26, y + 15, { bold: true, color: HUD.green, glow: 4 });
   ctx.restore();
 }
 
