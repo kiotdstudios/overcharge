@@ -7,7 +7,7 @@ const listeners = {};
 globalThis.window = { addEventListener(name, fn) { listeners[name] = fn; }, removeEventListener(){}, innerWidth:1920, innerHeight:1080 };
 globalThis.document = { addEventListener(){}, getElementById:()=>null,
   createElement:()=>({ getContext:()=>({}), style:{} }), body:{style:{}} };
-globalThis.Image = class { constructor(){ this.complete=true; this.naturalWidth=128; this.naturalHeight=605; this.src=''; } addEventListener(){} };
+globalThis.Image = class { constructor(){ this.complete=true; this.naturalWidth=32; this.naturalHeight=96; this.src=''; } addEventListener(){} };
 
 const { Level, CLIMBABLE_LADDER_SRC } = await import('../src_scroll/level.js');
 const { Player } = await import('../src_scroll/player.js');
@@ -19,14 +19,18 @@ function ok(cond, msg) { (cond ? pass++ : fail++); console.log(`${cond ? '✓' :
 const key = (code, down) => listeners[down ? 'keydown' : 'keyup']({ code, preventDefault(){} });
 const releaseAll = () => { for (const c of ['ArrowUp','KeyW','ArrowDown','KeyS','ArrowLeft','KeyA','ArrowRight','KeyD']) key(c, false); };
 
-// Manifest sanity: the real asset is 128x605, and the manifest entry must
-// now say so too (fixed this item -- was stale 64x288).
+// Manifest sanity: the manifest entry must match the real art. The ladder was
+// redrawn 12-25 as a 32x96 top/body/feet strip (was 128x605, stale 64x288 before that).
 const manifest = JSON.parse(fs.readFileSync('assets/ASSET_MANIFEST.json', 'utf8'));
 const ladderAsset = manifest.assets.find(a => a.id === 'night_city_ladder');
 ok(!!ladderAsset, 'manifest has a night_city_ladder entry');
 ok(ladderAsset?.path === CLIMBABLE_LADDER_SRC, 'manifest path matches the runtime climbable-src constant exactly');
-ok(ladderAsset?.frame_width === 128 && ladderAsset?.frame_height === 605,
-  'manifest frame size matches the real 128x605 art (was stale 64x288 before this item)');
+{
+  const png = fs.readFileSync(CLIMBABLE_LADDER_SRC);
+  const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+  ok(ladderAsset?.frame_width === w && ladderAsset?.frame_height === h && w === 32 && h === 96,
+    `manifest frame size matches the real ladder art (${w}x${h} strip)`);
+}
 
 const cols = 6, rows = 12;
 const tiles = new Array(cols * rows).fill(0);

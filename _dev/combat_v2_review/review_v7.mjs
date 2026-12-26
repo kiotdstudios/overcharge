@@ -351,6 +351,14 @@ const SC = {
   '5b_shield_clang': { hero: 'hero-v7', level: makeLevel({ start: { x: 23 * T - 30, y: HERO_Y }, enemies: [ENF(23 * T, -1, 14 * T, 30 * T)] }), script: async a => {
     await a.step(4); await a.tap('KeyK'); await a.step(24); await a.tap('KeyK'); await a.step(60);   // two jabs into the shield, then his answer
   } },
+  // Task 11.3 (merge with the projectile FX pass): one bolt into his back (landed: projectile impact + hit-stop,
+  // no impact-small) and one into his shield (projectile shield impact + clang). Not part of the recorded proof.
+  '16a_bolt_back': { hero: 'hero-v7', level: makeLevel({ start: { x: 28 * T, y: HERO_Y }, enemies: [ENF(23 * T, -1, 14 * T, 30 * T)] }), script: async a => {
+    await a.step(4); await a.tap('ArrowLeft', 2); await a.step(4); await a.tap('KeyL'); await a.step(45);
+  } },
+  '16b_bolt_shield': { hero: 'hero-v7', level: makeLevel({ start: { x: 19 * T, y: HERO_Y }, enemies: [ENF(23 * T, -1, 14 * T, 30 * T)] }), script: async a => {
+    await a.step(4); await a.tap('ArrowRight', 2); await a.step(4); await a.tap('KeyL'); await a.step(45);
+  } },
   '6_hunt_bash_slam': { hero: 'hero-v7', crop: [480, 240], floorAt: 190, level: makeLevel({ start: { x: 26 * T, y: HERO_Y }, enemies: [ENF(23 * T, -1, 14 * T, 30 * T)] }), script: async a => {
     await a.step(6);
     await a.down('ArrowLeft'); await a.until(s => gap(s) <= 6, 240); await a.up('ArrowLeft');

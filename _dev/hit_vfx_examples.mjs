@@ -152,26 +152,41 @@ const enforcer = (o = {}) => ({ type: 'enforcer', x: 225, y: FLOOR_Y - ENFORCER.
 // Section 2: bolts push the same event onto level.fxEvents
 // ---------------------------------------------------------------------------
 {
+  // Counts hit() calls on an enemy, so each bolt is shown to hit exactly once.
+  const countHits = e => { let n = 0; const hit = e.hit.bind(e); e.hit = (...a) => { n++; return hit(...a); }; return () => n; };
   const r = rig([drain({ x: 400 })]);
   check(Array.isArray(r.level.fxEvents) && r.level.fxEvents.length === 0, 'Level starts with an empty fxEvents list');
+  const hits = countHits(r.e);
   const b = new ElectricBolt(380, r.e.cy, 300, 0);
   for (let i = 0; i < 30 && b.alive; i++) b.update(DT, r.level, r.level.enemies);
   check(!b.alive && r.e.hp === 1, 'the bolt hit the Drain');
+  check(hits() === 1 && b.endedBy === 'enemy', 'one hit() call; the bolt ends with the projectile enemy impact');
   const ev = r.level.fxEvents[0];
   check(r.level.fxEvents.length === 1 && ev.name === 'hero-hit' && ev.move === 'bolt' && ev.connected && ev.defeated === false,
     'one hero-hit { move: bolt } on level.fxEvents');
   check(ev.dir === 1 && ev.hitX === r.e.x && near(ev.hitY, r.e.y + r.e.h * CHEST_K), 'bolt contact point: the edge it came in through, chest height');
   check(r.e._whiteT === WHITE_FLASH, 'the bolt hit white-flashes the enemy');
   const out = observe(r);
-  check(out.fx.length === 1 && out.fx[0].name === 'impact-small' && out.sparks === HERO_FX.HIT_SPARKS, 'juice: impact-small and 8 sparks');
+  // The projectile impact (projectile-fx) already shows a landed bolt, so juice adds no
+  // impact-small and no landed sparks for it; the hit-stop stays.
+  check(out.fx.length === 0 && out.sparks === 0, 'juice: no impact-small and no sparks for a landed bolt');
   check(near(r.j.hitStopRemaining, 0.03), 'hit-stop 0.03 s');
   check(r.level.fxEvents.length === 0, 'level.fxEvents drained');
-  // A bolt into the Enforcer's shield: clang.
+  // A bolt into the Enforcer's shield: clang, and the bolt is spent.
   const s = rig([enforcer({ x: 400, facing: -1 })]);
+  const shits = countHits(s.e);
   const sb = new ElectricBolt(380, s.e.y + 20, 300, 0);
   for (let i = 0; i < 30 && sb.alive; i++) sb.update(DT, s.level, s.level.enemies);
   check(s.level.fxEvents[0]?.result === 'blocked', 'bolt into the shield: result blocked');
+  check(!sb.alive && shits() === 1 && sb.endedBy === 'shield', 'the blocked bolt dies after one hit() call (shield impact)');
   check(observe(s).fx.map(x => x.name).join() === 'clang', 'clang for the blocked bolt');
+  // A killing bolt: the defeat burst still plays.
+  const k = rig([drain({ x: 400 })]);
+  k.e.hp = 1;
+  const kb = new ElectricBolt(380, k.e.cy, 300, 0);
+  for (let i = 0; i < 30 && kb.alive; i++) kb.update(DT, k.level, k.level.enemies);
+  check(!kb.alive && kb.endedBy === 'kill' && k.level.fxEvents[0]?.defeated === true, 'killing bolt: kill impact, defeated true');
+  check(observe(k).fx.map(x => x.name).join() === 'defeat' && near(k.j.hitStopRemaining, 0.03), 'killing bolt: defeat burst and the 0.03 s hit-stop');
 }
 
 // ---------------------------------------------------------------------------

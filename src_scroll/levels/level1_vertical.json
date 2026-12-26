@@ -11842,7 +11842,6 @@
       "x": 1392,
       "y": 864,
       "facing": "right",
-      "scale": 0.5455,
       "ambient": {
         "smokeAssetId": "npc_smoke_break_worker_a_smoke",
         "dwellMinMs": 4000,
@@ -11877,7 +11876,6 @@
       "x": 1438,
       "y": 864,
       "facing": "left",
-      "scale": 0.5455,
       "ambient": {
         "smokeAssetId": "npc_smoke_break_worker_b_smoke",
         "dwellMinMs": 4000,

@@ -241,7 +241,9 @@ export function createJuice(opts = {}) {
       playFx('defeat', ex, ey);
       zap(ex, ey, away, HERO_FX.DEFEAT_SPARKS, { speed: 150, spread: Math.PI * 2, life: 0.4, size: 3 });
       shake(HERO_FX.DEFEAT_SHAKE, HERO_FX.DEFEAT_SHAKE_T);
-    } else {
+    } else if (ev.move !== 'bolt') {
+      // A landed bolt already shows the projectile impact (ElectricBolt._end -> projectile-fx
+      // impact), so the bolt skips impact-small and the landed sparks; it keeps the hit-stop.
       playFx(ev.move === 'uppercut' ? 'impact-large' : 'impact-small', hx, hy);
       zap(hx, hy, away, HERO_FX.HIT_SPARKS, { speed: 120 });
     }

@@ -9,7 +9,7 @@ import {
   manifestCategories, filteredManifestItems, filteredBackgroundItems,
   currentLevelBackground,
   setFilterCategory, setFilterSearch, setSelectedAsset,
-  setPurpleRooftopOnly, setBlueRooftopOnly, setHvacOnly, setNightCityRailOnly, setElectricOnly, setNeonRiseOnly, setPipeOnly, setTraversalOnly, setBuildingOnly,
+  setPurpleRooftopOnly, setBlueRooftopOnly, setHvacOnly, setNightCityRailOnly, setElectricOnly, setNeonRiseOnly, setNightCityWallOnly, setPipeOnly, setTraversalOnly, setBuildingOnly,
   setWarehouseOnly, setCoffeeBarOnly, setApartmentOnly, setMartOnly, setLibraryOnly, setElectronicsOnly, setCheckpointOnly, setChestOnly, setNpcOnly, setLitterOnly,
   setLevelBackground,
   setTool,
@@ -104,6 +104,7 @@ export function mountAssetBrowser(container) {
   const packFilters = [
     { id: 'ab-purple-rooftop-only', label: 'Purple Rooftop',   color: '#c9b', getter: () => !!state.filter.purpleRooftopOnly, setter: setPurpleRooftopOnly },
     { id: 'ab-blue-rooftop-only',   label: 'Blue Rooftop',     color: '#7be', getter: () => !!state.filter.blueRooftopOnly,   setter: setBlueRooftopOnly   },
+    { id: 'ab-night-city-wall-only', label: 'Night City Wall', color: '#a6f', getter: () => !!state.filter.nightCityWallOnly, setter: setNightCityWallOnly },
   ];
 
   const extraFilters = [

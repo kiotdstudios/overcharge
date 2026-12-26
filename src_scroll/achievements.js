@@ -1,3 +1,4 @@
+import { drawPanel, text as hudText } from './hud-kit.js';
 // Small, non-blocking achievement ledger. Gameplay remains authoritative even
 // when persistence is unavailable or the display is disabled for tests.
 export const ACHIEVEMENTS = Object.freeze([
@@ -56,24 +57,17 @@ export function createAchievements({ storage, search = globalThis.location?.sear
 
   function draw(ctx, width) {
     if (!current || disabled || current.egg) return;   // Easter eggs draw as the top-right card (ui.js)
-    const w = Math.min(300, width - 20), x = Math.round((width - w) / 2), y = 25;
+    const w = Math.min(300, width - 20), x = Math.round((width - w) / 2), y = 12;
     ctx.save();
-    ctx.fillStyle = '#0b1121';
-    ctx.fillRect(x, y, w, 48);
-    ctx.strokeStyle = '#6ee3ff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 1, y + 1, w - 2, 46);
+    // same panel and pixel face as the rest of the HUD (hud-kit.js, UI overhaul 2026-12-25)
+    drawPanel(ctx, x, y, w, 40, { fill: 'rgba(8,10,26,0.94)', accent: '#ffc651', glow: 4 });
     ctx.fillStyle = '#ffc651';
-    ctx.fillRect(x + 10, y + 12, 15, 20);
+    ctx.fillRect(x + 10, y + 10, 14, 20);
     ctx.fillStyle = '#111827';
-    ctx.fillRect(x + 15, y + 16, 5, 12);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#f5efff';
-    ctx.font = 'bold 13px monospace';
-    ctx.fillText(current.title, x + 35, y + 19);
-    ctx.fillStyle = '#a9c9db';
-    ctx.font = '11px monospace';
-    ctx.fillText(current.text, x + 35, y + 36);
+    ctx.fillRect(x + 15, y + 14, 4, 12);
+    hudText(ctx, 'ACHIEVEMENT', x + w - 10, y + 14, { color: '#8a6326', align: 'right' });
+    hudText(ctx, current.title, x + 34, y + 18, { bold: true, color: '#f5efff' });
+    hudText(ctx, current.text, x + 34, y + 32, { color: '#a9c9db' });
     ctx.restore();
   }
 

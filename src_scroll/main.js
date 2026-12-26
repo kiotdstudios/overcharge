@@ -11,16 +11,17 @@ import { Level }  from './level.js';
 import { init as bgInit, update as bgUpdate } from './background.js';
 import { loadDecoAnimations } from './deco-anim.js';
 import { Player } from './player.js';
-import { drawHUD, drawWorldPrompts, drawLevelComplete, drawTitleScreen, drawGameOver, showEasterEggCard } from './ui.js';
+import { drawHUD, drawWorldPrompts, drawLevelComplete, drawTitleScreen, drawGameOver, showEasterEggCard, toggleControls } from './ui.js';
+import { HUD, drawPanel, text as hudText } from './hud-kit.js';
 import { W, H, C, MAX_CHARGE, MAX_BANKED_PIPS, AC_HUM_RADIUS } from './constants.js';
-import { initViewport, viewW, viewH } from './viewport.js';
+import { initViewport, viewW, viewH, safeInsetX } from './viewport.js';
 import { maxCamY, camYForSpawn, nextCamY } from './camera.js';
 import { logLevelSource } from './levelsig.js';
 import { unlockFootsteps, playFootstep } from './footsteps.js';
 import { createJuice } from './juice.js';
+import { updateProjectileFx, drawProjectileFx, drawProjectileDecals, drainProjectileEvents, clearProjectileFx } from './projectile-fx.js';
 import { createAudio } from './audio.js';
 import { createAchievements } from './achievements.js';
-import { controlsLine } from './controls-line.js';
 
 window.addEventListener('keydown', unlockFootsteps, { once: true });
 
@@ -234,6 +235,7 @@ function advanceLevel() {
 function _respawn() {
   _applySnapshot();
   juice.clear();
+  clearProjectileFx();
 }
 
 // ── Loop ───────────────────────────────────────
@@ -259,6 +261,7 @@ function _update(dt) {
 
     case STATES.PLAYING:
       juice.update(dt);
+      updateProjectileFx(dt);
       if (juice.frozen()) break;          // hit-stop: hold the world for a few frames
       player.update(dt, level);
       if (player._sprites.footfall && player.grounded) playFootstep();
@@ -284,6 +287,13 @@ function _update(dt) {
         sfx.setLoop('ac_hum', acGain > 0, 1, acGain);
       }
       juice.observe(player, level, dt);
+      // Projectile impacts (projectile-fx.js) ask for shake / hit-stop and a sound; juice owns the
+      // first two (so reduced motion and ?juice=off still apply), the audio bus the third.
+      for (const ev of drainProjectileEvents()) {
+        if (ev.shake) juice.shake(ev.shake, 0.14);
+        if (ev.stop) juice.hitStop(ev.stop);
+        sfx.handle(ev.name, ev);
+      }
       _updateCamera();
       _cpFlash = Math.max(0, _cpFlash - dt);
 
@@ -308,6 +318,7 @@ function _update(dt) {
       // (fill bar first, roll to pip when bar tops out). No shortcut
       // that bypasses the charge model.
       if (Input.pressed('KeyP')) player.giveEnergy(2);
+      if (Input.pressed('KeyH')) toggleControls();   // show / hide the controls dock (ui.js)
 
       // Fall off level → respawn at last checkpoint (not a full game over).
       // _respawn() restores the full snapshot: level state + player
@@ -407,7 +418,9 @@ function _drawScrollGame() {
   ctx.rect(0, 0, level.pxW, level.pxH);
   ctx.clip();
   level.draw(ctx, t, { x: camX, y: camY + 156, w: viewW(), h: viewH() - 156 });
+  if (juice.enabled) drawProjectileDecals(ctx);   // scorch marks sit under the actors
   player.draw(ctx);
+  if (juice.enabled) drawProjectileFx(ctx);       // impact sparks, rings and arcs over them
   juice.draw(ctx);
   // Street litter is the front-most world object (Chief, 2026-10-16): it never hides behind a lamp,
   // an NPC or the hero. Level.draw() no longer draws it; Level.drawLitter() is called here, last.
@@ -419,29 +432,24 @@ function _drawScrollGame() {
   ctx.restore();
 }
 
+// The full-width control strip that lived here is now the controls dock in ui.js
+// (UI overhaul 2026-12-25). Only the dev-only hints remain, small, bottom-right.
 function _drawDevBar() {
-  ctx.fillStyle = 'rgba(5,8,15,0.75)';
-  ctx.fillRect(0, 0, viewW(), 20);
-  ctx.fillStyle = '#7fa3b8';
-  ctx.font      = '11px monospace';
-  ctx.textAlign = 'center';
-  const controls = controlsLine(level.abilities);   // I BLOCK / J DASH / K MELEE / L BOLT only when on
-  const devHints = !_DEV_MODE ? ''
-    : _DEV_LEVELS.length > 1 ? '   [F2] skip   [[] PREV   []] NEXT' : '   [F2] skip   [P] +charge';
-  ctx.fillText(controls + devHints, viewW() / 2, 13);
+  if (!_DEV_MODE) return;
+  const hints = _DEV_LEVELS.length > 1 ? 'F2 SKIP   [ PREV   ] NEXT' : 'F2 SKIP   P +CHARGE';
+  hudText(ctx, `DEV  ${hints}`, viewW() - safeInsetX() - 8, H - 4, { color: HUD.label, align: 'right' });
 }
 
 function _drawCpFlash() {
   if (_cpFlash <= 0) return;
   const alpha = Math.min(1, _cpFlash * 1.5);
+  const w = 168, h = 22, x = Math.round(viewW() / 2 - w / 2), y = Math.round(H / 2 - 64);
   ctx.save();
-  ctx.globalAlpha = alpha * (0.6 + 0.4 * Math.sin(t * 9));
-  ctx.shadowBlur  = 14;
-  ctx.shadowColor = '#44ff88';
-  ctx.fillStyle   = '#44ff88';
-  ctx.font        = 'bold 16px monospace';
-  ctx.textAlign   = 'center';
-  ctx.fillText('\u2713 CHECKPOINT SAVED', viewW() / 2, H / 2 - 40);
+  ctx.globalAlpha = alpha;
+  drawPanel(ctx, x, y, w, h, { accent: HUD.green, glow: 6 });
+  ctx.fillStyle = HUD.green;
+  for (const [dx, dy] of [[0,3],[1,4],[2,5],[3,4],[4,3],[5,2],[6,1],[7,0]]) ctx.fillRect(x + 12 + dx, y + 8 + dy, 1, 2);
+  hudText(ctx, 'CHECKPOINT SAVED', x + 26, y + 15, { bold: true, color: HUD.green, glow: 4 });
   ctx.restore();
 }
 

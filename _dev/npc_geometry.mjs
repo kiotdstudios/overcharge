@@ -35,8 +35,20 @@ assert.ok(Math.abs(second.visible.y + second.visible.h - 288) < .001,
 const worker = manifest.assets.find(a => a.id === 'npc_smoke_break_worker_a');
 const workerPlacement = level.npcs.find(n => n.assetId === worker.id);
 const wg = npcGeometry(worker, workerPlacement.x, workerPlacement.y, workerPlacement.scale);
-assert.ok(Math.abs(wg.drawH - 176 * .5455) < .001,
-  'existing workers retain native-canvas scale');
+assert.ok(Math.abs(wg.visible.h - 60) < .001, 'smoke-break workers are 60 px NPCs');
+// Every full-body NPC placed in any level renders at the same 60 px figure
+// height. The window tenant is a framed bust, sized to her window (<= 52 px).
+for (const file of ['level1.json', 'level1_vertical.json', 'level3.json']) {
+  const lv = JSON.parse(readFileSync(`src_scroll/levels/${file}`, 'utf8'));
+  for (const n of lv.npcs || []) {
+    if (n.assetId === 'npc_window_tenant') continue;
+    const a = manifest.assets.find(x => x.id === n.assetId);
+    assert.equal(a.displayHeightPx, 60, `${n.assetId} declares the 60 px NPC height`);
+    assert.ok(!(Number(n.scale) > 0 && Number(n.scale) !== 1), `${file} ${n.id} has no size override`);
+    const ng = npcGeometry(a, n.x, n.y, n.scale, n.facing);
+    assert.ok(Math.abs(ng.visible.h - 60) < .001, `${file} ${n.id} is 60 px tall`);
+  }
+}
 const row = npc.y / 32;
 assert.equal(row, Math.floor(row));
 for (let x = npc.x - npc.patrol.rangePx; x <= npc.x + npc.patrol.rangePx; x += 16) {
