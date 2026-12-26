@@ -1,0 +1,208 @@
+{
+  "name": "hero-v7",
+  "generatedBy": "_dev/tools/export_hero_v7.mjs",
+  "root": "assets/sprites/hero-v7",
+  "frames": 8,
+  "cell": 128,
+  "footAnchor": 124,
+  "footX": 64,
+  "rev": 1,
+  "directions": [
+    "east",
+    "west"
+  ],
+  "counts": {
+    "absorb": 6,
+    "air-strike": 5,
+    "block": 4,
+    "block-hit": 5,
+    "cast": 7,
+    "cross": 7,
+    "dash": 4,
+    "death": 9,
+    "discharge": 6,
+    "duck": 7,
+    "fall": 4,
+    "grapple": 9,
+    "hurt": 9,
+    "idle": 8,
+    "jab": 6,
+    "jump": 7,
+    "ladder-down": 6,
+    "ladder-up": 6,
+    "land": 7,
+    "ledge-climb": 9,
+    "run": 9,
+    "run-start": 4,
+    "skid": 6,
+    "stunned": 6,
+    "turn": 5,
+    "uppercut": 8,
+    "walk": 9,
+    "wall-slide": 4
+  },
+  "fps": {
+    "absorb": 8,
+    "air-strike": 16,
+    "block": 6,
+    "block-hit": 16,
+    "cast": 18,
+    "cross": 24,
+    "dash": 20,
+    "death": 10,
+    "discharge": 10,
+    "duck": 16,
+    "fall": 8,
+    "grapple": 11,
+    "hurt": 18,
+    "idle": 6,
+    "jab": 24,
+    "jump": 14,
+    "ladder-down": 7,
+    "ladder-up": 8,
+    "land": 18,
+    "ledge-climb": 11,
+    "run": 14,
+    "run-start": 16,
+    "skid": 12,
+    "stunned": 6,
+    "turn": 40,
+    "uppercut": 18,
+    "walk": 10,
+    "wall-slide": 8
+  },
+  "loopFrom": {
+    "duck": 6
+  },
+  "gaitCycle": 7,
+  "alias": {
+    "projectile-cast": "cast",
+    "energy-strike": "jab",
+    "double-jump": "jump"
+  },
+  "standIn": [
+    "double-jump"
+  ],
+  "soleRows": {
+    "absorb": [
+      124,
+      124
+    ],
+    "air-strike": [
+      113,
+      115
+    ],
+    "block": [
+      124,
+      124
+    ],
+    "block-hit": [
+      124,
+      124
+    ],
+    "cast": [
+      124,
+      124
+    ],
+    "cross": [
+      124,
+      124
+    ],
+    "dash": [
+      124,
+      124
+    ],
+    "death": [
+      124,
+      124
+    ],
+    "discharge": [
+      124,
+      124
+    ],
+    "duck": [
+      124,
+      124
+    ],
+    "fall": [
+      115,
+      116
+    ],
+    "grapple": [
+      115,
+      124
+    ],
+    "hurt": [
+      124,
+      124
+    ],
+    "idle": [
+      124,
+      124
+    ],
+    "jab": [
+      124,
+      124
+    ],
+    "jump": [
+      110,
+      124
+    ],
+    "ladder-down": [
+      115,
+      123
+    ],
+    "ladder-up": [
+      119,
+      123
+    ],
+    "land": [
+      124,
+      124
+    ],
+    "ledge-climb": [
+      93,
+      122
+    ],
+    "run": [
+      121,
+      126
+    ],
+    "run-start": [
+      123,
+      124
+    ],
+    "skid": [
+      124,
+      124
+    ],
+    "stunned": [
+      124,
+      124
+    ],
+    "turn": [
+      124,
+      124
+    ],
+    "uppercut": [
+      122,
+      124
+    ],
+    "walk": [
+      124,
+      124
+    ],
+    "wall-slide": [
+      119,
+      120
+    ]
+  },
+  "notes": {
+    "fps": "On-screen frames per second, keyed by folder. Used as is (no frames/8 scaling). walk and run follow ground speed: (speed/11 or speed/14) * counts[folder] / gaitCycle.",
+    "jump": "A timed clip (crouch to rising, then fall). Packs with an fps table do not use the velocity-picked jump pose.",
+    "duck": "Plays the drop once at fps.duck, then holds frame loopFrom.duck (6).",
+    "turn": "A full pivot from facing the other way to facing the folder direction (east = from west to east). Play it from the folder of the NEW facing, i.e. after the facing has flipped.",
+    "geometry": "Feet at x 64, row 124 on grounded clips; ledge-climb, ladders, wall-slide and grapple keep hero-v3 geometry; jump, fall and air-strike are shifted so jump frame 0 stands on row 124. soleRows = lowest opaque row range per clip.",
+    "select": "Not the default pack. Load the game with ?hero=hero-v7 to review it."
+  }
+}

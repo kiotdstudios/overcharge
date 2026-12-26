@@ -108,6 +108,32 @@ export function createAudio(opts = {}) {
       tone({ type: 'triangle', f0: 160, f1: 80, dur: 0.15, vol: 0.1 });
       noise({ filter: 'bandpass', f0: 1200, f1: 400, dur: 0.12, vol: 0.07, q: 2 });
     },
+    // Enforcer hunt attacks (combat-movement-v2, Req 11.12): one wind-up per bash shove, the slam's
+    // rising charge, and the slam itself (heavy thud plus a floor crackle).
+    'enforcer-bash-windup': () => tone({ type: 'sawtooth', f0: 95, f1: 70, dur: 0.16, vol: 0.05, attack: 0.02 }),
+    'enforcer-slam-windup': () => tone({ type: 'sawtooth', f0: 60, f1: 300, dur: 0.5, vol: 0.05, attack: 0.06 }),
+    'enforcer-slam': () => {
+      tone({ type: 'sine', f0: 80, f1: 32, dur: 0.35, vol: 0.18 });
+      noise({ filter: 'lowpass', f0: 600, f1: 90, dur: 0.3, vol: 0.12 });
+      noise({ filter: 'highpass', f0: 2800, f1: 5200, dur: 0.22, vol: 0.05, at: 0.03 });
+    },
+    // The Hero (combat-movement-v2, Req 2.6, 3.5, 4.11, 6.5). juice.observe() rate-limits
+    // hero-skid to one every 0.09 s, so the scrape is a short soft grain, not a buzz.
+    'hero-dash': () => {
+      tone({ type: 'sawtooth', f0: 300, f1: 1400, dur: 0.12, vol: 0.05 });
+      noise({ filter: 'bandpass', f0: 2500, f1: 6000, dur: 0.14, vol: 0.05, q: 3 });
+    },
+    'hero-block': () => {
+      tone({ type: 'square', f0: 1500, f1: 1100, dur: 0.04, vol: 0.05 });
+      tone({ type: 'sine', f0: 120, f1: 60, dur: 0.12, vol: 0.12 });
+    },
+    'hero-perfect-block': () => {
+      tone({ type: 'triangle', f0: 1760, dur: 0.35, vol: 0.08 });
+      tone({ type: 'triangle', f0: 2637, dur: 0.25, vol: 0.05, at: 0.02 });
+      noise({ filter: 'highpass', f0: 4000, dur: 0.12, vol: 0.06 });
+      tone({ type: 'sine', f0: 140, f1: 70, dur: 0.15, vol: 0.12 });
+    },
+    'hero-skid': () => noise({ filter: 'bandpass', f0: 1800, f1: 900, dur: 0.07, vol: 0.035, q: 1.5 }),
     'egg-complete': () => {
       [392, 523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: 0.3, vol: 0.08, at: i * 0.12 }));
       [523, 659, 784].forEach(f => tone({ type: 'sine', f0: f, dur: 1.6, vol: 0.05, at: 0.7 }));

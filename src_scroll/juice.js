@@ -10,6 +10,8 @@
 //  * prefers-reduced-motion: no shake, no hit-stop, fewer and calmer particles.
 //  * Pure module: no DOM access. main.js passes in reducedMotion and the draw context.
 
+import { FX, fxDuration, drawFx } from './hit-fx.js';
+
 export const JUICE_LIMITS = Object.freeze({
   maxParticles: 400,
   maxShake: 6,          // px, hard ceiling so nothing can ever lurch the camera
@@ -25,6 +27,34 @@ const COLORS = Object.freeze({
   gold:   ['#ffd45a', '#fff1a8', '#ffffff'],
   green:  ['#44ff88', '#a8ffcc', '#ffffff'],
   hurt:   ['#ff4455', '#ff8a96', '#ffffff'],
+  // blue-white electric, matching the hit FX art in assets/fx/hit (dash trail, guard, heel sparks)
+  electric: ['#9ff6ff', '#38b6ff', '#ffffff'],
+  // the Enforcer's hunt attacks: red wind-up glints and the slam crackle
+  enforcer: ['#ff3344', '#ff9a8a', '#ffffff'],
+});
+
+// combat-movement-v2 feedback numbers (design "Juice and audio" table).
+// Movement sparks (take-off, landing, skid) were retuned on 2026-12-24 (Chief review fix 4:
+// "1-3 px dots" too small to read). They are now 'hot' particles (see moveSparks / draw):
+// 3-4 px cyan with a white-hot core, a third of them 2x5 streaks along their motion, an
+// additive glow, longer life. Old counts: take-off 5, landing 2 + fall/80 (max 10), skid 2.
+export const HERO_FX = Object.freeze({
+  TAKEOFF_SPARKS: 8,
+  LAND_SPARKS_BASE: 4, LAND_SPARKS_PER: 60, LAND_SPARKS_MAX: 14,
+  // landing ring: hot sparks shooting left and right along the floor, per side
+  LAND_RING_BASE: 2, LAND_RING_PER: 150, LAND_RING_MAX: 5,
+  SKID_SPARKS: 4,           // per hero-skid event (every SKID.SPARK_EVERY = 0.03 s)
+  SKID_DUST: 1,             // grey puff per hero-skid event
+  HURT_SPARKS: 10,          // red/white sparks at a landed enemy hit (hero-hurt), with impact-small
+  SKID_SOUND_EVERY: 0.09,   // s, the hero-skid sound is emitted at most this often
+  DASH_TRAIL: 3,            // particles per frame while player.dashing
+  BLOCK_SPARKS: 6,
+  PERFECT_SPARKS: 14, PERFECT_HITSTOP: 0.06,
+  HIT_SPARKS: 8, UPPERCUT_HITSTOP: 0.05,
+  // Hit VFX (task 8.6, design "Hit VFX" table, Req 16.2-16.6)
+  HIT_HITSTOP: 0.03,        // every other landed hit (jab, cross, air strike, bolt)
+  CLANG_SPARKS: 10,         // shield block: blue-white, no hit-stop
+  DEFEAT_SPARKS: 16, DEFEAT_SHAKE: 2, DEFEAT_SHAKE_T: 0.15,
 });
 
 export function createJuice(opts = {}) {
@@ -143,6 +173,165 @@ export function createJuice(opts = {}) {
   function dryPuff(x, y) { emit('source-dry', { x, y }); burst({ x, y, n: 8, colors: COLORS.power, speed: 60, life: 0.35, gravity: 20 }); }
   function hurt(x, y) { emit('hurt', { x, y }); burst({ x, y, n: 12, colors: COLORS.hurt, speed: 140, life: 0.4, size: 3 }); shake(3, 0.2); hitStop(0.05); }
 
+  // A landed enemy hit on the Hero (player 'hero-hurt' { x: the side that was hit, y: chest,
+  // dir: the way he is knocked }). Replaces hurt()'s round burst for that hit, so the 'hurt'
+  // sound, shake and hit-stop happen once: impact-small at the contact point and red/white
+  // sparks spraying the way he is knocked.
+  function heroHurt(ev) {
+    const dir = ev.dir < 0 ? -1 : 1;
+    emit('hurt', { x: ev.x, y: ev.y });
+    playFx('impact-small', ev.x, ev.y, { flip: dir < 0 });
+    burst({ x: ev.x, y: ev.y, n: HERO_FX.HURT_SPARKS, colors: COLORS.hurt, speed: 150, spread: Math.PI * 0.9,
+      angle: dir > 0 ? -0.3 : Math.PI + 0.3, life: 0.4, size: 3, gravity: 160, drag: 0.9 });
+    shake(3, 0.2);
+    hitStop(0.05);
+  }
+
+  // Movement sparks ('hot' particles, drawn with a white core, a glow and some as streaks).
+  // angle/spread in radians; o.gravity px/s^2 pulls them down so a spray arcs.
+  function moveSparks(x, y, angle, n, o = {}) {
+    const { spread = Math.PI * 0.8, speed = 120, life = 0.45, gravity = 0, drag = 0.9 } = o;
+    for (let i = 0; i < count(n); i++) {
+      const a = angle + (rng() - 0.5) * spread;
+      const s = speed * range(0.5, 1);
+      add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: life * range(0.7, 1.15), max: life,
+        size: i % 2 ? 3 : 4, kind: 'hot', streak: i % 3 === 0, color: pick(COLORS.electric.slice(0, 2)),
+        gravity, drag });
+    }
+  }
+
+  // ---- combat-movement-v2: Hero and Enforcer hunt events ---------------------------------
+  // Electric sparks: the same burst as sparks() but blue-white.
+  const zap = (x, y, angle, n, o = {}) => burst({ x, y, n, colors: COLORS.electric, speed: 95, spread: Math.PI * 0.8,
+    angle, life: 0.28, drag: 0.88, ...o });
+
+  // A sprite effect from assets/fx/hit (hit-fx.js FX), centred on (x, y). It shares the
+  // particle list and its cap. update() advances it (held still during a hit-stop, so the
+  // impact's first frame holds through the freeze) and removes it after its last frame.
+  // Not reduced by reducedMotion: it does not move the camera and lasts about half a second.
+  function playFx(name, x, y, { scale = 1, flip = false } = {}) {
+    if (!FX[name]) return;
+    add({ kind: 'fx', name, x, y, t: 0, scale, flip, dur: fxDuration(name) });
+  }
+
+  // A Hero hit on an Enemy: the combo's 'hero-hit' (player.events) or a bolt's
+  // (level.fxEvents). Design "Hit VFX" table:
+  //   blocked  (the Enforcer's shield) clang at the contact point (the shield edge facing the
+  //            Hero), 10 blue-white sparks glancing back toward the Hero, no hit-stop. The clang
+  //            art sprays up-right, so it is flipped when the Hero is on the shield's left.
+  //   landed   impact-small (impact-large for the uppercut) at the contact point, 8 sparks away
+  //            from the Hero, hit-stop 0.03 s (0.05 s uppercut).
+  //   defeated the defeat burst at the Enemy centre REPLACES the impact (one burst, not two), with
+  //            16 sparks instead of 8 and shake(2, 0.15); the landed hit-stop still applies.
+  // 'ignored' (a hit on a dead Enforcer) and whiffs play nothing. The white flash is not set
+  // here: the Enemy's own hit() sets _whiteT, so juice stays a listener (and ?juice=off keeps it).
+  function onHeroHit(ev, player) {
+    if (!ev.connected || ev.result === 'ignored') return;
+    const heroX = player ? player.x + player.w / 2 : ev.x;
+    const ex = ev.ex ?? ev.x, ey = ev.ey ?? ev.y;
+    const dir = ev.dir ? Math.sign(ev.dir) : (ex >= heroX ? 1 : -1);  // from the Hero toward the Enemy
+    const away = dir > 0 ? 0 : Math.PI;
+    const hx = ev.hitX ?? ex, hy = ev.hitY ?? ey;
+    if (ev.result === 'blocked') {
+      playFx('clang', hx, hy, { flip: dir > 0 });
+      zap(hx, hy, away + Math.PI, HERO_FX.CLANG_SPARKS, { speed: 110 });
+      return;
+    }
+    if (ev.defeated || ev.result === 'killed') {
+      playFx('defeat', ex, ey);
+      zap(ex, ey, away, HERO_FX.DEFEAT_SPARKS, { speed: 150, spread: Math.PI * 2, life: 0.4, size: 3 });
+      shake(HERO_FX.DEFEAT_SHAKE, HERO_FX.DEFEAT_SHAKE_T);
+    } else {
+      playFx(ev.move === 'uppercut' ? 'impact-large' : 'impact-small', hx, hy);
+      zap(hx, hy, away, HERO_FX.HIT_SPARKS, { speed: 120 });
+    }
+    hitStop(ev.move === 'uppercut' ? HERO_FX.UPPERCUT_HITSTOP : HERO_FX.HIT_HITSTOP);
+  }
+
+  // One Hero event (player.events). Emits for the audio bus (the skid sound rate-limited), then
+  // the visuals. The take-off and landing dust, shake and 'jump'/'land' sounds already come from
+  // observe()'s own grounded/vy watch, so these two events only ADD sparks.
+  function onHeroEvent(ev, player, s) {
+    const facing = player && player._facingRight === false ? -1 : 1;
+    if (ev.name !== 'hero-skid') emit(ev.name, ev);
+    switch (ev.name) {
+      case 'hero-takeoff':
+        // a fan pushed down and out from the feet, then falling back
+        moveSparks(ev.x, ev.y - 1, -Math.PI / 2, HERO_FX.TAKEOFF_SPARKS, { spread: Math.PI * 1.2, speed: 130, gravity: 260 });
+        return;
+      case 'hero-land': {
+        const f = ev.fallSpeed || 0;
+        const n = Math.min(HERO_FX.LAND_SPARKS_MAX, Math.floor(HERO_FX.LAND_SPARKS_BASE + f / HERO_FX.LAND_SPARKS_PER));
+        moveSparks(ev.x, ev.y - 1, -Math.PI / 2, n, { spread: Math.PI * 1.1, speed: 110 + f * 0.15, gravity: 300 });
+        // the ring: a short horizontal spray along the floor both ways, faster for a harder landing
+        const ring = Math.min(HERO_FX.LAND_RING_MAX, Math.floor(HERO_FX.LAND_RING_BASE + f / HERO_FX.LAND_RING_PER));
+        for (const side of [-1, 1])
+          moveSparks(ev.x + side * 4, ev.y - 1, side > 0 ? -0.08 : Math.PI + 0.08, ring,
+            { spread: 0.25, speed: 90 + f * 0.3, life: 0.35, gravity: 60, drag: 0.94 });
+        return;
+      }
+      case 'hero-skid': {
+        if (s.skidSndT <= 1e-9) { emit(ev.name, ev); s.skidSndT = HERO_FX.SKID_SOUND_EVERY; }
+        // backward and up from the heel in an arc that gravity brings down (dir = slide direction)
+        const d = (ev.dir || facing) > 0 ? 1 : -1;
+        // 0.85 rad above the floor at up to 160 px/s: the arc peaks about 15-20 px up, then falls
+        moveSparks(ev.x, ev.y - 1, d > 0 ? Math.PI + 0.85 : -0.85, HERO_FX.SKID_SPARKS,
+          { spread: 0.6, speed: 160, life: 0.42, gravity: 420 });
+        for (let i = 0; i < count(HERO_FX.SKID_DUST); i++)
+          add({ x: ev.x - d * range(0, 4), y: ev.y - 1, vx: -d * range(10, 35), vy: -range(6, 18),
+            life: range(0.3, 0.5), max: 0.5, size: 3, color: pick(COLORS.dust), gravity: 20, drag: 0.88 });
+        return;
+      }
+      case 'hero-hurt': heroHurt(ev); s.hurtByEvent = true; return;
+      case 'hero-dash': return;   // the trail itself streams from player.dashing
+      case 'hero-block':
+      case 'hero-perfect-block': {
+        const gx = player ? player.x + player.w / 2 + facing * (player.w / 2 + 3) : ev.x;
+        const out = facing > 0 ? 0 : Math.PI;
+        if (ev.name === 'hero-block') { zap(gx, ev.y, out, HERO_FX.BLOCK_SPARKS); return; }
+        zap(gx, ev.y, out, HERO_FX.PERFECT_SPARKS, { speed: 150, spread: Math.PI * 1.2, life: 0.4, size: 3 });
+        hitStop(HERO_FX.PERFECT_HITSTOP);
+        shake(1.5, 0.1);
+        return;
+      }
+      case 'hero-hit': onHeroHit(ev, player); return;
+    }
+  }
+
+  // The Enforcer's hunt attacks (Req 11.12): wind-up glints, the slam, a Shockwave hit.
+  // The event itself was already emitted for the audio bus by observe().
+  function onEnforcerHuntEvent(ev, e, facing) {
+    const front = facing > 0 ? (e.x ?? ev.x) + (e.w || 0) : (e.x ?? ev.x);
+    const feetY = (e.y ?? ev.y) + (e.h || 0);
+    const out = facing > 0 ? 0 : Math.PI;
+    const red = (x, y, angle, n, o = {}) => burst({ x, y, n, colors: COLORS.enforcer, speed: 70,
+      spread: Math.PI * 0.6, angle, life: 0.3, drag: 0.88, ...o });
+    if (ev.name === 'enforcer-bash-windup') red(front, ev.y, out, 4, { speed: 45, life: 0.22 });
+    else if (ev.name === 'enforcer-slam-windup') {
+      for (let i = 0; i < 3; i++) red((e.x ?? ev.x) + (e.w || 0) * (i + 1) / 4, feetY, -Math.PI / 2, 2,
+        { speed: 60, spread: 0.5, life: 0.45, gravity: -30 });
+    } else if (ev.name === 'enforcer-slam') {
+      const x = ev.x ?? front, y = ev.y ?? feetY, dir = ev.dir || facing;
+      dust(x, y, dir, 1.2);
+      red(x, y - 2, dir > 0 ? -0.35 : Math.PI + 0.35, 10, { speed: 140, spread: 0.7 });
+      shake(2, 0.15);
+    } else if (ev.name === 'enforcer-wave-hit') {
+      sparks(ev.x, (ev.y ?? feetY) - 8, -Math.PI / 2, ev.result === 'landed' ? 10 : 6);
+    }
+  }
+
+  // The electric trail: a few blue-white bolts behind him every frame he dashes.
+  function dashTrail(player) {
+    const dir = Math.sign(player.vx || 0) || (player._facingRight === false ? -1 : 1);
+    const bx = player.x + player.w / 2 - dir * player.w / 2;
+    for (let i = 0; i < count(HERO_FX.DASH_TRAIL); i++) {
+      add({ x: bx - dir * range(0, 6), y: player.y + range(4, player.h - 2),
+        vx: -dir * range(20, 70), vy: range(-20, 20), life: range(0.12, 0.24), max: 0.24,
+        size: 2, kind: i === 0 ? 'bolt' : undefined, direction: -dir,
+        color: pick(COLORS.electric), gravity: 0, drag: 0.86 });
+    }
+  }
+
   function shake(amp, dur = 0.2) {
     if (!state.enabled || state.reducedMotion) return;
     amp = Math.min(JUICE_LIMITS.maxShake, Math.max(0, amp));
@@ -158,6 +347,7 @@ export function createJuice(opts = {}) {
   // ---- per-frame -----------------------------------------------------------------------
   function update(dt) {
     state.time += dt;
+    const held = state.hitStopT > 0;           // sprite FX hold their frame during a hit-stop
     if (state.hitStopT > 0) state.hitStopT = Math.max(0, state.hitStopT - dt);
     if (state.shakeT > 0) {
       state.shakeT = Math.max(0, state.shakeT - dt);
@@ -166,6 +356,11 @@ export function createJuice(opts = {}) {
     const ps = state.particles;
     for (let i = ps.length - 1; i >= 0; i--) {
       const p = ps[i];
+      if (p.kind === 'fx') {
+        if (!held) p.t += dt;
+        if (p.done || p.t >= p.dur) ps.splice(i, 1);
+        continue;
+      }
       p.life -= dt;
       if (p.life <= 0) { ps.splice(i, 1); continue; }
       p.vy += p.gravity * dt;
@@ -191,6 +386,11 @@ export function createJuice(opts = {}) {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     for (const p of state.particles) {
+      if (p.kind === 'fx') {
+        ctx.globalAlpha = 1;
+        if (!drawFx(ctx, p.name, p.x, p.y, p.t, { scale: p.scale, flip: p.flip })) p.done = true;
+        continue;
+      }
       const k = Math.max(0, Math.min(1, p.life / p.max));
       ctx.globalAlpha = Math.min(1, k * 1.6);
       ctx.fillStyle = p.color;
@@ -204,6 +404,24 @@ export function createJuice(opts = {}) {
       } else if (p.kind === 'wave') {
         ctx.fillRect(px, py, 6, 2);
         ctx.fillRect(px + p.direction * 4, py - 2, 3, 2);
+      } else if (p.kind === 'hot') {
+        // Movement spark: a soft additive glow, the cyan body (a 2x5 streak along its motion,
+        // or a 3-4 px square), and a white-hot core. Shrinks by at most 1 px as it dies.
+        const hs = Math.max(2, p.size - (k < 0.4 ? 1 : 0));
+        const along = Math.abs(p.vx) >= Math.abs(p.vy);
+        const w = p.streak ? (along ? 5 : 2) : hs, h = p.streak ? (along ? 2 : 5) : hs;
+        const x0 = Math.round(p.x - w / 2), y0 = Math.round(p.y - h / 2);
+        const a = ctx.globalAlpha;
+        const op = ctx.globalCompositeOperation;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a * 0.3;
+        ctx.fillRect(x0 - 2, y0 - 2, w + 4, h + 4);
+        ctx.globalCompositeOperation = op;
+        ctx.globalAlpha = a;
+        ctx.fillRect(x0, y0, w, h);
+        ctx.fillStyle = '#ffffff';
+        if (p.streak) ctx.fillRect(along ? x0 + 1 : x0, along ? y0 : y0 + 1, along ? w - 2 : 1, along ? 1 : h - 2);
+        else ctx.fillRect(x0 + 1, y0 + 1, Math.max(1, w - 2), Math.max(1, h - 2));
       } else {
         ctx.fillRect(Math.round(p.x - s / 2), Math.round(p.y - s / 2), s, s);
       }
@@ -246,9 +464,22 @@ export function createJuice(opts = {}) {
         if (ev.name === 'enforcer-block') sparks(ev.x, ev.y, out, 6);
         else if (ev.name === 'enforcer-impact') { sparks(ev.x, ev.y, out + Math.PI, 12); shake(1.5, 0.12); }
         else if (ev.name === 'enforcer-bash') dust(ev.x, (e.y ?? ev.y) + (e.h || 0), ev.dir || 0, 0.4);
+        else onEnforcerHuntEvent(ev, e, facing);
       }
       e.events.length = 0;
     }
+    // The Hero's own events (combat-movement-v2): drained the same way.
+    s.skidSndT = Math.max(0, (s.skidSndT || 0) - dt);
+    if (Array.isArray(player.events) && player.events.length) {
+      for (const ev of player.events) onHeroEvent(ev, player, s);
+      player.events.length = 0;
+    }
+    // Bolt hits (Req 16.2): ElectricBolt has no player, so it queues its 'hero-hit' on the level.
+    if (Array.isArray(level.fxEvents) && level.fxEvents.length) {
+      for (const ev of level.fxEvents) onHeroEvent(ev, player, s);
+      level.fxEvents.length = 0;
+    }
+    if (player.dashing && state.enabled) dashTrail(player);
     // landing / jumping
     if (!player.grounded) s.peakFall = Math.max(s.peakFall, player.vy || 0);
     if (player.grounded && !s.grounded) { landing(feetX, feetY, Math.max(s.vy, s.peakFall)); s.peakFall = 0; }
@@ -265,9 +496,12 @@ export function createJuice(opts = {}) {
     s.grounded = !!player.grounded;
     s.vy = player.vy || 0;
     // hurt
+    // A hurt that came with a 'hero-hurt' event this frame already had its effect (heroHurt);
+    // the _hurtFlash watch covers the rest (takeDamage and any stun without an event).
     const hurtNow = player._hurtFlash || 0;
-    if (hurtNow > s.hurt + 0.05) hurt(feetX, player.y + player.h / 2);
+    if (hurtNow > s.hurt + 0.05 && !s.hurtByEvent) hurt(feetX, player.y + player.h / 2);
     s.hurt = hurtNow;
+    s.hurtByEvent = false;
     // absorb / charge loops for the audio bus: report changes only, never every frame
     const rate = 1 + (player.usableEnergy || 0) / 25;           // mirrors the charge-speed formula
     const absorbOn = !!(player.absorbing && player.absorbTarget), chargeOn = !!(player.discharging && player.dischargeTarget);
@@ -321,7 +555,7 @@ export function createJuice(opts = {}) {
 
   return {
     // effects
-    dust, landing, jump, sparks, chargeJump, chargeSprint, stream, burst,
+    dust, landing, jump, sparks, chargeJump, chargeSprint, stream, burst, playFx,
     gateBurst, checkpointBurst, chestBurst, dryPuff, hurt, shake, hitStop,
     // loop
     update, draw, observe, frozen, shakeOffset,
@@ -333,6 +567,11 @@ export function createJuice(opts = {}) {
     clear() { stopLoops(); state.particles.length = 0; state.shakeT = 0; state.shakeAmp = 0; state.hitStopT = 0; state.seen = null; },
     // inspection (tests and the dev overlay)
     get particleCount() { return state.particles.length; },
+    // copies of the live sprite effects: { name, x, y, t, scale, flip }
+    get fxParticles() {
+      return state.particles.filter(p => p.kind === 'fx')
+        .map(({ name, x, y, t, scale, flip }) => ({ name, x, y, t, scale, flip }));
+    },
     get enabled() { return state.enabled; },
     get reducedMotion() { return state.reducedMotion; },
     get shakeAmplitude() { return state.shakeT > 0 ? state.shakeAmp * state.shakeT / (state.shakeDur || 1) : 0; },

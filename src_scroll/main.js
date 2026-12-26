@@ -20,6 +20,7 @@ import { unlockFootsteps, playFootstep } from './footsteps.js';
 import { createJuice } from './juice.js';
 import { createAudio } from './audio.js';
 import { createAchievements } from './achievements.js';
+import { controlsLine } from './controls-line.js';
 
 window.addEventListener('keydown', unlockFootsteps, { once: true });
 
@@ -424,8 +425,7 @@ function _drawDevBar() {
   ctx.fillStyle = '#7fa3b8';
   ctx.font      = '11px monospace';
   ctx.textAlign = 'center';
-  const attacks = `${level.abilities.melee ? '   K MELEE' : ''}${level.abilities.bolt ? '   L BOLT' : ''}`;
-  const controls = `\u2190\u2192 MOVE   SHIFT RUN   F+MOVE 2X   F+JUMP +2 TILES   G GRAPPLE   \u2191/W JUMP   \u2193/S DUCK   E ABSORB   SPACE CHARGE${attacks}`;
+  const controls = controlsLine(level.abilities);   // I BLOCK / J DASH / K MELEE / L BOLT only when on
   const devHints = !_DEV_MODE ? ''
     : _DEV_LEVELS.length > 1 ? '   [F2] skip   [[] PREV   []] NEXT' : '   [F2] skip   [P] +charge';
   ctx.fillText(controls + devHints, viewW() / 2, 13);

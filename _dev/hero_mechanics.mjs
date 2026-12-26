@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import { Player, Level, held, step, flat } from './support/headless.mjs';
 import { GRAPPLE_ANCHOR_SRC, CLIMBABLE_LADDER_SRC } from '../src_scroll/level.js';
+import { PlayerSprites } from '../src_scroll/hero-sprites.js';
 let checks = 0;
 const check = (condition, label) => { assert.ok(condition, label); checks++; };
 const level = flat(), p = new Player(64, 418);
 p.grounded = true;
 held(['ArrowRight']); step(p, level);
 check(p._sprites.state === 'walk', 'runtime uses walk');
-check(p._sprites.currentFrame.src.includes('hero-gait-v5'), 'runtime uses matching PixelLab gait');
+// Since combat-movement-v2 task 10.7 the runtime default is hero-v7, whose walk is its own
+// clip (the gait-v5 root only applies to hero-v3). ?hero=hero-v3 still gets the gait-v5 walk.
+check(p._sprites.pack === 'hero-v7' && p._sprites.currentFrame.src.includes('hero-v7/walk'), 'runtime uses the hero-v7 walk');
+check(new PlayerSprites({ gaitRoot: 'assets/sprites/hero-gait-v5', pack: 'hero-v3' }).get('walk', 'east').frames[0].src.includes('hero-gait-v5'),
+  'hero-v3 (the ?hero=hero-v3 comparison) still uses the matching PixelLab gait');
 held(['ArrowRight', 'ShiftLeft']); for (let i = 0; i < 20; i++) step(p, level);
 check(p._sprites.state === 'run', 'Shift selects run');
 held([]); step(p, level);

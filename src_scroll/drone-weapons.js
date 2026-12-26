@@ -16,9 +16,18 @@ export function sees(e,p,level,visionX=280,visionY=220){
  const o=muzzle(e),dx=p.cx-o.x,dy=p.cy-o.y,len=Math.hypot(dx,dy);
  return ray(level,o,Math.atan2(dy,dx),len)>=len;
 }
+// Every Enemy Attack hit goes through the Hero's hit handler (combat-movement-v2
+// Req 1.1), which decides dodged / blocked / perfect / landed. Back-compat: some
+// _dev rigs pass a bare { stun, scatter } fake with no receiveHit; for those the
+// old landed path runs unchanged so the hit still counts.
+export function hitPlayer(p,level,hit){
+ if(typeof p.receiveHit==='function')return p.receiveHit(level,hit);
+ p.stun(STUN_DURATION,hit.knockback);p.scatter(level);return 'landed';
+}
 export function damage(e,p,level,dir){
  if(!p||e._cooldown>0)return;
- p.stun(STUN_DURATION,dir*260);p.scatter(level);e._cooldown=STUN_COOLDOWN;
+ const r=hitPlayer(p,level,{x:e.cx,knockback:dir*260,kind:'shot',attacker:e});
+ if(r!=='dodged')e._cooldown=STUN_COOLDOWN;
 }
 export function beamHits(o,a,length,p){
  if(!p)return false;

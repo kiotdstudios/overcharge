@@ -3,8 +3,8 @@
 //   Section 2  Layout: README.md, reference.png, one folder per ENFORCER_ANIMS entry,
 //              exactly frame_000..frame_(n-1).png in each            Req 10.2, 10.4
 //   Section 3  Frames: one size for every frame, none empty (>= 200 opaque px)  Req 10.4
-//   Section 4  Feet: lowest opaque row of idle and walk matches FEET_ANCHOR
-//              within 2 px                                           Req 10.5
+//   Section 4  Feet: lowest opaque row of idle, walk and slam matches FEET_ANCHOR
+//              within 2 px                                           Req 10.5 (slam: combat-movement-v2 Req 15.1)
 // Reads the real files in assets/sprites/enforcer/; nothing is written.
 import './support/headless.mjs'; // stubs Image before enforcer.js loads electricity.js
 import assert from 'node:assert/strict';
@@ -74,6 +74,8 @@ const frameName = i => `frame_${String(i).padStart(3, '0')}.png`;
 const ANIMS = Object.keys(ENFORCER_ANIMS);
 check(['idle', 'walk', 'windup', 'rush', 'bash', 'hit', 'death'].every(a => ANIMS.includes(a)),
   `ENFORCER_ANIMS declares idle, walk, windup, rush, bash, hit and death (Req 10.2): ${ANIMS.join(', ')}`);
+check(ANIMS.includes('slam') && ENFORCER_ANIMS.slam.loop === false,
+  'ENFORCER_ANIMS declares the one-shot ground slam (combat-movement-v2 Req 15.1)');
 check(fs.existsSync(path.join(DIR, 'README.md')), 'assets/sprites/enforcer/README.md exists');
 check(fs.existsSync(path.join(DIR, 'reference.png')), 'assets/sprites/enforcer/reference.png exists');
 const reference = readPng(path.join(DIR, 'reference.png'));
@@ -127,7 +129,8 @@ check(empty.length === 0,
 // lowest opaque row, (lowest + 1) / H, sits within 2 px of FEET_ANCHOR.
 // ---------------------------------------------------------------------------
 check(ENFORCER.FEET_ANCHOR > 0 && ENFORCER.FEET_ANCHOR <= 1, `FEET_ANCHOR is a fraction in (0, 1] (${ENFORCER.FEET_ANCHOR})`);
-for (const f of frames.filter(f => f.anim === 'idle' || f.anim === 'walk')) {
+// The slam keeps both feet planted, so it is held to the same anchor (combat-movement-v2 Req 15.1).
+for (const f of frames.filter(f => f.anim === 'idle' || f.anim === 'walk' || f.anim === 'slam')) {
   const offPx = Math.abs((f.lowest + 1) / f.height - ENFORCER.FEET_ANCHOR) * f.height;
   check(offPx <= FEET_TOL_PX,
     `${f.anim}/${frameName(f.i)} lowest opaque row ${f.lowest} is ${offPx.toFixed(2)} px from FEET_ANCHOR (<= ${FEET_TOL_PX})`);

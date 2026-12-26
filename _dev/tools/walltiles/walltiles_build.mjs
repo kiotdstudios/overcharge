@@ -15,7 +15,7 @@ const server = createServer(async (req, res) => {
     if (p === '/__h.html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><body></body>'); return; }
     const body = await readFile(normalize(join(ROOT, p))); res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end('nf'); } });
-await new Promise(r => server.listen(3373, r));
+await new Promise(r => server.listen(3373, '127.0.0.1', r));
 const b = await chromium.launch(); const page = await b.newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.goto('http://127.0.0.1:3373/__h.html');

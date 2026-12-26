@@ -339,7 +339,7 @@ const MODES = ['patrol', 'windup', 'rush', 'stagger', 'recover'];
   };
 
   const tally = { cases2plus: 0, persistCases: 0, persistStuns: 0, stuns: 0, neg: 0, pos: 0,
-                  levelStuns: 0, kills: 0, deadOverlapFrames: 0, forced: 0, stalls: 0 };
+                  levelStuns: 0, kills: 0, deadOverlapFrames: 0, forced: 0, stalls: 0, shoves: 0 };
   const res = forAll('Property 10: contact stuns at most once per cooldown and pushes away', 200, genCase, c => {
     const level = levelWith([{ type: 'enforcer', x: c.ex, y: FLOOR_Y - EH, patrolLeft: c.patrolLeft,
                                patrolRight: c.patrolRight, facing: c.facing }]);
@@ -356,7 +356,7 @@ const MODES = ['patrol', 'windup', 'rush', 'stagger', 'recover'];
       get cy() { return this.y + this.h / 2; },
       stun(duration, kvx) {
         calls.push({ name: 'stun', args: [duration, kvx], t: clock, alive: e.alive,
-                     overlap: refOverlap(e, p), ecx: e.cx, pcx: p.cx });
+                     overlap: refOverlap(e, p), ecx: e.cx, pcx: p.cx, mode: e.mode, facing: e.facing });
       },
       scatter(arg) { calls.push({ name: 'scatter', arg, n: arguments.length, t: clock }); },
     };
@@ -387,11 +387,31 @@ const MODES = ['patrol', 'windup', 'rush', 'stagger', 'recover'];
       clock += dt;
       const before = calls.length;
       e.update(dt, level, p);
+      // combat-movement-v2 task 7.2: a landed contact starts the Hunt (task 7.1), and the
+      // Hunt's shield bash hits from inside update(), not tryContact. Those shove hits are a
+      // different Attack hit (combat-movement-v2 Req 11.4: 300 knockback in his facing, one
+      // per shove, hit box in front of him, not gated by the contact cooldown), so they are
+      // checked here on their own and left out of the contact checks below. A shove sets
+      // the contact cooldown, so it restarts the cooldown clock (lastStun) as a contact does.
+      const fromUpdate = calls.slice(before);
+      assert.ok(fromUpdate.length <= 2, `frame ${i}: at most one shove hit per frame (${fromUpdate.length / 2})`);
+      for (let k = 0; k < fromUpdate.length; k += 2) {
+        const s = fromUpdate[k], sc = fromUpdate[k + 1];
+        assert.ok(s.name === 'stun' && sc && sc.name === 'scatter' && sc.arg === level, `frame ${i}: shove stun then scatter(level)`);
+        assert.equal(s.mode, 'bash', `frame ${i}: a hit from update() only comes from the bash`);
+        assert.equal(s.args[0], STUN_DURATION, `frame ${i}: shove stun duration is STUN_DURATION`);
+        assert.equal(s.args[1], s.facing * ENFORCER.BASH_KNOCKBACK, `frame ${i}: shove knockback is facing * 300 (got ${s.args[1]})`);
+        assert.ok(s.alive, `frame ${i}: shove only while he is alive`);
+        lastStun = s.t;
+        overlapSinceLast = true;
+        tally.shoves++;
+      }
+      const mid = calls.length;
       const aliveNow = e.alive;
       const overlapNow = refOverlap(e, p);
       const mustStun = aliveNow && overlapNow && clock - lastStun >= STUN_COOLDOWN + EPS;
       e.tryContact(p, level);
-      const added = calls.slice(before);
+      const added = calls.slice(mid);
       if (!aliveNow && overlapNow) tally.deadOverlapFrames++;
 
       // Calls come in stun, scatter pairs; nothing else.
@@ -495,7 +515,9 @@ const MODES = ['patrol', 'windup', 'rush', 'stagger', 'recover'];
       e.update(DT, level, null);
       if (e.facing !== 1) early = false;
     }
-    check(early && e.mode === 'patrol', 'turn: facing unchanged through 0.3 - 1/60 s');
+    // combat-movement-v2 task 7.1 (Req 10.2): the landed back hit also starts the Hunt,
+    // so he waits out the turn in chase (was: e.mode === 'patrol'). The 0.3 s timing is unchanged.
+    check(early && e.phase === 'hunt' && e.mode === 'chase', 'turn: facing unchanged through 0.3 - 1/60 s (in the Hunt, chasing)');
     e.update(DT, level, null);
     e.update(DT, level, null);
     check(e.facing === -1 && e.turnT === 0, 'turn: facing toward the source by 0.3 + 1/60 s');

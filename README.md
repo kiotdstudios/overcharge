@@ -27,6 +27,8 @@ This README does not describe the game; the old version of it did, and was wrong
 | **Space** (hold, near a gate or charged object) | Give charge |
 | **Q** | Spend a banked pip on a gate |
 | G | Grapple |
+| I (hold, on the ground) | Block |
+| J (on the ground) | Dash |
 | K / L | Melee / bolt (Level 3 onward) |
 | R | Retry |
 

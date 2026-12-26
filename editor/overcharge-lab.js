@@ -17,7 +17,7 @@
 // Versioned so a browser holding the pre-v6 copies cannot keep serving them —
 // the lab page itself is versioned in overcharge-lab.html, but its imports were
 // not, and these two files changed shape (packs, anchors, fall/land).
-import { PlayerSprites, HERO_STATES, HERO_PACKS, isStandIn } from '../src_scroll/hero-sprites.js?v=10';
+import { PlayerSprites, HERO_STATES, HERO_PACKS, DEFAULT_PACK, isStandIn } from '../src_scroll/hero-sprites.js?v=10';
 import { drawHeroFrame } from '../src_scroll/hero-render.js?v=10';
 import { GRAVITY, JUMP_FORCE, PLAYER_SPEED, PLAYER_W, PLAYER_H, TILE } from '../src_scroll/constants.js';
 // THE REAL INPUT MODULE, not a reimplementation. Chief: "i need this to have the real
@@ -61,8 +61,11 @@ const LEDGE_REACH = 10;    // px in front of the body that counts as touching a 
 // which is the check that v6's regenerated climb matches v3's geometry:
 //   hero-v3  (496 - 69) / 512  -> 66.72px above the feet
 //   hero-v6  (126 - 20) / 128  -> 66.25px above the feet
+//   hero-v7  (124 - 18) / 128  -> 66.25px above the feet  (measured 2026-12-24 the same way:
+//            ledge-climb east and west frame_000 content top = row 18; _kiro_tools/measure_v7.mjs)
 // HAND_ABOVE_FEET and LEDGE_HANG_Y are derived below, once the pack is known.
-const LEDGE_FRAME0_TOP = { 'hero-v3': 69, 'hero-v6': 20 };
+// _dev/hero_pack.mjs checks this table.
+const LEDGE_FRAME0_TOP = { 'hero-v3': 69, 'hero-v6': 20, 'hero-v7': 18 };
 // An attack must LATCH, not be read from the held key. A quick tap fires keydown and
 // keyup inside one frame, so clearing the flag on keyup meant the animator never saw a
 // rising edge and the strike silently never played. Caught by the smoke test tapping J.
@@ -132,7 +135,8 @@ const SPAWN = { x: 3 * TILE, y: 11 * TILE };
 // WHICH SPRITE PACK. Chief asked which sheets the lab is showing, and the answer is worth
 // stating in code because four generations now exist:
 //
-//   assets/sprites/hero-v6/        16 states, 16 frames each <- DEFAULT here, tactical
+//   assets/sprites/hero-v7/        28 clips, own frame counts <- DEFAULT here (= the game's DEFAULT_PACK)
+//   assets/sprites/hero-v6/        16 states, 16 frames each <- opt-in with ?pack=v6, tactical
 //   assets/sprites/hero-v3/        16 states, 8 frames each  <- opt-in with ?pack=v3
 //   assets/sprites/hero-gait-v4/   revised walk + run only   <- opt-in with ?gait=4 (v3 only)
 //   assets/sprites/walking|running|jumping|idle_2.0   <- what the GAME still renders,
@@ -147,18 +151,19 @@ const SPAWN = { x: 3 * TILE, y: 11 * TILE };
 // tile edits all survive the switch. Everything below that depends on the pack
 // is reassigned together inside setPack(), and nothing else may cache it.
 //
-// Choice order: ?pack=v3|v6 in the URL, then the last choice saved in this
-// browser, then v6. ?gait=4 only ever replaced v3's walk/run, so it implies v3.
+// Choice order: ?pack=v3|v6|v7 in the URL, then the last choice saved in this
+// browser, then the game's DEFAULT_PACK (hero-v7 since 2026-12-24, so the lab opens on the
+// hero the game draws). ?gait=4 only ever replaced v3's walk/run, so it implies v3.
 const qs = new URLSearchParams(location.search);
 const useGait4 = qs.get('gait') === '4';
 const PACK_KEY = 'overcharge.lab.pack';
+const LAB_PACKS = ['hero-v7', 'hero-v6', 'hero-v3'];   // V cycles in this order
 function initialPack() {
   if (useGait4) return 'hero-v3';
   const q = qs.get('pack');
-  if (q === 'v3' || q === 'hero-v3') return 'hero-v3';
-  if (q === 'v6' || q === 'hero-v6') return 'hero-v6';
-  try { const saved = localStorage.getItem(PACK_KEY); if (HERO_PACKS[saved]) return saved; } catch {}
-  return 'hero-v6';
+  for (const p of LAB_PACKS) if (q === p || q === p.replace('hero-', '')) return p;
+  try { const saved = localStorage.getItem(PACK_KEY); if (HERO_PACKS[saved] && LEDGE_FRAME0_TOP[saved] !== undefined) return saved; } catch {}
+  return LEDGE_FRAME0_TOP[DEFAULT_PACK] !== undefined ? DEFAULT_PACK : 'hero-v6';
 }
 let HERO_PACK, sprite, PACK_SPEC, FOOT_ANCHOR, HAND_ABOVE_FEET, LEDGE_HANG_Y;
 function buildPack(pack) {
@@ -566,7 +571,7 @@ function setPack(pack) {
   try { localStorage.setItem(PACK_KEY, pack); } catch {}
   // Keep the URL honest without reloading, so a refresh keeps the choice.
   const u = new URL(location.href);
-  u.searchParams.set('pack', pack === 'hero-v3' ? 'v3' : 'v6');
+  u.searchParams.set('pack', pack.replace('hero-', ''));
   history.replaceState(null, '', u);
   labelOverrideButtons();
   syncPackButtons();
@@ -576,17 +581,19 @@ const packBtns = [...document.querySelectorAll('#pack-toggle button[data-pack]')
 function syncPackButtons() {
   for (const b of packBtns) b.setAttribute('aria-pressed', String(b.dataset.pack === HERO_PACK));
   const note = document.getElementById('pack-note');
-  if (note) note.innerHTML = HERO_PACK === 'hero-v6'
+  if (note) note.innerHTML = HERO_PACK === 'hero-v7'
+    ? '<b>hero-v7</b> — the game\'s hero (default since 2026-12-24), its own frame count per clip, 128px.'
+    : HERO_PACK === 'hero-v6'
     ? '<b>hero-v6</b> — tactical restyle, 16 frames a state, 128px.'
     : '<b>hero-v3</b> — the original lab character, 8 frames a state, 512px.'
       + (useGait4 ? ' Walk/run replaced by <b>hero-gait-v4</b>.' : '');
 }
 for (const b of packBtns) b.addEventListener('click', () => { setPack(b.dataset.pack); b.blur(); });
 syncPackButtons();
-// V toggles too, so the comparison can be made without taking eyes off the hero.
+// V cycles v7 -> v6 -> v3, so the comparison can be made without taking eyes off the hero.
 window.addEventListener('keydown', e => {
   if (e.code !== 'KeyV' || e.repeat || e.target.closest?.('input, select, textarea')) return;
-  setPack(HERO_PACK === 'hero-v6' ? 'hero-v3' : 'hero-v6');
+  setPack(LAB_PACKS[(LAB_PACKS.indexOf(HERO_PACK) + 1) % LAB_PACKS.length]);
 });
 btnOff.addEventListener('click', () => { override = null; playing = true; syncOv(); });
 btnPlay.addEventListener('click', () => { playing = !playing; syncOv(); });
@@ -711,7 +718,9 @@ function drawHud() {
     ['LEDGE',    p.ledge ? (p.climbing ? '<span class="warn">climbing</span>'
                                        : '<span class="warn">hanging — ↑/W climb, ↓/S drop</span>') : 'no'],
     ['PACK',     useGait4 ? '<span class="warn">hero-gait-v4</span> walk/run'
-                          : HERO_PACK === 'hero-v6'
+                          : HERO_PACK === 'hero-v7'
+                            ? 'hero-v7 (game default), per-clip frames'
+                            : HERO_PACK === 'hero-v6'
                             ? '<span class="warn">hero-v6</span> tactical, 16f'
                             : 'hero-v3, 8f'],
     ['TILE EDIT', editMode ? '<span class="warn">ON — click to paint</span>' : 'off'],

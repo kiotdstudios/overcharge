@@ -1,0 +1,631 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Record the starting baseline": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733219
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216775073
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217709390
+      }
+    ],
+    "1.2 Add the shared tuning constants to `src_scroll/constants.js`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733284
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217731198
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217783559
+      }
+    ],
+    "2.1 Add `Player.receiveHit(level, { x, knockback, kind, attacker })` and `player.events`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733345
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217879402
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798218188110
+      }
+    ],
+    "2.2 Route the Drain, Patrol and drone attacks through `receiveHit`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733453
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220181442
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220629663
+      }
+    ],
+    "2.3 Route the Enforcer contact and phase-one rush through `receiveHit`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733509
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220196454
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220630666
+      }
+    ],
+    "3.1 Implement Block in `Player._handleMovement`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733576
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220650703
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221216302
+      }
+    ],
+    "3.2 Implement Dash in `Player._handleMovement`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733637
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221238404
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221689955
+      }
+    ],
+    "4.1 Add the air speed clamp and the take-off and landing events in `Player._applyPhysics`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733695
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221708300
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222144076
+      }
+    ],
+    "4.2 Implement Skid in `Player._handleMovement`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733762
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222169134
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222725137
+      }
+    ],
+    "5.1 Create `src_scroll/hero-combat.js`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733844
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217879711
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798218189089
+      }
+    ],
+    "5.2 Wire the combo and the air strike into `Player._updateAttack`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216733944
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222750368
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223325601
+      }
+    ],
+    "6.1 Add the new states, `pickHeroState` and per-state frame counts in `src_scroll/hero-sprites.js`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734004
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217880051
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798218189928
+      }
+    ],
+    "6.2 Pass the new status flags from `Player` to `PlayerSprites`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734071
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223344852
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223569331
+      }
+    ],
+    "7.1 Add the Hunt core to `src_scroll/enforcer.js`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734127
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220670804
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221217209
+      }
+    ],
+    "7.2 Implement the shield bash": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734188
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221252645
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221689165
+      }
+    ],
+    "7.3 Implement the ground slam, the Shockwave and the fast ram": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734246
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221725848
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222143489
+      }
+    ],
+    "7.4 Save and restore the Hunt state": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734310
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222185063
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222726083
+      }
+    ],
+    "7.5 Draw the Hunt": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734377
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222766555
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223324826
+      }
+    ],
+    "8.1 Drain the Hero and Hunt events in `src_scroll/juice.js`, and add the sounds in `src_scroll/audio.js`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734439
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223605844
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223872894
+      }
+    ],
+    "8.2 Draw the block guard in `Player.draw`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734563
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223885232
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798224086262
+      }
+    ],
+    "8.3 Add \"I BLOCK\" and \"J DASH\" to the controls line in `src_scroll/main.js`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734631
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798224100357
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798224380871
+      }
+    ],
+    "8.5 Preload every Enemy frame and add `src_scroll/hit-fx.js`": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734694
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798224406826
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798224880180
+      }
+    ],
+    "8.6 Play the hit effects": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734749
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798224911893
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798225534654
+      }
+    ],
+    "9. Checkpoint: code complete": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734813
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798225594657
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798225947269
+      }
+    ],
+    "10.1 Generate the hero-v7 key pose and the idle, run and skid sample clips from the Current hero look": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734878
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216788613
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217710400
+      }
+    ],
+    "10.2 Generate the rest of the hero-v7 animations from the approved key pose": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216734946
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798218217539
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220162513
+      }
+    ],
+    "10.3 Export hero-v7 and register it": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735011
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220216900
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220631669
+      }
+    ],
+    "10.5 Generate the Enforcer ground-slam animation": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735073
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216800692
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217711368
+      }
+    ],
+    "10.6 Make the hit VFX art": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735132
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216812268
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217711940
+      }
+    ],
+    "10.7 Chief browser review and the pack switch": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735196
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798225973750
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798272520975
+      }
+    ],
+    "11.1 Record the browser proof": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735254
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798272538475
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798275187661
+      }
+    ],
+    "11.2 Run the full suite and the scope checks": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735334
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798275206940
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798275860163
+      }
+    ],
+    "11.3 Update `KIRO_STATUS.md`, commit by file name and push": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735440
+      },
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798275891488
+      }
+    ],
+    "12. Final checkpoint": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798216735496
+      }
+    ],
+    "1. Setup": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798217783737
+      }
+    ],
+    "2. One hit handler for every enemy attack": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798220630782
+      }
+    ],
+    "3. Block and dash": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798221690049
+      }
+    ],
+    "4. Movement limits and skid": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798222725230
+      }
+    ],
+    "7. Enforcer Hunt": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223324925
+      }
+    ],
+    "5. Melee combo and air strike": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223325679
+      }
+    ],
+    "6. Animation selection": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798223569421
+      }
+    ],
+    "8. Feedback and controls": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798225534978
+      }
+    ],
+    "10. Art with PixelLab": [
+      {
+        "executionId": "9269e994-f7ac-498d-9c4a-b0e1adad9033",
+        "chatSessionId": "sess_8ad1c961-b2c2-4224-a4a1-369327ebd23b",
+        "timestamp": 1798272521095
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+# Combat and Movement v2 (spec combat-movement-v2), task 1.1: starting test baseline
+# Baseline commit: 9791591b5444836245d68ad62667d92c39fac23f (origin/agent/orcha-gameplay, no feature code)
+# Command: node _dev/run_all.mjs   (run 2026-12-24, Windows, Node, worktree _kiro_tools/wt-overcharge)
+# Result:  TOTAL: 3634 passed, 2 failed across 96 suites; exit code 1
+#
+# Any failure NOT listed below is new and must be fixed before the feature ships (Req 17.4).
+
+## Suites with failing checks (counted in the TOTAL)
+drone_sensing.mjs (2 failing)
+  - level3.json: a grounded player is INSIDE visionY of the drone — player cy -15, drone cy 658, separation 673 < 340
+  - level3.json: could not place grounded player for O12 test
+
+## Suites reported as CRASHED by run_all (exit code 1, not counted in the TOTAL)
+aki27_charge_defaults.mjs (CRASHED, exit 1)
+  - The suite prints "108 passed, 1 failed, 3 note(s)" without the "RESULTS:" prefix, so run_all
+    reports it as CRASHED. The one failing check:
+  - level3.json: generator still authored at its pre-table number, not rewritten to the new default — charge 20
+
+## Skipped by run_all (SKIP list, not run)
+aki27_draft.mjs (STALE), build_level1_high_low.mjs, deco_anim.mjs, dress_level1_rooftops.mjs,
+level1_city_dress.mjs, level1_gate_rooftop.mjs, level1_high_low_route.mjs, level1_lower_rooftop.mjs,
+order23_taskb_acceptance.mjs, overcharge_lab.mjs, run_all.mjs, tile_grammar.mjs
+
+## Suites that exit 0 with no RESULTS line (passing; run_all prints "ran, no RESULTS line")
+ambient_street, build_hero_fixture, builder_fresh_load, bus_stop_idle, charge_platform, chest_builder,
+decoration_tile_layer, electric_bolt_art, facade_routes, hero_gait_v4, hero_pack, hero_render,
+ladder_mechanics, level1_enforcer, level1_objective, library_builder_filter, night_city_prop_positioning,
+npc_geometry, npc_patrol, reach, streetlight_pool, test_orders04_review, traversal_qa_fixture

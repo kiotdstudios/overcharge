@@ -14,6 +14,7 @@ import { Level } from './support/headless.mjs';
 import { Enforcer, ENFORCER, ENFORCER_ANIMS, enforcerAnimFrame, enforcerFrames } from '../src_scroll/enforcer.js';
 import { createJuice } from '../src_scroll/juice.js';
 import { TILE } from '../src_scroll/constants.js';
+import { HP_BAR } from '../src_scroll/hit-fx.js';
 import { mulberry32 } from './support/prng.mjs';
 let count = 0;
 const check = (condition, label) => { assert.ok(condition, label); count++; };
@@ -128,14 +129,16 @@ const DEST = [-ENFORCER.DRAW_SIZE / 2 + ENFORCER.ART_OFFSET_X, -ENFORCER.DRAW_SI
   }
   check(true, 'draw uses the chosen animation frame for rush, windup, stagger, bash, walk and death');
 
-  // HP bar only while alive and below max (Req 7.8): dark back, pink fill, 10 px above the box.
+  // HP bar only while alive and below max (Req 7.8). Since combat-movement-v2 task 8.5 it
+  // is the shared drawHpBar (hit-fx.js): 1 px border, dark back, fill, 1 px highlight,
+  // 10 px above the box, pixel-aligned (no lag segment here: the bar was never ticked).
   c = drawOf(mk({ hp: 2 }));
   const bars = ops(c, 'fillRect');
-  check(bars.length === 2, 'below max HP: two bar rectangles');
-  check(JSON.stringify(bars.map(b => b.args)) === JSON.stringify([[100, 190, 30, 3], [100, 190, 15, 3]]), 'bar at (x, y-10), width w, fill w*hp/maxHp');
-  check(bars[0].fill === '#24162f' && bars[1].fill === '#e05d93', 'bar colours match the other enemies');
+  check(bars.length === 4, 'below max HP: four bar rectangles (border, back, fill, highlight)');
+  check(JSON.stringify(bars.map(b => b.args)) === JSON.stringify([[99, 189, 32, 5], [100, 190, 30, 3], [100, 190, 15, 3], [100, 190, 15, 1]]), 'bar at (x, y-10), width w, fill round(w*hp/maxHp), 1 px border');
+  check(bars.map(b => b.fill).join() === [HP_BAR.BORDER, HP_BAR.BACK, HP_BAR.FILL, HP_BAR.SHINE].join(), 'bar colours are the shared HP_BAR colours');
   check(c.calls.lastIndexOf(c.calls.find(x => x.op === 'restore')) < c.calls.indexOf(bars[0]), 'bar drawn in world space, after restore');
-  check(ops(drawOf(mk({ hp: 1 })), 'fillRect')[1].args[2] === 7.5, '1 HP: fill is a quarter of the width');
+  check(ops(drawOf(mk({ hp: 1 })), 'fillRect')[2].args[2] === 8, '1 HP: fill is a quarter of the width, rounded to whole pixels');
   check(ops(drawOf(mk({ hp: 4 })), 'fillRect').length === 0, '4 HP: no bar');
   check(ops(drawOf(mk({ alive: false, deathT: 0.1, hp: 0 })), 'fillRect').length === 0, 'dead: no bar');
 
@@ -146,9 +149,14 @@ const DEST = [-ENFORCER.DRAW_SIZE / 2 + ENFORCER.ART_OFFSET_X, -ENFORCER.DRAW_SI
   check(c.calls.filter(x => x.op === 'set:globalCompositeOperation').at(-1).args[0] === 'source-over', 'wind-up: composite reset to source-over');
   check(ops(drawOf(mk()), 'ellipse').length === 0, 'no glow outside wind-up');
 
-  // Hit flash flicker lowers alpha for the image.
-  const flash = ops(drawOf(mk({ _hitFlash: 0.2, _t: 0.1 })), 'drawImage')[0];
-  check(flash.alpha < 1, 'hit flash: image drawn at reduced alpha');
+  // Hit flash (combat-movement-v2 task 8.6, Req 16.3): no alpha flicker any more. The frame is
+  // drawn at full alpha, then again as a white silhouette (same rectangle) while _whiteT > 0.
+  // Was: 'hit flash: image drawn at reduced alpha' (flash.alpha < 1).
+  const noFlicker = ops(drawOf(mk({ _hitFlash: 0.2, _t: 0.1 })), 'drawImage');
+  check(noFlicker.length === 1 && noFlicker[0].alpha === 1, 'hit clip without _whiteT: one image at full alpha, no flicker');
+  const white = ops(drawOf(mk({ _hitFlash: 0.2, _whiteT: 0.05, _t: 0.1 })), 'drawImage');
+  check(white.length === 2 && white[0].alpha === 1 && white[1].args[0] !== white[0].args[0] &&
+    JSON.stringify(white[1].args.slice(1)) === JSON.stringify(DEST), 'hit flash: frame then its white silhouette in the same rectangle');
   // Death fade: the held last frame is drawn at the fade alpha.
   const fade = ops(drawOf(mk({ alive: false, deathT: 1.0, hp: 0 })), 'drawImage')[0];
   check(fade.args[0] === enforcerFrames('death')[7] && Math.abs(fade.alpha - 0.5) < 1e-9, 'death hold: last frame drawn fading');
