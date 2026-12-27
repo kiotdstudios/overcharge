@@ -24,6 +24,10 @@ export const ENFORCER = Object.freeze({
   // Req 6.5 is RECOMMENDED, not yet approved: set false to switch it off.
   TURN_ON_BACK_HIT: true, TURN_DELAY: 0.3,
   CHEST_Y: 18,      // px below the top of the box used for the sight line
+  // Bolt hurtbox = drawn body height: idle art rows 4-125 at 104/128 -> ~99 px
+  // over the 46 px physics box (see hurtBox()). Width stays W so a bolt still
+  // meets the shield at his box edge (Req 6.6).
+  HURT_W: 30, HURT_H: 96,
   DRAW_SIZE: 104,   // px square the 128 art is drawn into: idle ~120 rows -> ~98 px, 1.5x the hero's ~65.6 px
   FEET_ANCHOR: 126 / 128, // (lowest opaque row 125 across idle+walk + 1) / 128, see assets/sprites/enforcer/README.md
   EVENTS_MAX: 8,
@@ -211,6 +215,11 @@ export class Enforcer {
 
   get cx() { return this.x + this.w / 2; }
   get cy() { return this.y + this.h / 2; }
+  // What the hero's bolt tests against: his drawn ~98 px frame, not the 46 px box.
+  hurtBox() {
+    const w = Math.max(this.w, ENFORCER.HURT_W), h = Math.max(this.h, ENFORCER.HURT_H);
+    return { x: this.cx - w / 2, y: this.y + this.h - h, w, h };
+  }
 
   // Requests every frame of every animation now (combat-movement-v2 Req 16.1),
   // called by the Level constructor. Before this, each animation's Images were

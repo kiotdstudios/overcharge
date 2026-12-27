@@ -12,6 +12,9 @@ export const ELITE = Object.freeze({
   TELEGRAPH: 0.48, SLASH: 0.32, RECOVER: 0.68,
   EVADE: 0.28, COOLDOWN: 1.2, HIT_FLASH: 0.25,
   DRAW_SIZE: 84, FEET_ANCHOR: 120 / 128,
+  // Bolt hurtbox = drawn body: idle art rows 10-120 x cols 39-89 at 84/128
+  // -> ~72 x 33 px over the 24 x 36 physics box (see hurtBox()).
+  HURT_W: 30, HURT_H: 70,
   KNOCKBACK: 310, DEATH_HOLD: 0.35,
 });
 
@@ -68,6 +71,11 @@ export class EliteOperative {
   }
   get cx() { return this.x + this.w / 2; }
   get cy() { return this.y + this.h / 2; }
+  // What the hero's bolt tests against (the physics box is knee-to-shoulder of the art).
+  hurtBox() {
+    const w = Math.max(this.w, ELITE.HURT_W), h = Math.max(this.h, ELITE.HURT_H);
+    return { x: this.cx - w / 2, y: this.y + this.h - h, w, h };
+  }
   overlaps(x, y, w, h) {
     return this.x < x + w && this.x + this.w > x && this.y < y + h && this.y + this.h > y;
   }

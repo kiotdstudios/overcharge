@@ -126,6 +126,17 @@ export class MiorEnemy {
   get cy() { return this.y + this.h / 2; }
   get scale() { const b = this.art.bb; return this.spec.height / (b[3] - b[1] + 1); }
   overlaps(x, y, w, h) { return this.x < x + w && this.x + this.w > x && this.y < y + h && this.y + this.h > y; }
+  // What the hero's bolt tests against: the drawn body, not the short physics
+  // box. The art stands 64-152 px over a 40-104 px box, so a chest-height bolt
+  // used to fly through the torso above this.y without calling hit(). Full
+  // art height, 70% of the art's width (trims gun barrels and empty canvas).
+  hurtBox() {
+    const b = this.art.bb, p = this._artToWorld(b[0], b[1]), q = this._artToWorld(b[2] + 1, b[3] + 1);
+    const x0 = Math.min(p.x, q.x), x1 = Math.max(p.x, q.x), half = (x1 - x0) * 0.35, mid = (x0 + x1) / 2;
+    const left = Math.min(this.x, mid - half), right = Math.max(this.x + this.w, mid + half);
+    const top = Math.min(this.y, p.y, q.y), bottom = Math.max(this.y + this.h, p.y, q.y);
+    return { x: left, y: top, w: right - left, h: bottom - top };
+  }
   // World point the art's anchor pixel is drawn at, and the art's anchor pixel itself.
   _anchor() {
     if (this.art.kind === 'air') return { wx: this.cx, wy: this.cy, ax: this.art.ax, ay: this.art.ay };

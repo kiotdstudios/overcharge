@@ -451,7 +451,7 @@ export const state = {
   // and mart; in asset library on builder". The art was all on disk and in the manifest —
   // only the quick-filter chips were missing, so the four packs were reachable solely by
   // typing in the search box or by eyeballing the 20 entries under Buildings.
-  filter: { category: 'all', search: '', purpleCityOnly: false, purpleRooftopOnly: false, blueRooftopOnly: false, hvacOnly: false, nightCityRailOnly: false, electricOnly: false, neonRiseOnly: false, pipeOnly: false, traversalOnly: false, buildingOnly: false, warehouseOnly: false, coffeeBarOnly: false, apartmentOnly: false, martOnly: false, libraryOnly: false, electronicsOnly: false, nightCityWallOnly: false, checkpointOnly: false, chestOnly: false, npcOnly: false, litterOnly: false },
+  filter: { category: 'all', search: '', purpleCityOnly: false, purpleRooftopOnly: false, blueRooftopOnly: false, hvacOnly: false, nightCityRailOnly: false, electricOnly: false, neonRiseOnly: false, pipeOnly: false, traversalOnly: false, buildingOnly: false, warehouseOnly: false, coffeeBarOnly: false, apartmentOnly: false, martOnly: false, libraryOnly: false, electronicsOnly: false, nightCityWallOnly: false, checkpointOnly: false, chestOnly: false, npcOnly: false, litterOnly: false, miorOnly: false },
 
   // UI toggles
   showGrid: true,
@@ -618,7 +618,7 @@ export function manifestCategories() {
 // Background-category assets are excluded here â€” they appear in filteredBackgroundItems().
 export function filteredManifestItems() {
   if (!state.manifest) return [];
-  const { category, search, purpleCityOnly, purpleRooftopOnly, blueRooftopOnly, hvacOnly, nightCityRailOnly, electricOnly, neonRiseOnly, pipeOnly, traversalOnly, buildingOnly, warehouseOnly, coffeeBarOnly, apartmentOnly, martOnly, libraryOnly, electronicsOnly, nightCityWallOnly, checkpointOnly, chestOnly, npcOnly, litterOnly } = state.filter;
+  const { category, search, purpleCityOnly, purpleRooftopOnly, blueRooftopOnly, hvacOnly, nightCityRailOnly, electricOnly, neonRiseOnly, pipeOnly, traversalOnly, buildingOnly, warehouseOnly, coffeeBarOnly, apartmentOnly, martOnly, libraryOnly, electronicsOnly, nightCityWallOnly, checkpointOnly, chestOnly, npcOnly, litterOnly, miorOnly } = state.filter;
   const q = search.trim().toLowerCase();
   return state.manifest.items.filter(it => {
     // Hand-authored spawn assets stay available even when random generation
@@ -693,6 +693,9 @@ export function filteredManifestItems() {
     if (npcOnly          && !(it.tags && it.tags.indexOf('npc') >= 0))               return false;
     // Tag-driven, same pattern -- any asset tagged 'litter' joins automatically (newspaper/receipt/cup/can street debris).
     if (litterOnly       && !(it.tags && it.tags.indexOf('litter') >= 0))            return false;
+    // MIOR District (12-27): every MIOR tile, building, prop, power source and enemy carries
+    // the 'mior_district' tag, so one chip shows the whole district kit.
+    if (miorOnly         && !(it.tags && it.tags.indexOf('mior_district') >= 0))     return false;
     if (q && it.name.toLowerCase().indexOf(q) < 0 && it.path.toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
@@ -756,6 +759,7 @@ export function setBlueRooftopOnly(v)      { state.filter.blueRooftopOnly = !!v;
 export function setHvacOnly(v)             { state.filter.hvacOnly = !!v; notify(); }
 export function setNightCityRailOnly(v)    { state.filter.nightCityRailOnly = !!v; notify(); }
 export function setElectricOnly(v)       { state.filter.electricOnly = !!v; notify(); }
+export function setMiorOnly(v)           { state.filter.miorOnly = !!v; notify(); }
 export function setNeonRiseOnly(v)       { state.filter.neonRiseOnly = !!v; notify(); }
 export function setNightCityWallOnly(v)  { state.filter.nightCityWallOnly = !!v; notify(); }
 export function setPipeOnly(v)           { state.filter.pipeOnly = !!v; notify(); }

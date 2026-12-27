@@ -6,6 +6,8 @@
 // Field shape: { label, key, text?, num?, min?, bool?, sel?, opts?, ro? }
 // — identical contract the renderer in main.js already consumes.
 
+import { isMiorEditorType } from './mior-geometry.js';
+
 // AKI_26 item 1.1: "Uncharged" checkbox on every charged source.
 // Default unticked (ref.uncharged undefined/false) = charged as today —
 // the `charge` KEY is unchanged (shared data contract with Codex), only the
@@ -24,7 +26,7 @@ export function enemyFields(ref) {
     { label: 'patrolRight', key: 'patrolRight', num: true },
     { label: 'speed',       key: 'speed',       num: true, min: 1 },
   ];
-  if (['enforcer', 'elite-operative'].includes(ref?.type || 'patrol')) fields.push({ label: 'facing (-1 W, 1 E)', key: 'facing', num: true });
+  if (['enforcer', 'elite-operative'].includes(ref?.type || 'patrol') || isMiorEditorType(ref?.type)) fields.push({ label: 'facing (-1 W, 1 E)', key: 'facing', num: true });
   return fields;
 }
 

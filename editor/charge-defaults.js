@@ -58,6 +58,8 @@ export const AKI27_CHARGE_KEY_BY_PALETTE = Object.freeze({
   'prop_ncp_tire_sign':         'large-neon-sign',
   'prop_ncp_book_sign':         'small-neon-sign',
   'prop_ncp_plug_sign':         'small-neon-sign',
+  'prop_mior_power_node':       'large-neon-sign',
+  'prop_mior_neon_sign_box':    'streetlight',
 });
 
 // What the Builder placed for every charged object before this order. An

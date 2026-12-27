@@ -25,13 +25,13 @@ const ok=(c,m,d='')=>{ if(c){pass++;console.log(`  \u2713 ${m}${d?' — '+d:''}`
 const sec=t=>console.log(`\n[ ${t} ]`);
 const fire=(t,c)=>{for(const f of (_L[t]||[]))f({code:c,preventDefault(){}});};
 const manifest=JSON.parse(fs.readFileSync('assets/ASSET_MANIFEST.json','utf8').replace(/^\uFEFF/,''));
-const PROPS=['prop_ncp_fuse_box','prop_ncp_tire_sign','prop_ncp_plug_sign','prop_ncp_book_sign','prop_ncp_neon_sign','prop_ncp_security_camera','prop_ncp_streetlight','prop_ncp_vending_machine','prop_ncp_atm_machine'];
+const PROPS=['prop_ncp_fuse_box','prop_ncp_tire_sign','prop_ncp_plug_sign','prop_ncp_book_sign','prop_ncp_neon_sign','prop_ncp_security_camera','prop_ncp_streetlight','prop_ncp_vending_machine','prop_ncp_atm_machine','prop_mior_power_node','prop_mior_neon_sign_box'];
 
 sec('Manifest: HVAC and the props filter TOGETHER, and all are placeable');
 {
   const el = manifest.assets.filter(a=>(a.tags||[]).includes('electric'));
-  ok(el.length === 12 && el.some(a => a.id === 'night_city_charge_platform'),
-    'the Electric filter includes the charge platform', 'generator + HVAC source + 9 props + platform');
+  ok(el.length === 14 && el.some(a => a.id === 'night_city_charge_platform'),
+    'the Electric filter includes the charge platform', 'generator + HVAC source + 11 props (9 night city, 2 MIOR) + platform');
   ok(el.some(a=>a.id==='source_hvac'), 'HVAC is one of them',
     'Chief: "the new electric HVAC unit and the other electric props need to be filtered together"');
   for (const id of PROPS) {
@@ -222,7 +222,7 @@ sec('Palette: HVAC and the props are in ONE filter, and nothing else leaked in')
 
   setF({ electricOnly:true });
   const el = ids();
-  ok(el.length === 12 && el.includes('night_city_charge_platform'),
+  ok(el.length === 14 && el.includes('night_city_charge_platform'),
     'the Electric filter shows the charge platform alongside existing sources', el.join(', '));
   ok(el.includes('electrical_generator'), 'Generator is visible under Electric');
   ok(el.includes('source_hvac'), 'HVAC is in it — filtered TOGETHER with the props',

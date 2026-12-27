@@ -5,6 +5,7 @@ import { Level, flat } from './support/headless.mjs';
 import { SkySentry, WheelDrone } from '../src_scroll/city-drones.js';
 import { Enforcer, ENFORCER_ANIMS, enforcerFramePath } from '../src_scroll/enforcer.js';
 import { EliteOperative, eliteFramePath } from '../src_scroll/elite-operative.js';
+import { MiorEnemy, MIOR_SPRITES, MIOR_SPECS, MIOR_TYPES, miorFramePath } from '../src_scroll/mior-enemies.js';
 globalThis.sessionStorage = { getItem:()=>null, setItem(){} };
 const S = await import('../editor/state.js');
 const Selection = await import('../editor/selection.js');
@@ -29,11 +30,17 @@ const KINDS = {
   'enforcer':    { cls:Enforcer,   frames:enforcerFrames(),           def:{ x:192, y:320, patrolLeft:128, patrolRight:414, speed:45, facing:1 }, grounded:true },
   'elite-operative': { cls:EliteOperative, frames:eliteFrames(),     def:{ x:192, y:320, patrolLeft:96, patrolRight:312, speed:68, facing:1 }, grounded:true },
 };
+// MIOR roster (12-27): every clip frame is audited at the art canvas size. Drones hover,
+// ground units and the static turrets stand on the floor.
+const miorFrames = type => Object.entries(MIOR_SPRITES[type].clips).flatMap(([clip,c]) => Array.from({length:c[0]}, (_,i) => miorFramePath(type,clip,i)));
+for (const type of MIOR_TYPES) KINDS[type] = { cls:MiorEnemy, frames:miorFrames(type),
+  def:{ x:192, y:320, patrolLeft:96, patrolRight:288+MIOR_SPECS[type].w, facing:1 }, grounded:!MIOR_SPECS[type].fly };
+const MIOR_NAMES = ['Assault Drone','Combat Drone','Laser Turret','MIOR Boss','Power Suit','Pulse Unit','Riot Guard','Scout Drone','Security Grunt','Shock Unit','Sniper','Tech Specialist','Turret'];
 await S.loadManifest();
 S.setFilterCategory('enemy');
 const entries = S.filteredManifestItems();
-check(entries.length === 4, 'enemy category has exactly the four placeable entries');
-check(entries.map(e=>e.name).sort().join('|') === 'Elite Operative|Enforcer|Sky Sentry|Wheel Drone', 'readable enemy names');
+check(entries.length === 4 + MIOR_TYPES.length, `enemy category has exactly the ${4 + MIOR_TYPES.length} placeable entries (${entries.length})`);
+check(entries.map(e=>e.name).sort().join('|') === ['Elite Operative','Enforcer','Sky Sentry','Wheel Drone',...MIOR_NAMES].sort().join('|'), 'readable enemy names');
 // The pack filter matches on a /purple_city/ path; none of the placeable enemies live there.
 S.setPurpleCityOnly(true);
 check(S.filteredManifestItems().length === 0, 'pack filter excludes unrelated enemy sprites');

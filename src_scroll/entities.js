@@ -1432,8 +1432,12 @@ export class ElectricBolt {
 
     for (const e of enemies) {
       if (!e.alive) continue;
-      if (this.cx >= e.x && this.cx <= e.x + e.w &&
-          this.cy >= e.y && this.cy <= e.y + e.h) {
+      // Tall-art enemies (MIOR, Elite, Enforcer) expose hurtBox(): their drawn
+      // body. Their physics box ends below the hero's chest-height bolt, so
+      // testing it let a bolt pass visibly through them with no damage.
+      const hb = typeof e.hurtBox === 'function' ? e.hurtBox() : e;
+      if (this.cx >= hb.x && this.cx <= hb.x + hb.w &&
+          this.cy >= hb.y && this.cy <= hb.y + hb.h) {
         // The source lets the Enforcer's shield tell a bolt flying into his
         // face from one hitting his back. Other enemies ignore it. The bolt
         // is spent on any hit, blocked or not.

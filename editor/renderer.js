@@ -15,6 +15,7 @@ import { npcGeometry } from '../src_scroll/npc-geometry.js';
 import { isStripArt, drawStripArt } from '../src_scroll/strip-art.js';
 import { ENFORCER_GEOMETRY, enforcerFacing } from './enforcer-geometry.js';
 import { ELITE_GEOMETRY } from './elite-geometry.js';
+import { MIOR_GEOMETRY, isMiorEditorType, miorIdleFrame, miorDrawPlacement } from './mior-geometry.js';
 
 const imgCache = new Map();  // path → HTMLImageElement (lazy loaded)
 function getImage(path) {
@@ -891,14 +892,16 @@ function _drawEnemies(ctx, arr) {
     // Derive dimensions from type — w/h NOT stored in JSON (match runtime class).
     const enforcer = type === 'enforcer';
     const elite = type === 'elite-operative';
-    const eW = type === 'drain' ? 22 : type === 'sky-sentry' ? 40 : type === 'wheel-drone' ? 38 : enforcer ? ENFORCER_GEOMETRY.W : elite ? ELITE_GEOMETRY.W : 20;
-    const eH = type === 'drain' ? 24 : type === 'sky-sentry' ? 36 : type === 'wheel-drone' ? 34 : enforcer ? ENFORCER_GEOMETRY.H : elite ? ELITE_GEOMETRY.H : 26;
+    const mior = isMiorEditorType(type) ? MIOR_GEOMETRY[type] : null;
+    const eW = mior ? mior.W : type === 'drain' ? 22 : type === 'sky-sentry' ? 40 : type === 'wheel-drone' ? 38 : enforcer ? ENFORCER_GEOMETRY.W : elite ? ELITE_GEOMETRY.W : 20;
+    const eH = mior ? mior.H : type === 'drain' ? 24 : type === 'sky-sentry' ? 36 : type === 'wheel-drone' ? 34 : enforcer ? ENFORCER_GEOMETRY.H : elite ? ELITE_GEOMETRY.H : 26;
     const ew = eW * z, eh = eH * z;
     const p  = worldToScreen(e.x, e.y);
 
     // Colour per type — mirrors runtime glow colours (enforcer matches the
     // inspector swatch in main.js)
     const stroke = type === 'drain'  ? '#ff3355'
+                 : mior             ? '#ff5a3c'
                  : enforcer || elite ? '#ff4466'
                  : cityDrone        ? '#ff5577'
                  :                     '#ff7733'; // patrol
@@ -906,6 +909,23 @@ function _drawEnemies(ctx, arr) {
     // Enforcer (spec enforcer-unit Req 11.5): idle frame 000 placed exactly as
     // Enforcer.draw in src_scroll/enforcer.js does it: feet centre of the box is
     // the origin, mirrored for west, art offset in facing-relative space.
+    // MIOR roster (12-27): idle frame 000 at the runtime's scale and anchor (MiorEnemy
+    // _anchor / _drawBody), mirrored for west. Box and patrol line come from the overlay.
+    if (mior) {
+      const img = getImage(miorIdleFrame(type));
+      if (img.complete && img.naturalWidth > 0) {
+        const d = miorDrawPlacement(type, e.x, e.y), a = worldToScreen(d.wx, d.wy), S = d.size * z;
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.translate(a.x, a.y);
+        if (Number(e.facing) < 0) ctx.scale(-1, 1);
+        ctx.drawImage(img, -d.ax * d.s * z, -d.ay * d.s * z, S, S);
+        ctx.restore();
+      }
+      _drawEnemyOverlay(ctx, e, p, ew, eh, z, stroke, mior.LABEL);
+      continue;
+    }
+
     if (enforcer || elite) {
       const geometry = elite ? ELITE_GEOMETRY : ENFORCER_GEOMETRY;
       const img = getImage(geometry.IDLE_FRAME);

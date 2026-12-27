@@ -12,6 +12,7 @@
 // add a matching button in editor.html's toolbar.
 
 import { defaultChargeFor } from './charge-defaults.js';
+import { MIOR_GEOMETRY, isMiorEditorType } from './mior-geometry.js';
 import {
   screenToWorld, worldToTile, TILE_SIZE,
   panCamera, zoomCamera, state, notify,
@@ -738,7 +739,8 @@ function _reanchorGameplay(origPositions) {
     if (kind === 'source' && ref.kind === 'prop') continue;
 
     // Floating by design: align to grid, never drag down to the floor.
-    const floats = kind === 'platform' || (kind === 'enemy' && ['drone', 'sky-sentry'].includes(ref.type));
+    const floats = kind === 'platform' || (kind === 'enemy' && (['drone', 'sky-sentry'].includes(ref.type)
+      || (isMiorEditorType(ref.type) && MIOR_GEOMETRY[ref.type].KIND === 'air')));
     if (floats) {
       ref.x = Math.round(ref.x / TILE_SIZE) * TILE_SIZE;
       ref.y = Math.round(ref.y / TILE_SIZE) * TILE_SIZE;
@@ -759,7 +761,9 @@ function _reanchorGameplay(origPositions) {
       switch:      { w: 22, h: 22 },
       checkpoint:  { w: 0,  h: 0  },
       crate:       { w: ref.w ?? 32, h: ref.h ?? 32 },
-      enemy:       ref.type === 'enforcer'
+      enemy:       isMiorEditorType(ref.type)
+                     ? { w: MIOR_GEOMETRY[ref.type].W, h: MIOR_GEOMETRY[ref.type].H }
+                     : ref.type === 'enforcer'
                      ? { w: ENFORCER_GEOMETRY.W, h: ENFORCER_GEOMETRY.H }
                      : ref.type === 'elite-operative'
                      ? { w: ELITE_GEOMETRY.W, h: ELITE_GEOMETRY.H }
@@ -1030,6 +1034,13 @@ export function placeAssetAt(asset, worldX, worldY) {
   // Persist modular-family tag so future placements and drag-moves can find
   // this piece's siblings without re-resolving the manifest.
   if (asset.family) dec.family = asset.family;
+  // MIOR animated props (12-27): the manifest lists the exact frame files, and level.js
+  // plays an explicit frames/fps pair, which is how level1_mior authors them.
+  const deco = asset.raw || asset;
+  if (Array.isArray(deco.decoFrames) && deco.decoFrames.length > 1) {
+    dec.frames = deco.decoFrames.slice();
+    if (Number(deco.decoFps) > 0) dec.fps = Number(deco.decoFps);
+  }
   const a = Actions.addDecoration(dec);
   if (a) { History.apply(a); return true; }
   return false;

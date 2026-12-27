@@ -10,7 +10,7 @@ import {
   currentLevelBackground,
   setFilterCategory, setFilterSearch, setSelectedAsset,
   setPurpleRooftopOnly, setBlueRooftopOnly, setHvacOnly, setNightCityRailOnly, setElectricOnly, setNeonRiseOnly, setNightCityWallOnly, setPipeOnly, setTraversalOnly, setBuildingOnly,
-  setWarehouseOnly, setCoffeeBarOnly, setApartmentOnly, setMartOnly, setLibraryOnly, setElectronicsOnly, setCheckpointOnly, setChestOnly, setNpcOnly, setLitterOnly,
+  setWarehouseOnly, setCoffeeBarOnly, setApartmentOnly, setMartOnly, setLibraryOnly, setElectronicsOnly, setCheckpointOnly, setChestOnly, setNpcOnly, setLitterOnly, setMiorOnly,
   setLevelBackground,
   setTool,
 } from './state.js';
@@ -45,6 +45,13 @@ const BG_PACKS = [
     preview:     'assets/bg/night-city-rail/night-city-rail-v1/01-sky.png',
     description: '4-layer parallax â€¢ sky / track / train / front skyline',
     tag:         'night-city-rail',
+  },
+  {
+    key:         'mior-district',
+    label:       'MIOR District',
+    preview:     'assets/bg/mior-district/far.png',
+    description: '3-layer parallax • far city / mid towers / near skyline',
+    tag:         'mior_district',
   },
 ];
 
@@ -131,6 +138,7 @@ export function mountAssetBrowser(container) {
     { id: 'ab-chest-only', label: 'Chests', color: '#fc6', getter: () => !!state.filter.chestOnly, setter: setChestOnly },
     { id: 'ab-npc-only', label: 'NPCs', color: '#bbf', getter: () => !!state.filter.npcOnly, setter: setNpcOnly },
     { id: 'ab-litter-only', label: 'Trash/Litter', color: '#a8b0a0', getter: () => !!state.filter.litterOnly, setter: setLitterOnly },
+    { id: 'ab-mior-only', label: 'MIOR District', color: '#ff8a3c', getter: () => !!state.filter.miorOnly, setter: setMiorOnly },
   ];
 
   filterCheckboxes = [];

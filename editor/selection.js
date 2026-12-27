@@ -3,6 +3,7 @@ import { HERO_SIZE, HERO_FEET_Y } from '../src_scroll/hero-render.js';
 import { npcGeometry } from '../src_scroll/npc-geometry.js';
 import { ENFORCER_GEOMETRY } from './enforcer-geometry.js';
 import { ELITE_GEOMETRY } from './elite-geometry.js';
+import { MIOR_GEOMETRY, isMiorEditorType } from './mior-geometry.js';
 // selection.js — tracks what is currently selected in the editor.
 //
 // Selection covers every kind of level content:
@@ -269,6 +270,10 @@ export function boundingRect(kind, ref) {
   // standing ON the ground line. Clicking the sign now selects it.
   if (kind === 'checkpoint') return { x: ref.x - 22, y: ref.y - 56, w: 44, h: 56 };
   // Enemy: x,y = top-left. w/h NOT in JSON — derive from type to match runtime class.
+  if (kind === 'enemy' && isMiorEditorType(ref.type)) {
+    const g = MIOR_GEOMETRY[ref.type];
+    return { x: ref.x, y: ref.y, w: g.W, h: g.H };
+  }
   if (kind === 'enemy') {
     const ew = ref.type === 'patrol' ? 20 : ['drone', 'sky-sentry'].includes(ref.type) ? 40 : ref.type === 'wheel-drone' ? 38 : ref.type === 'enforcer' ? ENFORCER_GEOMETRY.W : ref.type === 'elite-operative' ? ELITE_GEOMETRY.W : 22;
     const eh = ref.type === 'patrol' ? 26 : ['drone', 'sky-sentry'].includes(ref.type) ? 36 : ref.type === 'wheel-drone' ? 34 : ref.type === 'enforcer' ? ENFORCER_GEOMETRY.H : ref.type === 'elite-operative' ? ELITE_GEOMETRY.H : 24;

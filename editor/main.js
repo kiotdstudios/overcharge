@@ -42,6 +42,7 @@ import { validateLevelShape } from './level-shape.js';
 import { sourceFields, enemyFields } from './inspector-fields.js';
 import { enforcerSpawnObject } from './enforcer-geometry.js';
 import { eliteSpawnObject } from './elite-geometry.js';
+import { isMiorEditorType, miorSpawnObject } from './mior-geometry.js';
 import * as PlatformPath from './platform-path.js';
 
 mountWorkspace();
@@ -1667,6 +1668,8 @@ function _propLabel(assetId) {
     prop_ncp_streetlight:     'LAMP',
     prop_ncp_vending_machine: 'VEND',
     prop_ncp_plug_sign:      'PLUG',
+    prop_mior_power_node:     'NODE',
+    prop_mior_neon_sign_box:  'SIGN',
   };
   if (SHORT[assetId]) return SHORT[assetId];
   return String(assetId || 'PROP').replace(/^prop_ncp_/, '').split('_')[0].toUpperCase();
@@ -1708,6 +1711,11 @@ function _doSpawn(e, canvas) {
     arr = L.enemies || (L.enemies = []); arrLabel = 'add_enemy';
   } else if (kind === 'elite-operative') {
     obj = eliteSpawnObject(wx, wy, _snapGrid, _groundAt);
+    arr = L.enemies || (L.enemies = []); arrLabel = 'add_enemy';
+  } else if (isMiorEditorType(kind)) {
+    // MIOR roster (12-27): the palette entry's spawnsKind IS the runtime type. Ground and
+    // static units stand on the floor below the click, drones hover on the grid.
+    obj = miorSpawnObject(kind, wx, wy, _snapGrid, _groundAt);
     arr = L.enemies || (L.enemies = []); arrLabel = 'add_enemy';
   } else if (kind === 'source') {
     // Chief directive 2026-09-12: a standard generator gives 4 energy, period.
@@ -1761,6 +1769,8 @@ function _doSpawn(e, canvas) {
       frames: a.frame_count  || 8,
       artW:   a.frame_width  || 64,
       artH:   a.frame_height || 64,
+      // MIOR props (12-27) carry named clips; the runtime reads them from the level object.
+      ...(a.anim && typeof a.anim === 'object' ? { anim: JSON.parse(JSON.stringify(a.anim)) } : {}),
     };
     if (wallMounted) obj.mount = 'wall';
     arr = L.sources || (L.sources = []); arrLabel = 'add_source';
@@ -1864,7 +1874,7 @@ function _doSpawn(e, canvas) {
       'checkpoint': 'checkpoint', 'platform': 'platform', 'crate': 'crate',
       'chest': 'chest', 'npc': 'npc',
     };
-    Selection.selectByKind(kindMap[kind], obj);
+    Selection.selectByKind(kindMap[kind] || (isMiorEditorType(kind) ? 'enemy' : undefined), obj);
   }
   state.pendingSpawn = null;
   _refreshSpawnStatus();
@@ -2351,7 +2361,7 @@ function _refreshSelectedProps() {
   let badge = '', color = '#cdd', fields = [];
   if (kind === 'enemy') {
     const type = ref.type || 'patrol';
-    color = type === 'drain' ? '#ff3355' : ['enforcer', 'elite-operative'].includes(type) ? '#ff4466' : ['drone', 'sky-sentry', 'wheel-drone'].includes(type) ? '#ff5577' : '#ff7733';
+    color = type === 'drain' ? '#ff3355' : isMiorEditorType(type) ? '#ff5a3c' : ['enforcer', 'elite-operative'].includes(type) ? '#ff4466' : ['drone', 'sky-sentry', 'wheel-drone'].includes(type) ? '#ff5577' : '#ff7733';
     badge = 'ENEMY · ' + type.toUpperCase();
     fields = enemyFields(ref);
   } else if (kind === 'switch') {
@@ -2544,6 +2554,16 @@ const _BG_PACK_INFO = {
       mid:   _BG_BASE + '03-midground-skyline.png',
       track: _BG_BASE + '04-elevated-track.png',
       front: _BG_BASE + '06-dark-front-skyline.png',
+    },
+  },
+  // MIOR District (12-27): src_scroll/background.js initMior owns the real layers.
+  'mior-district': {
+    img:  'assets/bg/mior-district/far.png',
+    desc: 'MIOR District — 3 parallax layers: far city, mid towers, near skyline',
+    layers: {
+      sky:   'assets/bg/mior-district/far.png',
+      mid:   'assets/bg/mior-district/mid.png',
+      front: 'assets/bg/mior-district/near.png',
     },
   },
 };
