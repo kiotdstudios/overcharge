@@ -1,0 +1,56 @@
+{
+ "name": "white_civic",
+ "label": "MIOR Civic Center",
+ "roofTop": 20,
+ "notes": "2088 clean replacement for the old classical city hall (white slim colonnade, glass atrium). upper_right = upper_left flipped horizontally; base_right is its own cut. upper_identity (128w) sits over base_entry (128w): giant public screen 'A SAFER TOMORROW'; variants/upper_identity_b.png is the 2-frame flicker alternate (same size, swap on a timer). variants/upper_bay_{dark,blinds,desks,mix,blinds2}.png are same-size alternate upper_bay windows (tile xy); variants/upper_bay_wide128.png (128x96) goes above base_entry when no screen is wanted. Colonnade pillar pitch is 32px and continuous across left|bay|entry|right. roofTop=20 is the flat roof surface y in crown.",
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 96,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_identity": {
+   "w": 128,
+   "h": 96,
+   "band": "upper",
+   "tile": "none"
+  },
+  "crown": {
+   "w": 96,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  }
+ }
+}

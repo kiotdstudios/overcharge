@@ -1,0 +1,56 @@
+{
+ "name": "white_research",
+ "label": "MIOR Research Campus",
+ "notes": "upper_right omitted = upper_left flipped horizontally. upper_identity (128w logo wall) sits over base_entry (128w). base_left ends where a bay starts; base_right is the slot-window end piece (not mirrored). variants/ = alternate upper_bay windows (same 96x96, tile xy): dark, blinds, botany, holo. Crown roof surface at y=20, rows above are transparent sky, roof flat and empty. *_lights.png = white where emissive.",
+ "roofTop": 20,
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 96,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_identity": {
+   "w": 128,
+   "h": 96,
+   "band": "upper",
+   "tile": "none"
+  },
+  "crown": {
+   "w": 96,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  }
+ }
+}

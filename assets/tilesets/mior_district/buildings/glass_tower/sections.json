@@ -1,0 +1,68 @@
+{
+ "name": "glass_tower",
+ "label": "MIOR Tower",
+ "roofTop": 14,
+ "notes": "Skyline anchor: MIOR HQ glass tower. upper_right is a real file (= upper_left mirrored, dark). roofTop=14 (flat roof surface row in crown). spire.png (64x192, transparent, band 'extra') stands on the roof, centred on the crown, its collar bottom row sits on roofTop; spire_lights.png has the red aviation light + cyan ring LEDs. variants/: upper_bay_dark, upper_bay_lit, upper_bay_flip (same 96x96, tile xy), upper_left_lit, upper_right_lit (64x96, tile y) - mix them for scattered lit offices. Every section has a _lights.png (white = emissive).",
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 96,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_identity": {
+   "w": 128,
+   "h": 96,
+   "band": "upper",
+   "tile": "none"
+  },
+  "upper_right": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "crown": {
+   "w": 96,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  },
+  "spire": {
+   "w": 64,
+   "h": 192,
+   "band": "extra",
+   "tile": "none"
+  }
+ }
+}

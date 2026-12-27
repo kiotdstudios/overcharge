@@ -18,7 +18,7 @@ const key = (code, down) => listeners[down ? 'keydown' : 'keyup']({ code, preven
 const def = JSON.parse(fs.readFileSync('src_scroll/levels/level1_mior.json', 'utf8').replace(/^\uFEFF/, ''));
 const level = new Level(def);
 level.enemies = [];
-ok(level.stairs.length === 4, `level extracts 4 walkable stair flights (got ${level.stairs.length})`);
+ok(level.stairs.length === 9, `level extracts 9 walkable stair flights: 4 residential, 4 glass office, 1 research -> tower (got ${level.stairs.length})`);
 for (const src of WALKABLE_STAIR_SRCS) ok(fs.existsSync(src), `${src} exists on disk`);
 ok(stairSurfaceY({ x: 0, y: 0, w: 96, h: 96, rises: 1 }, 0) === 96 && stairSurfaceY({ x: 0, y: 0, w: 96, h: 96, rises: 1 }, 96) === 0,
   'a flight rises left-to-right by default');

@@ -1,0 +1,56 @@
+{
+ "name": "glass_office",
+ "label": "MIOR Glass Office",
+ "roofTop": 29,
+ "notes": "2088 white + glass mid-rise. upper_right omitted = upper_left flipped horizontally; base_right is a mirrored base_left (file provided). upper_identity (128w, MIOR plate) sits over base_entry (MIOR CAFE sign). crown: hedge line + cyan parapet trim, sky transparent, roofTop=29 (cyan parapet line). variants/ (96x96, tile xy): upper_bay_blinds, upper_bay_dark, upper_bay_plant; upper_bay_wide128 (128x96) goes above base_entry when no logo. Bays tile in x (identical edge mullions); vertical tiling goes spandrel->LED line like the source.",
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 96,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_identity": {
+   "w": 128,
+   "h": 96,
+   "band": "upper",
+   "tile": "none"
+  },
+  "crown": {
+   "w": 96,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  }
+ }
+}

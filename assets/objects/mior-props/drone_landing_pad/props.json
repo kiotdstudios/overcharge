@@ -1,0 +1,9 @@
+{
+ "slug": "drone_landing_pad",
+ "w": 96,
+ "h": 32,
+ "frames": 4,
+ "fps": 8,
+ "footRow": 31,
+ "note": "white pad, cyan ring lights chase, red mast beacons"
+}

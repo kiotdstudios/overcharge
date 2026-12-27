@@ -1,0 +1,9 @@
+{
+ "slug": "holo_billboard",
+ "w": 128,
+ "h": 96,
+ "frames": 4,
+ "fps": 8,
+ "footRow": 95,
+ "note": "white-frame holo ad MIOR, flicker"
+}
