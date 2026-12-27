@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { flat } from './support/headless.mjs';
+import { ELITE, EliteOperative, eliteFramePath } from '../src_scroll/elite-operative.js';
+import { ELITE_GEOMETRY, eliteSpawnObject } from '../editor/elite-geometry.js';
+
+const level = flat();
+const spawn = eliteSpawnObject(320, 400, x => x, (_x, _y, h) => 14 * 32 - h);
+assert.equal(spawn.type, 'elite-operative');
+assert.equal(spawn.y + ELITE.H, 14 * 32);
+assert.equal(ELITE_GEOMETRY.FEET_ANCHOR, ELITE.FEET_ANCHOR);
+const e = new EliteOperative(spawn);
+level.enemies.push(e);
+assert.equal(level.enemies[0].type, 'elite-operative');
+assert.equal(eliteFramePath('walk', 5), 'assets/sprites/elite-operative/walk/frame_005.png');
+const player = { x: e.x + 90, y: e.y + 6, w: 20, h: 30,
+  get cx() { return this.x + this.w / 2; }, get cy() { return this.y + this.h / 2; } };
+e.update(1 / 60, level, player);
+assert.equal(e.mode, 'telegraph');
+for (let i = 0; i < 45; i++) e.update(1 / 60, level, player);
+assert.ok(['dash', 'slash', 'recover'].includes(e.mode));
+assert.ok(e.x <= e.patrolRight - e.w);
+assert.equal(e.hit(level), 'hit');
+assert.equal(e.mode, 'evade');
+assert.equal(e.hit(level), 'hit');
+assert.equal(e.hit(level), 'killed');
+assert.equal(e.alive, false);
+assert.equal(level.pickups.length, ELITE.DROPS);
+const saved = level.snapshot();
+assert.equal(saved.enemies[0].hp, 0);
+console.log('Elite Operative spawn, ground, aggro, dash bounds, hit, drops, snapshot: OK');

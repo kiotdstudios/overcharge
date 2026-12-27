@@ -246,6 +246,10 @@ export function createJuice(opts = {}) {
         if (ev.name === 'enforcer-block') sparks(ev.x, ev.y, out, 6);
         else if (ev.name === 'enforcer-impact') { sparks(ev.x, ev.y, out + Math.PI, 12); shake(1.5, 0.12); }
         else if (ev.name === 'enforcer-bash') dust(ev.x, (e.y ?? ev.y) + (e.h || 0), ev.dir || 0, 0.4);
+        else if (ev.name === 'elite-telegraph') sparks(ev.x, ev.y, out, 4);
+        else if (ev.name === 'elite-dash') dust(ev.x, (e.y ?? ev.y) + (e.h || 0), -facing, 0.25);
+        else if (ev.name === 'elite-slash') sparks(ev.x, ev.y, out, 9);
+        else if (ev.name === 'elite-hit' || ev.name === 'elite-contact' || ev.name === 'elite-defeat') sparks(ev.x, ev.y, out, 7);
       }
       e.events.length = 0;
     }

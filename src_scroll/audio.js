@@ -131,6 +131,15 @@ export function createAudio(opts = {}) {
       tone({ type: 'triangle', f0: 160, f1: 80, dur: 0.15, vol: 0.1 });
       noise({ filter: 'bandpass', f0: 1200, f1: 400, dur: 0.12, vol: 0.07, q: 2 });
     },
+    'elite-telegraph': () => tone({ type: 'sawtooth', f0: 220, f1: 420, dur: 0.4, vol: 0.035 }),
+    'elite-dash': () => noise({ filter: 'bandpass', f0: 2200, f1: 400, dur: 0.16, vol: 0.055 }),
+    'elite-slash': () => {
+      noise({ filter: 'highpass', f0: 2600, dur: 0.14, vol: 0.065 });
+      tone({ type: 'triangle', f0: 650, f1: 180, dur: 0.14, vol: 0.045 });
+    },
+    'elite-hit': () => noise({ filter: 'bandpass', f0: 1100, dur: 0.07, vol: 0.05 }),
+    'elite-contact': () => tone({ type: 'square', f0: 180, f1: 75, dur: 0.13, vol: 0.065 }),
+    'elite-defeat': () => tone({ type: 'sawtooth', f0: 210, f1: 40, dur: 0.3, vol: 0.055 }),
     'egg-complete': () => {
       [392, 523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: 0.3, vol: 0.08, at: i * 0.12 }));
       [523, 659, 784].forEach(f => tone({ type: 'sine', f0: f, dur: 1.6, vol: 0.05, at: 0.7 }));

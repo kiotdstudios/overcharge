@@ -2638,6 +2638,26 @@
       "name": "Enforcer"
     },
     {
+      "id": "elite-operative",
+      "path": "assets/sprites/elite-operative/idle/frame_000.png",
+      "category": "enemy",
+      "tags": ["enemy", "mior", "elite", "operative", "spawn"],
+      "frame_width": 128,
+      "frame_height": 128,
+      "frame_count": 1,
+      "fps": null,
+      "directions": null,
+      "loop": false,
+      "spawnsKind": "elite-operative",
+      "boundingRect": { "w": 24, "h": 36 },
+      "notes": "MIOR Elite Operative (#03). Fast ground patrol with telegraphed dash and red blade slash. Four idle, six walk, six attack, four dash, and six defeat frames.",
+      "generation": {
+        "eligible": false,
+        "ineligible_reason": "Enemy placement requires designer intent for patrol range and position"
+      },
+      "name": "Elite Operative"
+    },
+    {
       "id": "night_city_pipe_short",
       "name": "Night City pipe - short",
       "path": "assets/objects/night-city-props/pipes/pipe-short.png",

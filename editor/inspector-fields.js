@@ -24,7 +24,7 @@ export function enemyFields(ref) {
     { label: 'patrolRight', key: 'patrolRight', num: true },
     { label: 'speed',       key: 'speed',       num: true, min: 1 },
   ];
-  if ((ref?.type || 'patrol') === 'enforcer') fields.push({ label: 'facing (-1 W, 1 E)', key: 'facing', num: true });
+  if (['enforcer', 'elite-operative'].includes(ref?.type || 'patrol')) fields.push({ label: 'facing (-1 W, 1 E)', key: 'facing', num: true });
   return fields;
 }
 

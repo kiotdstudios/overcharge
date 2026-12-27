@@ -41,6 +41,7 @@ import { facadeAction } from './facade.js';
 import { validateLevelShape } from './level-shape.js';
 import { sourceFields, enemyFields } from './inspector-fields.js';
 import { enforcerSpawnObject } from './enforcer-geometry.js';
+import { eliteSpawnObject } from './elite-geometry.js';
 import * as PlatformPath from './platform-path.js';
 
 mountWorkspace();
@@ -1705,6 +1706,9 @@ function _doSpawn(e, canvas) {
     // patrol 64 px either side of the box, facing east (spec enforcer-unit Req 11.3, 11.10).
     obj = enforcerSpawnObject(wx, wy, _snapGrid, _groundAt);
     arr = L.enemies || (L.enemies = []); arrLabel = 'add_enemy';
+  } else if (kind === 'elite-operative') {
+    obj = eliteSpawnObject(wx, wy, _snapGrid, _groundAt);
+    arr = L.enemies || (L.enemies = []); arrLabel = 'add_enemy';
   } else if (kind === 'source') {
     // Chief directive 2026-09-12: a standard generator gives 4 energy, period.
     // Other source types (e.g. ambient street lamps at ~0.5) set their own
@@ -1854,7 +1858,7 @@ function _doSpawn(e, canvas) {
     if (action) History.apply(action);
     const kindMap = {
       'drain-enemy': 'enemy', 'patrol-enemy': 'enemy', 'drone-enemy': 'enemy',
-      'sky-sentry': 'enemy', 'wheel-drone': 'enemy', 'enforcer': 'enemy',
+      'sky-sentry': 'enemy', 'wheel-drone': 'enemy', 'enforcer': 'enemy', 'elite-operative': 'enemy',
       'source': 'source', 'switch': 'switch', 'gate': 'gate',
       'wall-switch': 'switch', 'fence': 'gate',
       'checkpoint': 'checkpoint', 'platform': 'platform', 'crate': 'crate',
@@ -1872,6 +1876,7 @@ function _doSpawn(e, canvas) {
   ['spawn-drone',      'sky-sentry'],
   ['spawn-wheel-drone', 'wheel-drone'],
   ['spawn-enforcer',   'enforcer'],
+  ['spawn-elite-operative', 'elite-operative'],
   ['spawn-source',     'source'],
   ['spawn-source-hvac', 'source-hvac'],
   ['spawn-switch',     'switch'],
@@ -2346,7 +2351,7 @@ function _refreshSelectedProps() {
   let badge = '', color = '#cdd', fields = [];
   if (kind === 'enemy') {
     const type = ref.type || 'patrol';
-    color = type === 'drain' ? '#ff3355' : type === 'enforcer' ? '#ff4466' : ['drone', 'sky-sentry', 'wheel-drone'].includes(type) ? '#ff5577' : '#ff7733';
+    color = type === 'drain' ? '#ff3355' : ['enforcer', 'elite-operative'].includes(type) ? '#ff4466' : ['drone', 'sky-sentry', 'wheel-drone'].includes(type) ? '#ff5577' : '#ff7733';
     badge = 'ENEMY · ' + type.toUpperCase();
     fields = enemyFields(ref);
   } else if (kind === 'switch') {

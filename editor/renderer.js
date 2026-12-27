@@ -14,6 +14,7 @@ import { drawSpeechBubble } from '../src_scroll/npc.js';
 import { npcGeometry } from '../src_scroll/npc-geometry.js';
 import { isStripArt, drawStripArt } from '../src_scroll/strip-art.js';
 import { ENFORCER_GEOMETRY, enforcerFacing } from './enforcer-geometry.js';
+import { ELITE_GEOMETRY } from './elite-geometry.js';
 
 const imgCache = new Map();  // path → HTMLImageElement (lazy loaded)
 function getImage(path) {
@@ -889,32 +890,34 @@ function _drawEnemies(ctx, arr) {
     const cityDrone = type === 'sky-sentry' || type === 'wheel-drone';
     // Derive dimensions from type — w/h NOT stored in JSON (match runtime class).
     const enforcer = type === 'enforcer';
-    const eW = type === 'drain' ? 22 : type === 'sky-sentry' ? 40 : type === 'wheel-drone' ? 38 : enforcer ? ENFORCER_GEOMETRY.W : 20;
-    const eH = type === 'drain' ? 24 : type === 'sky-sentry' ? 36 : type === 'wheel-drone' ? 34 : enforcer ? ENFORCER_GEOMETRY.H : 26;
+    const elite = type === 'elite-operative';
+    const eW = type === 'drain' ? 22 : type === 'sky-sentry' ? 40 : type === 'wheel-drone' ? 38 : enforcer ? ENFORCER_GEOMETRY.W : elite ? ELITE_GEOMETRY.W : 20;
+    const eH = type === 'drain' ? 24 : type === 'sky-sentry' ? 36 : type === 'wheel-drone' ? 34 : enforcer ? ENFORCER_GEOMETRY.H : elite ? ELITE_GEOMETRY.H : 26;
     const ew = eW * z, eh = eH * z;
     const p  = worldToScreen(e.x, e.y);
 
     // Colour per type — mirrors runtime glow colours (enforcer matches the
     // inspector swatch in main.js)
     const stroke = type === 'drain'  ? '#ff3355'
-                 : enforcer         ? '#ff4466'
+                 : enforcer || elite ? '#ff4466'
                  : cityDrone        ? '#ff5577'
                  :                     '#ff7733'; // patrol
 
     // Enforcer (spec enforcer-unit Req 11.5): idle frame 000 placed exactly as
     // Enforcer.draw in src_scroll/enforcer.js does it: feet centre of the box is
     // the origin, mirrored for west, art offset in facing-relative space.
-    if (enforcer) {
-      const img = getImage(ENFORCER_GEOMETRY.IDLE_FRAME);
+    if (enforcer || elite) {
+      const geometry = elite ? ELITE_GEOMETRY : ENFORCER_GEOMETRY;
+      const img = getImage(geometry.IDLE_FRAME);
       if (img.complete && img.naturalWidth > 0) {
-        const S = ENFORCER_GEOMETRY.DRAW_SIZE * z;
+        const S = geometry.DRAW_SIZE * z;
         ctx.save();
         ctx.imageSmoothingEnabled = false;
         ctx.translate(p.x + ew / 2, p.y + eh);
         if (enforcerFacing(e.facing) < 0) ctx.scale(-1, 1);
-        ctx.drawImage(img, -S / 2 + ENFORCER_GEOMETRY.ART_OFFSET_X * z, -S * ENFORCER_GEOMETRY.FEET_ANCHOR, S, S);
+        ctx.drawImage(img, -S / 2 + (geometry.ART_OFFSET_X || 0) * z, -S * geometry.FEET_ANCHOR, S, S);
         ctx.restore();
-        _drawEnemyOverlay(ctx, e, p, ew, eh, z, stroke, 'ENFORCER');
+        _drawEnemyOverlay(ctx, e, p, ew, eh, z, stroke, elite ? 'ELITE OPERATIVE' : 'ENFORCER');
         continue;
       }
     }
@@ -973,7 +976,7 @@ function _drawEnemies(ctx, arr) {
     ctx.fillRect(p.x, p.y, ew, eh);
 
     // Type glyph
-    const glyph = type === 'drain' ? 'DR' : type === 'drone' ? 'DN' : enforcer ? 'EN' : 'PT';
+    const glyph = type === 'drain' ? 'DR' : type === 'drone' ? 'DN' : enforcer ? 'EN' : elite ? 'EL' : 'PT';
     ctx.fillStyle = stroke;
     ctx.font = `bold ${Math.max(8, Math.round(9 * z))}px monospace`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
