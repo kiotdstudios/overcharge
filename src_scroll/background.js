@@ -245,6 +245,47 @@ function tickTrain(dt) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
+// MIOR DISTRICT backdrop (12-27) — second background kind, chosen by the level's
+// `background: "mior-district"`. Three tiled layers drawn for the MIOR level from
+// Chief's mockups (indigo sky + far skyline, mid towers with pylons, near street
+// silhouettes). Window-light masks breathe on a slow screen-blend pulse. No rain,
+// no lightning, no train: those belong to Night City Rail, not this district.
+// Layer keys (far / mid / near) share the same _offsets / _hidden contract.
+// ══════════════════════════════════════════════════════════════════════════════
+const MIOR_BASE = 'assets/bg/mior-district/';
+const MIOR_LAYERS = [
+  { key: 'far',  file: 'far.png',  lights: 'far_lights.png', w: 800, h: 578, factor: 0.10, align: 'top',    pulse: 7 },
+  { key: 'mid',  file: 'mid.png',  lights: 'mid_lights.png', w: 800, h: 420, factor: 0.30, align: 'bottom', pulse: 5 },
+  { key: 'near', file: 'near.png', lights: null,             w: 800, h: 300, factor: 0.60, align: 'bottom', pulse: 0 },
+];
+function initMior(levelWidth, v) {
+  const maxCamX = Math.max(levelWidth - GAME_W, 0);
+  const k = v.vh / GAME_H;
+  if (!document.getElementById('_bg_mior_styles')) {
+    const st = document.createElement('style');
+    st.id = '_bg_mior_styles';
+    st.textContent = '@keyframes miorGlow { 0%,100%{opacity:.38} 50%{opacity:.85} }';
+    document.head.appendChild(st);
+  }
+  _container.style.background = 'linear-gradient(#07081a, #12153a 70%, #0b0c22)';
+  for (const L of MIOR_LAYERS) {
+    const lw = calcLayerW(L.factor, maxCamX, v);
+    const layerEl = div({ position: 'absolute', top: '0', left: '0', width: `${lw}px`, height: '100%',
+                          willChange: 'transform' }, _container);
+    const tw = Math.round(L.w * k), th = Math.round(L.h * k);
+    const sheet = (file, extra = {}) => div({
+      position: 'absolute', left: '0', [L.align]: '0', width: `${lw}px`, height: `${th}px`,
+      backgroundImage: `url('${MIOR_BASE}${file}')`, backgroundRepeat: 'repeat-x',
+      backgroundSize: `${tw}px ${th}px`, backgroundPosition: `left ${L.align}`, imageRendering: 'pixelated',
+      ...extra,
+    }, layerEl);
+    sheet(L.file);
+    if (L.lights) sheet(L.lights, { mixBlendMode: 'screen', animation: `miorGlow ${L.pulse}s ease-in-out infinite` });
+    _layers.push({ el: layerEl, factor: L.factor, key: L.key });
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
 // PUBLIC API
 // ══════════════════════════════════════════════════════════════════════════════
 
@@ -253,10 +294,10 @@ function tickTrain(dt) {
  * Creates all parallax layers and inserts the container before the canvas.
  * Call once when the game starts.
  */
-export function init(levelWidth = 3200, offsets = null, hidden = null) {
+export function init(levelWidth = 3200, offsets = null, hidden = null, kind = 'night-city-rail') {
   injectStyles();
-  _offsets = { sky: 0, mid: 0, track: 0, front: 0, ...(offsets || {}) };
-  _hidden  = { sky: false, mid: false, track: false, front: false, ...(hidden || {}) };
+  _offsets = { sky: 0, mid: 0, track: 0, front: 0, far: 0, near: 0, ...(offsets || {}) };
+  _hidden  = { sky: false, mid: false, track: false, front: false, far: false, near: false, ...(hidden || {}) };
 
   // Clean up any previous instance (e.g. level restart)
   if (_container) { _container.remove(); _container = null; }
@@ -282,6 +323,9 @@ export function init(levelWidth = 3200, offsets = null, hidden = null) {
     overflow:      'hidden',
   });
   document.body.insertBefore(_container, document.body.firstChild);
+
+  // MIOR District is a separate layer set; it returns before any Night City Rail layer is built.
+  if (kind === 'mior-district') { initMior(levelWidth, v); return; }
 
   // ── Layer 1: Sky (slowest) ────────────────────────────────────────────────
   const skyLw = calcLayerW(FACTOR_SKY, maxCamX, v);

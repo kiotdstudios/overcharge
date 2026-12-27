@@ -17,7 +17,7 @@ export const ELITE = Object.freeze({
 
 const CLIPS = Object.freeze({
   idle: [4, 6], walk: [6, 10], dash: [4, 13],
-  attack: [6, 15], death: [6, 10],
+  attack: [6, 15], hit: [5, 14], death: [6, 10],
 });
 const cache = new Map();
 export function eliteFramePath(clip, frame) {
@@ -168,11 +168,11 @@ export class EliteOperative {
     const clip = !this.alive ? 'death'
       : this.mode === 'dash' ? 'dash'
       : this.mode === 'slash' ? 'attack'
-      : this.mode === 'evade' ? 'dash'
+      : this.mode === 'evade' ? (this.modeT < CLIPS.hit[0] / CLIPS.hit[1] ? 'hit' : 'dash')
       : this._moved ? 'walk' : 'idle';
     const [count, fps] = CLIPS[clip];
     const elapsed = clip === 'death' ? this.deathT : this.mode === 'patrol' ? this._t : this.modeT;
-    const frame = clip === 'death' || clip === 'attack'
+    const frame = clip === 'death' || clip === 'attack' || clip === 'hit'
       ? Math.min(count - 1, Math.floor(Math.max(0, elapsed) * fps))
       : Math.floor(Math.max(0, elapsed) * fps) % count;
     const image = frames(clip)[frame];

@@ -1,0 +1,13 @@
+{
+ "slug": "antenna_mast",
+ "w": 46,
+ "h": 121,
+ "frames": 4,
+ "fps": 3,
+ "footRow": 120,
+ "light": {
+  "x": 22,
+  "y": 10,
+  "color": "#ff3349"
+ }
+}

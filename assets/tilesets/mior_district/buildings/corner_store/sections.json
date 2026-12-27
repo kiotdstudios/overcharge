@@ -1,0 +1,55 @@
+{
+ "name": "corner_store",
+ "label": "Quick Stop Corner Store",
+ "note": "no upper_right: use upper_left flipped horizontally; upper_identity (QUICK STOP sign) is 192 wide = 2 bays, replaces 2 upper_bay on the storey above the shopfront",
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 96,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_identity": {
+   "w": 192,
+   "h": 96,
+   "band": "upper",
+   "tile": "none"
+  },
+  "crown": {
+   "w": 96,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  }
+ }
+}

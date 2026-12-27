@@ -1,0 +1,12 @@
+{
+ "slug": "mior_logo_neon",
+ "w": 78,
+ "h": 61,
+ "frames": 6,
+ "fps": 10,
+ "footRow": 50,
+ "light": {
+  "color": "#72bdce"
+ },
+ "note": "flicker; lit pixels via frame diff"
+}

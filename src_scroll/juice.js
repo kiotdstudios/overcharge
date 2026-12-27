@@ -95,6 +95,31 @@ export function createJuice(opts = {}) {
     burst({ x, y, n, colors: COLORS.spark, speed: 90, spread: Math.PI, angle: dirAngle, life: 0.3, drag: 0.88 });
   }
 
+  // MIOR roster (mior-enemies.js): embers for hits and deaths, dust and shake for slams, a cyan
+  // spray for pulse rings and zaps. No gravity on any of it (nothing falls).
+  const EMBER = ['#ff7733', '#ffc070', '#fff4d6'];
+  function miorFx(ev, e, out) {
+    const feet = (e.y ?? ev.y) + (e.h || 0);
+    switch (ev.name) {
+      case 'mior-block': sparks(ev.x + (ev.dir || 1) * 12, ev.y, out, 6); break;
+      case 'mior-hit': burst({ x: ev.x, y: ev.y, n: 7, colors: EMBER, speed: 95, life: 0.25 }); break;
+      case 'mior-contact': sparks(ev.x, ev.y, out, 6); break;
+      case 'mior-death':
+        burst({ x: ev.x, y: ev.y, n: ev.big ? 34 : 16, colors: EMBER, speed: ev.big ? 180 : 120, life: 0.55, size: ev.big ? 3 : 2 });
+        shake(ev.big ? 4 : 1.5, ev.big ? 0.35 : 0.14); if (ev.big) hitStop(0.06); break;
+      case 'mior-slam': dust(ev.x, ev.y ?? feet, 0, 2); shake(3.5, 0.25); break;
+      case 'mior-bash': dust(ev.x, feet, ev.dir || 0, 0.6); break;
+      case 'mior-impact': shake(2, 0.15); break;
+      case 'mior-explode': burst({ x: ev.x, y: ev.y, n: 18, colors: EMBER, speed: 140, life: 0.4, size: 3 }); shake(2.2, 0.18); break;
+      case 'mior-zap': if (ev.hit) sparks(ev.tx, ev.ty, out + Math.PI, 10); break;
+      case 'mior-pulse': burst({ x: ev.x, y: ev.y, n: 14, colors: COLORS.spark, speed: 160, life: 0.35 }); break;
+      case 'mior-alert': burst({ x: ev.x, y: ev.y - 8, n: 8, colors: COLORS.power, speed: 70, spread: Math.PI / 2, life: 0.35 }); break;
+      case 'mior-boss-phase': burst({ x: ev.x, y: ev.y, n: 40, colors: EMBER, speed: 210, life: 0.7, size: 3 }); shake(5, 0.5); hitStop(0.1); break;
+      case 'mior-beam': shake(1.5, 0.2); break;
+      case 'mior-fire': if (ev.kind === 'slug') shake(1.2, 0.08); break;
+    }
+  }
+
   function chargeJump(x, y) {
     // Two low, outward-moving pixel waves plus a crackle at the launch feet.
     burst({ x, y: y - 3, n: 12, colors: COLORS.spark, speed: 105,
@@ -250,6 +275,7 @@ export function createJuice(opts = {}) {
         else if (ev.name === 'elite-dash') dust(ev.x, (e.y ?? ev.y) + (e.h || 0), -facing, 0.25);
         else if (ev.name === 'elite-slash') sparks(ev.x, ev.y, out, 9);
         else if (ev.name === 'elite-hit' || ev.name === 'elite-contact' || ev.name === 'elite-defeat') sparks(ev.x, ev.y, out, 7);
+        else if (ev.name.startsWith('mior-')) miorFx(ev, e, out);
       }
       e.events.length = 0;
     }

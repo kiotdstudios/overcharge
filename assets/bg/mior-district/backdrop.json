@@ -1,0 +1,40 @@
+{
+ "size": [
+  800,
+  578
+ ],
+ "layers": [
+  {
+   "name": "far",
+   "file": "far.png",
+   "w": 800,
+   "h": 578,
+   "opaque": true,
+   "lights": "far_lights.png",
+   "tileX": true,
+   "suggestedParallax": 0.1,
+   "align": "top"
+  },
+  {
+   "name": "mid",
+   "file": "mid.png",
+   "w": 800,
+   "h": 420,
+   "opaque": false,
+   "lights": "mid_lights.png",
+   "tileX": true,
+   "suggestedParallax": 0.3,
+   "align": "bottom"
+  },
+  {
+   "name": "near",
+   "file": "near.png",
+   "w": 800,
+   "h": 300,
+   "opaque": false,
+   "tileX": true,
+   "suggestedParallax": 0.6,
+   "align": "bottom"
+  }
+ ]
+}

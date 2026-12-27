@@ -1,0 +1,10 @@
+{
+ "slug": "drone_spawner_pad",
+ "w": 46,
+ "h": 48,
+ "frames": 6,
+ "fps": 8,
+ "footRow": 47,
+ "hazard": true,
+ "note": "frames 2-4 hatch flare = spawn moment"
+}

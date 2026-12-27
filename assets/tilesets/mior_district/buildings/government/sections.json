@@ -1,0 +1,73 @@
+{
+ "name": "government",
+ "label": "City Hall (classical)",
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 96,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_right": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "crown": {
+   "w": 96,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  },
+  "pediment": {
+   "w": 128,
+   "h": 64,
+   "band": "crown",
+   "tile": "none"
+  },
+  "clock_tower": {
+   "w": 96,
+   "h": 192,
+   "band": "identity",
+   "tile": "none"
+  }
+ },
+ "notes": {
+  "mirror": {
+   "base_right": "base_left flipped",
+   "upper_right": "upper_left flipped"
+  },
+  "identity": "clock_tower 96x192 sits on the roof (bottom edge on crown top), pediment 128x64 sits on top of base_entry (portico), upper_bay tiles y and x"
+ }
+}

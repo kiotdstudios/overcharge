@@ -234,7 +234,7 @@ const CP_OFF_Y    = Math.round(CP_BOX_BOT * CP_SCALE);    // ground-align offset
 const CP_FPS      = 8;             // matches the generator's flicker cadence
 
 export class Checkpoint {
-  constructor({ x, y }) {
+  constructor({ x, y, style = null }) {
     this.x         = x;   // world-space center x
     this.y         = y;   // top of player standing here (ground level)
     this.activated = false;
@@ -246,12 +246,17 @@ export class Checkpoint {
     // 32 leaves a 4x margin and is not a number tuned to one level.
     this._vRange   = 32;
     this._frame    = 0;   // 0 = dark; 1..8 cycle once activated
+    // style "mior" (12-27): MIOR relay beacon, 32x96, frame 0 off, 1..6 lit. Additive.
+    this.style = style === 'mior' ? 'mior' : null;
+    this._nFrames = this.style === 'mior' ? 7 : CP_FRAMES;
     // Guarded so importing this module in a plain Node context (no Image stub)
     // can never throw — the draw path falls back to vector art if unloaded.
     this._imgs = typeof Image !== 'undefined'
       ? Array.from({ length: CP_FRAMES }, (_, i) => {
           const img = new Image();
-          img.src = `assets/objects/checkpoint_flag/frame_${String(i).padStart(3, '0')}.png`;
+          img.src = this.style === 'mior'
+            ? `assets/objects/mior-props/checkpoint_beacon/frame_${String(Math.min(i, 6)).padStart(3, '0')}.png`
+            : `assets/objects/checkpoint_flag/frame_${String(i).padStart(3, '0')}.png`;
           return img;
         })
       : [];
@@ -289,14 +294,28 @@ export class Checkpoint {
     // only once the thing is live. An inactive checkpoint must never animate.
     if (!this.activated) { this._frame = 0; return; }
     this._frame += dt * CP_FPS;
-    if (this._frame >= CP_FRAMES) this._frame = 1;   // cycle 1..8, never back to 0
+    if (this._frame >= this._nFrames) this._frame = 1;   // cycle 1..8, never back to 0
     if (this._frame < 1)          this._frame = 1;
   }
 
   draw(ctx) {
     // ── Sprite path: Chief's checkpoint_flag art ──────────────────────
-    const fi  = this.activated ? Math.floor(this._frame) % CP_FRAMES : 0;
+    const fi  = this.activated ? Math.floor(this._frame) % this._nFrames : 0;
     const img = this._imgs[fi];
+    if (this.style === 'mior' && img && img.complete && img.naturalWidth > 0) {
+      ctx.save();
+      if (this.activated) {
+        const p = 0.75 + 0.25 * Math.sin(this._animT * 5);
+        const g = ctx.createRadialGradient(this.x, this.y - 74, 2, this.x, this.y - 74, 46);
+        g.addColorStop(0, `rgba(114,189,206,${(0.42 * p).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(114,189,206,0)');
+        ctx.fillStyle = g; ctx.fillRect(this.x - 48, this.y - 122, 96, 96);
+      }
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, Math.round(this.x - 16), Math.round(this.y - 96), 32, 96);
+      ctx.restore();
+      return;
+    }
     if (img && img.complete && img.naturalWidth > 0) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;

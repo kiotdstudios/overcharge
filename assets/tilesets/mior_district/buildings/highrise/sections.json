@@ -1,0 +1,67 @@
+{
+ "name": "highrise",
+ "label": "Luxury High-Rise (LUXE)",
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 96,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_right": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "crown": {
+   "w": 96,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  },
+  "neon_sign": {
+   "w": 64,
+   "h": 160,
+   "band": "identity",
+   "tile": "none"
+  }
+ },
+ "notes": {
+  "mirror": {
+   "base_right": "base_left flipped",
+   "upper_right": "upper_left flipped"
+  },
+  "identity": "neon_sign 64x160 vertical LUXE blade sign, hang on a facade edge (cyan glow baked in, transparent bg)"
+ }
+}

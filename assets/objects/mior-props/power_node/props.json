@@ -1,0 +1,32 @@
+{
+ "slug": "power_node",
+ "w": 111,
+ "h": 134,
+ "frames": 9,
+ "fps": 8,
+ "footRow": 133,
+ "name": "MIOR power node",
+ "role": "energy source",
+ "drainRect": [
+  12,
+  10,
+  72,
+  118
+ ],
+ "states": {
+  "active": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "drained": [
+   8
+  ]
+ },
+ "emissiveMasked": 713
+}

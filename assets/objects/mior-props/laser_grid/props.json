@@ -1,0 +1,15 @@
+{
+ "slug": "laser_grid",
+ "w": 128,
+ "h": 64,
+ "frames": 4,
+ "fps": 10,
+ "footRow": 63,
+ "hazard": true,
+ "hitbox": [
+  14,
+  10,
+  100,
+  44
+ ]
+}

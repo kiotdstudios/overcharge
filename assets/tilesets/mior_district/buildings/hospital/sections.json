@@ -1,0 +1,60 @@
+{
+ "name": "hospital",
+ "label": "#07 ST. MARSHALL",
+ "sections": {
+  "base_left": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_bay": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "x"
+  },
+  "base_entry": {
+   "w": 128,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "base_right": {
+   "w": 64,
+   "h": 128,
+   "band": "base",
+   "tile": "none"
+  },
+  "upper_left": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "upper_bay": {
+   "w": 128,
+   "h": 96,
+   "band": "upper",
+   "tile": "xy"
+  },
+  "upper_right": {
+   "w": 64,
+   "h": 96,
+   "band": "upper",
+   "tile": "y"
+  },
+  "crown": {
+   "w": 128,
+   "h": 64,
+   "band": "crown",
+   "tile": "x"
+  },
+  "upper_identity": {
+   "w": 128,
+   "h": 96,
+   "band": "upper",
+   "tile": "none"
+  }
+ }
+}

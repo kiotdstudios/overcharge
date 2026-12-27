@@ -1,0 +1,478 @@
+{
+ "tileSize": 32,
+ "notes": "All opaque 32x32 RGBA PNGs. role: top = walkable surface (hero stands on top 4 px), cap = end piece, fill = solid body. neighbours lists tile names that join seamlessly on that side.",
+ "tiles": [
+  {
+   "name": "street_top",
+   "file": "street_top.png",
+   "role": "top",
+   "group": "street",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "street_top",
+     "street_top_plain"
+    ],
+    "right": [
+     "street_top",
+     "street_top_plain"
+    ],
+    "up": [],
+    "down": [
+     "street_fill",
+     "street_fill_b"
+    ],
+    "note": "asphalt surface with lane dash; hero stands on top rows (walk line y=0..3)"
+   }
+  },
+  {
+   "name": "street_top_plain",
+   "file": "street_top_plain.png",
+   "role": "top",
+   "group": "street",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "street_top",
+     "street_top_plain"
+    ],
+    "right": [
+     "street_top",
+     "street_top_plain"
+    ],
+    "up": [],
+    "down": [
+     "street_fill",
+     "street_fill_b"
+    ],
+    "note": "asphalt surface, no lane mark"
+   }
+  },
+  {
+   "name": "street_fill",
+   "file": "street_fill.png",
+   "role": "fill",
+   "group": "street",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "street_fill",
+     "street_fill_b"
+    ],
+    "right": [
+     "street_fill",
+     "street_fill_b"
+    ],
+    "up": [
+     "street_top",
+     "street_top_plain",
+     "street_fill",
+     "street_fill_b"
+    ],
+    "down": [
+     "street_fill",
+     "street_fill_b"
+    ]
+   }
+  },
+  {
+   "name": "street_fill_b",
+   "file": "street_fill_b.png",
+   "role": "fill",
+   "group": "street",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "street_fill",
+     "street_fill_b"
+    ],
+    "right": [
+     "street_fill",
+     "street_fill_b"
+    ],
+    "up": [
+     "street_top",
+     "street_top_plain",
+     "street_fill",
+     "street_fill_b"
+    ],
+    "down": [
+     "street_fill",
+     "street_fill_b"
+    ]
+   }
+  },
+  {
+   "name": "sidewalk_top",
+   "file": "sidewalk_top.png",
+   "role": "top",
+   "group": "sidewalk",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "sidewalk_top",
+     "curb_left"
+    ],
+    "right": [
+     "sidewalk_top",
+     "curb_right"
+    ],
+    "up": [],
+    "down": [
+     "sidewalk_fill"
+    ],
+    "note": "curb+sidewalk walk surface"
+   }
+  },
+  {
+   "name": "curb_left",
+   "file": "curb_left.png",
+   "role": "cap",
+   "group": "sidewalk",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "street_top",
+     "street_top_plain"
+    ],
+    "right": [
+     "sidewalk_top",
+     "curb_right"
+    ],
+    "up": [],
+    "down": [
+     "sidewalk_fill"
+    ],
+    "note": "left end of sidewalk (curb step down to street)"
+   }
+  },
+  {
+   "name": "curb_right",
+   "file": "curb_right.png",
+   "role": "cap",
+   "group": "sidewalk",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "sidewalk_top",
+     "curb_left"
+    ],
+    "right": [
+     "street_top",
+     "street_top_plain"
+    ],
+    "up": [],
+    "down": [
+     "sidewalk_fill"
+    ],
+    "note": "right end of sidewalk"
+   }
+  },
+  {
+   "name": "sidewalk_fill",
+   "file": "sidewalk_fill.png",
+   "role": "fill",
+   "group": "sidewalk",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "sidewalk_fill"
+    ],
+    "right": [
+     "sidewalk_fill"
+    ],
+    "up": [
+     "sidewalk_top",
+     "curb_left",
+     "curb_right",
+     "sidewalk_fill"
+    ],
+    "down": [
+     "sidewalk_fill",
+     "street_fill"
+    ]
+   }
+  },
+  {
+   "name": "ledge_left",
+   "file": "ledge_left.png",
+   "role": "cap",
+   "group": "ledge",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [],
+    "right": [
+     "ledge_mid",
+     "ledge_right"
+    ],
+    "up": [],
+    "down": [
+     "ledge_fill"
+    ],
+    "note": "rooftop ledge left cap; hero stands on top 4 px"
+   }
+  },
+  {
+   "name": "ledge_mid",
+   "file": "ledge_mid.png",
+   "role": "top",
+   "group": "ledge",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "ledge_left",
+     "ledge_mid"
+    ],
+    "right": [
+     "ledge_mid",
+     "ledge_right"
+    ],
+    "up": [],
+    "down": [
+     "ledge_fill"
+    ],
+    "note": "rooftop ledge; hero stands on top 4 px"
+   }
+  },
+  {
+   "name": "ledge_right",
+   "file": "ledge_right.png",
+   "role": "cap",
+   "group": "ledge",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "ledge_mid",
+     "ledge_left"
+    ],
+    "right": [],
+    "up": [],
+    "down": [
+     "ledge_fill"
+    ]
+   }
+  },
+  {
+   "name": "ledge_fill",
+   "file": "ledge_fill.png",
+   "role": "fill",
+   "group": "ledge",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "ledge_fill"
+    ],
+    "right": [
+     "ledge_fill"
+    ],
+    "up": [
+     "ledge_left",
+     "ledge_mid",
+     "ledge_right",
+     "ledge_fill"
+    ],
+    "down": [
+     "ledge_fill"
+    ],
+    "note": "underside / wall fill below the ledge"
+   }
+  },
+  {
+   "name": "catwalk_left",
+   "file": "catwalk_left.png",
+   "role": "cap",
+   "group": "catwalk",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [],
+    "right": [
+     "catwalk_mid",
+     "catwalk_right"
+    ],
+    "up": [],
+    "down": [
+     "girder_fill",
+     "girder_cross"
+    ],
+    "note": "fire-escape/catwalk grate left cap; stand on top 4 px"
+   }
+  },
+  {
+   "name": "catwalk_mid",
+   "file": "catwalk_mid.png",
+   "role": "top",
+   "group": "catwalk",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "catwalk_left",
+     "catwalk_mid"
+    ],
+    "right": [
+     "catwalk_mid",
+     "catwalk_right"
+    ],
+    "up": [],
+    "down": [
+     "girder_fill",
+     "girder_cross"
+    ]
+   }
+  },
+  {
+   "name": "catwalk_right",
+   "file": "catwalk_right.png",
+   "role": "cap",
+   "group": "catwalk",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "catwalk_mid",
+     "catwalk_left"
+    ],
+    "right": [],
+    "up": [],
+    "down": [
+     "girder_fill",
+     "girder_cross"
+    ]
+   }
+  },
+  {
+   "name": "girder_fill",
+   "file": "girder_fill.png",
+   "role": "fill",
+   "group": "girder",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "girder_fill",
+     "girder_cross",
+     "slab_fill"
+    ],
+    "right": [
+     "girder_fill",
+     "girder_cross",
+     "slab_fill"
+    ],
+    "up": [
+     "girder_fill",
+     "girder_cross",
+     "catwalk_mid"
+    ],
+    "down": [
+     "girder_fill",
+     "girder_cross"
+    ],
+    "note": "riveted steel I-beam web with flanges top/bottom; stacks vertically"
+   }
+  },
+  {
+   "name": "girder_cross",
+   "file": "girder_cross.png",
+   "role": "fill",
+   "group": "girder",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "girder_fill",
+     "girder_cross",
+     "slab_fill"
+    ],
+    "right": [
+     "girder_fill",
+     "girder_cross",
+     "slab_fill"
+    ],
+    "up": [
+     "girder_fill",
+     "girder_cross"
+    ],
+    "down": [
+     "girder_fill",
+     "girder_cross"
+    ],
+    "note": "X-braced girder bay"
+   }
+  },
+  {
+   "name": "slab_fill",
+   "file": "slab_fill.png",
+   "role": "fill",
+   "group": "slab",
+   "size": [
+    32,
+    32
+   ],
+   "neighbours": {
+    "left": [
+     "slab_fill",
+     "girder_fill"
+    ],
+    "right": [
+     "slab_fill",
+     "girder_fill"
+    ],
+    "up": [
+     "slab_fill",
+     "sidewalk_top"
+    ],
+    "down": [
+     "slab_fill"
+    ],
+    "note": "concrete slab with form-tie hole"
+   }
+  }
+ ]
+}

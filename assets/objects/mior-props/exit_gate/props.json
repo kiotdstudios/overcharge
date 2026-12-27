@@ -1,0 +1,37 @@
+{
+ "slug": "exit_gate",
+ "w": 64,
+ "h": 128,
+ "frames": 10,
+ "fps": 10,
+ "footRow": 127,
+ "states": {
+  "closed": [
+   0
+  ],
+  "powered": [
+   1
+  ],
+  "opening": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "open": [
+   9
+  ]
+ },
+ "name": "MIOR security gate",
+ "exit": true,
+ "hitbox": [
+  10,
+  14,
+  44,
+  114
+ ]
+}

@@ -16,7 +16,7 @@ export class ElectricalSource {
   // vending machine) are absorbable sources. They arrive as kind:'prop' carrying their own
   // sprite folder and frame geometry, because the runtime never loads ASSET_MANIFEST.json.
   constructor({ id, x, y, charge = 4, label = '', kind = 'generator', onDepletedGate = '',
-                sprite = '', frames = 8, artW = 64, artH = 64, uncharged = false }) {
+                sprite = '', frames = 8, artW = 64, artH = 64, uncharged = false, anim = null }) {
     this.id     = id;
     this.x      = x; this.y = y;
     this.w      = 28; this.h = 28;  // logical hitbox; sprite is drawn larger, above
@@ -28,6 +28,9 @@ export class ElectricalSource {
     this.sprite = sprite;
     this.artW   = artW;
     this.artH   = artH;
+    // Optional authored frame map {idle:[..], absorb:[..], drained:n, fps} (MIOR props, 12-27).
+    // Absent == the original f0-1 / f2-5 / f6 contract below, byte-identical.
+    this.anim   = anim && Array.isArray(anim.idle) ? anim : null;
     this._absorbT = 0;   // seconds left on the "being drained right now" tell
     this._dryFlash = 0;  // AKI_17: one-shot "ran dry" settle timer, set in drain()
     this.onDepletedGate = onDepletedGate;
@@ -160,7 +163,13 @@ export class ElectricalSource {
     const b = sourceBox(this);
     if (isNightCityStreetlight(this)) drawStreetlightPool(ctx, this);
     let fi;
-    if (this.drained)            fi = 6;                                    // dead
+    const A = this.anim;
+    if (A) {
+      const seq = this._absorbT > 0 && Array.isArray(A.absorb) && A.absorb.length ? A.absorb : A.idle;
+      const fps = (A.fps || 8) * (this._absorbT > 0 ? 1.6 : 1);
+      fi = this.drained ? (A.drained ?? 0) : seq[Math.floor(this._t * fps) % seq.length];
+    }
+    else if (this.drained)       fi = 6;                                    // dead
     else if (this._absorbT > 0)  fi = 2 + (Math.floor(this._t * 12) % 4);    // 2,3,4,5
     else                         fi = Math.floor(this._t * 4) % 2;           // 0,1 idle
     const img = this._frames[Math.min(fi, this._frames.length - 1)];
@@ -311,7 +320,7 @@ export class PowerGate {
     // meaningful on a blockOnly barrier — a fence is held up by a wall switch,
     // not charged by the player — so style:"fence" on a chargeable gate is an
     // authoring error. Warn and ignore, same doctrine as timed+isExit.
-    if (style !== null && style !== undefined && style !== 'default' && style !== 'fence') {
+    if (style !== null && style !== undefined && style !== 'default' && style !== 'fence' && style !== 'mior') {
       console.warn(`[gate] "${id}" has unknown style "${style}" — falling back to default.`);
       style = null;
     }
@@ -320,7 +329,11 @@ export class PowerGate {
         `A fence is opened by its linked wall switch, never charged directly.`);
       style = null;
     }
-    this.style = (style === 'fence') ? 'fence' : null;
+    this.style = (style === 'fence' || style === 'mior') ? style : null;
+    // style "mior": MIOR District gate art, 10 frames (see _drawMior). Additive, default-off.
+    this._miorFrames = this.style === 'mior' && typeof Image !== 'undefined'
+      ? Array.from({ length: 10 }, (_, i) => { const im = new Image(); im.src = `assets/objects/mior-props/exit_gate/frame_${String(i).padStart(3, '0')}.png`; return im; })
+      : [];
     // Sprite art — fallback + animated sheet + open frame.
     // Attach onload logging so we can verify in the browser devtools
     // that the sheet actually loaded (prior "static gate" report was
@@ -387,6 +400,8 @@ export class PowerGate {
   // hitbox is 32×64 while the art is 94×105, which is why [SPACE] CHARGE
   // printed across the middle of the gate (O5.2).
   spriteBox() {
+    // MIOR gate art is 64x128 with its foot on the last row, so it stands on (y + h).
+    if (this.style === 'mior') return { dX: Math.round(this.cx - 32), dY: (this.y + this.h) - 128, dW: 64, dH: 128 };
     const dW = GATE_DRAW_W;  // Chief's dial (ORCHA 05 §1), not the source width
     const dH = GATE_DRAW_H;
     return {
@@ -641,7 +656,59 @@ export class PowerGate {
     ctx.restore();
   }
 
+  // ── style "mior" (12-27): MIOR District security gate ───────────────
+  // 64x128 art, frames: 0 closed/dark, 1 powered, 2..9 doors sliding open, 9 open.
+  // Uses the same charge/open state as every gate; only the picture differs. Amber
+  // charge bar and cyan EXIT read on the indigo district without any purple.
+  _drawMior(ctx) {
+    const sb = this.spriteBox(), t = this._t || 0;
+    const fill = this.required > 0 ? Math.min(1, this.charged / this.required) : 0;
+    const dormant = this.visualState === 'dormant';
+    const fi = this.open ? Math.min(9, 2 + Math.floor(this._openAge * 14)) : (dormant ? 0 : 1);
+    const img = this._miorFrames[fi];
+    const floorY = this.y + this.h, pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
+    ctx.save();
+    const rgb = this.open ? '120,230,255' : dormant ? '255,84,64' : '255,176,72';
+    const a = this.open ? 0.30 : dormant ? 0.12 + 0.06 * pulse : 0.18 + 0.30 * fill + 0.06 * pulse;
+    const g = ctx.createRadialGradient(this.cx, floorY - 52, 4, this.cx, floorY - 52, 92);
+    g.addColorStop(0, `rgba(${rgb},${a.toFixed(3)})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(this.cx - 96, floorY - 150, 192, 156);
+    ctx.imageSmoothingEnabled = false;
+    if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, sb.dX, sb.dY, sb.dW, sb.dH);
+    else drawGlowRect(ctx, this.x, this.y, this.w, this.h, '#1a1f44', '#ffb048', 10);
+    ctx.restore();
+    if (this.open) { this._drawPipBurst(ctx); if (this.timed && this._timeLeft > 0) this._drawCountdown(ctx); return; }
+    const ls = this.labelStack();
+    ctx.save();
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    if (this.blockOnly) {
+      ctx.fillStyle = '#ff7a5c'; ctx.shadowBlur = 6; ctx.shadowColor = '#ff5a3c';
+      ctx.fillText('LOCKED', this.cx, ls.lockY);
+      ctx.restore();
+      return;
+    }
+    if (fill > 0 || this._reactT > 0) {
+      ctx.fillStyle = '#140f08';
+      ctx.fillRect(ls.barX, ls.barY, ls.barW, ls.barH);
+      if (fill > 0) {
+        ctx.shadowBlur = 8; ctx.shadowColor = '#ffb048'; ctx.fillStyle = '#ffc060';
+        ctx.fillRect(ls.barX, ls.barY, Math.round(ls.barW * fill), ls.barH);
+        ctx.shadowBlur = 0;
+      }
+    }
+    if (this.isExit) {
+      ctx.fillStyle = '#9fe8ff'; ctx.shadowBlur = 6; ctx.shadowColor = '#44ccff';
+      ctx.fillText('EXIT', this.cx, ls.exitY);
+    }
+    ctx.restore();
+    this._drawPipBurst(ctx);
+  }
+
   draw(ctx) {
+    if (this.style === 'mior') { this._drawMior(ctx); return; }
     // Style branch FIRST. A fence is blockOnly, so it never shows a charge bar,
     // never shows a [SPACE] prompt, and never reaches the gate/dormancy art path
     // below. A styleless gate is completely unaffected by this branch.

@@ -6,6 +6,7 @@ import { ElectricalSource, PowerGate, Switch, PipPickup } from './electricity.js
 import { SkySentry, WheelDrone } from './city-drones.js';
 import { Enforcer } from './enforcer.js';
 import { EliteOperative } from './elite-operative.js';
+import { MiorEnemy, isMiorType } from './mior-enemies.js';
 import { DrainEnemy, PatrolEnemy, Checkpoint, MovingPlatform, Crate, Chest } from './entities.js';
 import { animationFor, framesFor, phaseFor, frameAt } from './deco-anim.js';
 import { isStripArt, drawStripArt } from './strip-art.js';
@@ -67,6 +68,7 @@ export class Level {
       if (d.type === 'wheel-drone') return new WheelDrone(d);
       if (d.type === 'enforcer') return new Enforcer(d);
       if (d.type === 'elite-operative') return new EliteOperative(d);
+      if (isMiorType(d.type)) return new MiorEnemy(d);
       return new PatrolEnemy(d);
     });
     this.checkpoints = (def.checkpoints || []).map(d => new Checkpoint(d));

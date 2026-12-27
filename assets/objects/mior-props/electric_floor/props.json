@@ -1,0 +1,15 @@
+{
+ "slug": "electric_floor",
+ "w": 64,
+ "h": 16,
+ "frames": 6,
+ "fps": 12,
+ "footRow": 15,
+ "hazard": true,
+ "hitbox": [
+  0,
+  0,
+  64,
+  16
+ ]
+}

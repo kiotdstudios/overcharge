@@ -117,6 +117,26 @@ export const TILE_ID_REGISTRY = Object.freeze({
   67: 'env_ncw_slab_l',
   68: 'env_ncw_slab_c',
   69: 'env_ncw_slab_r',
+  // MIOR District (12-27): 32x32 street / sidewalk / ledge / catwalk / girder pieces drawn
+  // for the MIOR level from Chief's mockups. Indigo night palette, no shared art with other sets.
+  70: 'env_mior_street_top',
+  71: 'env_mior_street_top_plain',
+  72: 'env_mior_street_fill',
+  73: 'env_mior_street_fill_b',
+  74: 'env_mior_sidewalk_top',
+  75: 'env_mior_sidewalk_fill',
+  76: 'env_mior_curb_left',
+  77: 'env_mior_curb_right',
+  78: 'env_mior_ledge_left',
+  79: 'env_mior_ledge_mid',
+  80: 'env_mior_ledge_right',
+  81: 'env_mior_ledge_fill',
+  82: 'env_mior_slab_fill',
+  83: 'env_mior_catwalk_left',
+  84: 'env_mior_catwalk_mid',
+  85: 'env_mior_catwalk_right',
+  86: 'env_mior_girder_cross',
+  87: 'env_mior_girder_fill',
 });
 // Reverse map (asset id â†’ tile value). Computed once at module load.
 const _TILE_REV_REGISTRY = Object.freeze(

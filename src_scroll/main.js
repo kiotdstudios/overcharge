@@ -663,6 +663,12 @@ async function _bootAsync() {
     _TEST_LEVEL = await _loadJsonLevel('src_scroll/levels/level1_vertical.json', 'NEON RISE — VERTICAL DRAFT', 1);
     logLevelSource('[game] AKI 27 DRAFT', 'src_scroll/levels/level1_vertical.json', _TEST_LEVEL);
   }
+  // MIOR District level (12-27): built from Chief's mockups, reviewable on Pages via
+  // ?level=level1_mior. Not DEV-gated and not in levels.json, so progression is untouched.
+  if (!_TEST_LEVEL && draftParam === 'level1_mior') {
+    _TEST_LEVEL = await _loadJsonLevel('src_scroll/levels/level1_mior.json', 'MIOR DISTRICT', 1);
+    logLevelSource('[game] MIOR DISTRICT', 'src_scroll/levels/level1_mior.json', _TEST_LEVEL);
+  }
   if (!_TEST_LEVEL && new URLSearchParams(window.location.search).get('fixture') === 'hero-mechanics') {
     _TEST_LEVEL = await _loadJsonLevel('assets/fixtures/hero-mechanics.json', 'HERO MECHANICS QA', 0);
     logLevelSource('[game] HERO MECHANICS FIXTURE', 'assets/fixtures/hero-mechanics.json', _TEST_LEVEL);
@@ -671,6 +677,7 @@ async function _bootAsync() {
     LEVEL_DEFS = [_TEST_LEVEL];
     _showLevelSourceBadge('test', draftParam === 'level1_vertical' && _DEV_MODE
       ? 'DEV \u00b7 AKI 27 VERTICAL DRAFT \u2014 not in levels.json'
+      : draftParam === 'level1_mior' ? 'MIOR DISTRICT \u2014 new level from the mockups'
       : 'BUILDER TEST PREVIEW \u2014 unsaved editor level');
   } else {
     // ORDER 005: load ALL committed levels in Git-tracked manifest order.
@@ -747,7 +754,7 @@ async function _bootAsync() {
     const _bgW = ((LEVEL_DEFS[0] && LEVEL_DEFS[0].cols) || 100) * 32;
     // AKI_18: per-layer vertical offsets travel with the level JSON
     // (backgroundOffsets, optional) so Builder/TEST/normal game all agree.
-    bgInit(_bgW, LEVEL_DEFS[0].backgroundOffsets, LEVEL_DEFS[0].backgroundLayersHidden);
+    bgInit(_bgW, LEVEL_DEFS[0].backgroundOffsets, LEVEL_DEFS[0].backgroundLayersHidden, bgKind);
     console.info(`[game] parallax background ENABLED by level data (background="${bgKind}")`);
   } else {
     console.info('[game] parallax background OFF — level JSON declares no "background" field');

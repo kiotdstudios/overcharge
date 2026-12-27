@@ -1,0 +1,9 @@
+{
+ "name": "train_car",
+ "w": 256,
+ "h": 96,
+ "frames": 4,
+ "fps": 8,
+ "footRow": 95,
+ "note": "wheels spin, windows pulse, headlight blinks; facing right"
+}

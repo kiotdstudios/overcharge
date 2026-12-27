@@ -1,0 +1,78 @@
+{
+ "name": "train",
+ "label": "RIVERDALE elevated train station",
+ "deckTop": 147,
+ "deckNote": "deckTop = y (px from the top of every deck-row piece, incl. stair_up) of the walkable deck surface. Deck row pieces are 192 tall, support_bay (128) stacks below => ground at 320 from the deck-row top; canopy (64) stacks above.",
+ "rowHeights": {
+  "deck": 192,
+  "support": 128,
+  "canopy": 64,
+  "total_with_canopy": 384
+ },
+ "sections": {
+  "deck_bay": {
+   "w": 96,
+   "h": 192,
+   "band": "deck",
+   "tile": "x",
+   "deckTop": 147
+  },
+  "deck_sign": {
+   "w": 128,
+   "h": 192,
+   "band": "deck",
+   "tile": "none",
+   "deckTop": 147
+  },
+  "deck_end": {
+   "w": 64,
+   "h": 192,
+   "band": "deck",
+   "tile": "none",
+   "deckTop": 147,
+   "note": "right end cap; rightmost 16px transparent; mirror for a left end"
+  },
+  "support_bay": {
+   "w": 96,
+   "h": 128,
+   "band": "support",
+   "tile": "x",
+   "note": "stacks BELOW deck row; its bottom sits on street top; has built-in pillar bases"
+  },
+  "canopy": {
+   "w": 96,
+   "h": 64,
+   "band": "canopy",
+   "tile": "x",
+   "note": "stacks ABOVE deck_bay (bottom edge on deck_bay top), transparent sky at top"
+  },
+  "stair_up": {
+   "w": 160,
+   "h": 320,
+   "band": "stair",
+   "tile": "none",
+   "deckTop": 147,
+   "slope": {
+    "from": [
+     0,
+     320
+    ],
+    "to": [
+     160,
+     147
+    ],
+    "note": "stairs climb left to right; top landing flush with deck_bay at x=160"
+   }
+  }
+ },
+ "props": {
+  "train_car": {
+   "path": "train_car/",
+   "w": 256,
+   "h": 96,
+   "frames": 4,
+   "fps": 8,
+   "footRow": 95
+  }
+ }
+}

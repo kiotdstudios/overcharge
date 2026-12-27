@@ -61,7 +61,7 @@ sec('Both registries parse, and no prose leaked into them');
 sec('Editor and runtime registries are identical');
 {
   const ids=[...new Set([...Object.keys(editorReg||{}),...Object.keys(runtimeReg||{})])].map(Number).sort((a,b)=>a-b);
-  ok(ids.length===55, `55 tile values are bound (45 + 10 Night City Wall, 60-69)`, `found ${ids.length}`);
+  ok(ids.length===73, `73 tile values are bound (45 + 10 Night City Wall 60-69 + 18 MIOR District 70-87)`, `found ${ids.length}`);
   for(const id of ids)
     ok(editorReg[id]===runtimeReg[id], `tile ${id} binds to the same asset id on both sides`,
       editorReg[id]===runtimeReg[id] ? editorReg[id] : `editor=${editorReg[id]} runtime=${runtimeReg[id]}`);
@@ -97,7 +97,7 @@ sec('APPEND ONLY: previously-bound values must never be reassigned');
   for(const [id,expect] of Object.entries(PINNED))
     ok(editorReg[id]===expect, `tile ${id} still binds to ${expect}`,
       editorReg[id]===expect ? '' : `now ${editorReg[id]} — this rewrites art in every existing level`);
-  ok(Math.max(...Object.keys(editorReg).map(Number))===69, 'highest bound value is sixty-nine (Night City Wall 60-69)');
+  ok(Math.max(...Object.keys(editorReg).map(Number))===87, 'highest bound value is eighty-seven (MIOR District 70-87)');
 }
 
 sec('The eighteen blue rooftop tiles are placeable');

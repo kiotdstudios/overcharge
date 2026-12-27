@@ -1,0 +1,27 @@
+{
+ "slug": "checkpoint_beacon",
+ "w": 32,
+ "h": 96,
+ "frames": 7,
+ "fps": 8,
+ "footRow": 95,
+ "states": {
+  "off": [
+   0
+  ],
+  "on": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ "name": "MIOR relay beacon",
+ "light": {
+  "x": 16,
+  "y": 22,
+  "color": "#72bdce"
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "slug": "alarm_beacon",
+ "w": 48,
+ "h": 48,
+ "frames": 6,
+ "fps": 10,
+ "footRow": 47,
+ "light": {
+  "x": 24,
+  "y": 25,
+  "color": "#ff3349"
+ }
+}
