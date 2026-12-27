@@ -2560,7 +2560,7 @@ A shielded Enforcer enemy from the MIOR sheet (entry 12): blocks hits from the f
 - **Chief decisions:** the spot is for testing only; the open beat between x 2320 and 3136 is still Chief's call. The token still needs replacing before Builder saves work again.
 
 ## Round 23 — Combat and movement v2 (spec combat-movement-v2)
-- **Date:** 2026-12-24 (proof recorded 2026-12-26, shipped in this commit).
+- **Date:** 2026-12-24 (proof recorded 2026-12-26). Feature commit `ebb90f4`, merged with `origin/agent/orcha-gameplay` at `348351d` in merge commit `e3db118`; this entry is updated in the commit after the merge.
 - **Assignment (Chief):** a phase two for the Enforcer after the ram; a block button; an electric dash; a skid with sparks; more fluid animations; "a combo instead of the same punch"; and replace "the red block" hit effect. Later: "Switch to hero-v7 and fix all 4". Spec, design and task list: `.kiro/specs/combat-movement-v2/` (committed with this round).
 
 ### CONFIRMED: what shipped
@@ -2579,12 +2579,23 @@ A shielded Enforcer enemy from the MIOR sheet (entry 12): blocks hits from the f
 - **Enforcer slam art:** `assets/sprites/enforcer/slam/` (9 frames, PixelLab).
 - **Hit VFX** (new module `src_scroll/hit-fx.js`, art in `assets/fx/hit/`: impact-small, impact-large, clang, defeat): the flat red rectangle on enemies, and later on the hero, is gone. A hit now shows a white silhouette flash, then (hero only) a red silhouette flicker, plus an impact ring and sparks. Enemy HP bars show a white lag segment.
 - **The 4 fixes after Chief's review:** hero hurt box → white/red silhouette; turn clip no longer glides (0.25 → 0.125 s); skid now shows through a sprint landing; movement sparks larger and brighter.
-- **Controls line** (new module `src_scroll/controls-line.js`): adds I BLOCK, J DASH, K MELEE, L BOLT; jump and duck shortened to "↑ JUMP" and "↓ DUCK" to fit.
+- **Controls:** I BLOCK and J DASH are listed in the controls dock (`_dockRows` in `src_scroll/ui.js`, from the HUD overhaul; H folds it), before K MELEE and L BOLT, each shown unless the level turns the ability off. The top controls line and `src_scroll/controls-line.js` are gone since the merge (see below).
 - **No level files changed.** Nothing under `src_scroll/levels/` is in this commit. `assets/fixtures/hero-mechanics.json`, `_dev/fixtures/hero-mechanics.json`, `assets.zip` and the temporary `package.json` were left out.
 - **Test harness fixes:** 5 browser harnesses now bind their local server to 127.0.0.1 only (`_dev/deco_anim.mjs`, `_dev/order23_taskb_acceptance.mjs`, `_dev/overcharge_lab.mjs`, `_dev/tools/apartment_plain/apt_lib.mjs`, `_dev/tools/walltiles/walltiles_build.mjs`).
 
+### Merge with origin/agent/orcha-gameplay (`348351d`: HUD overhaul, projectile FX, NPC sizes, wall tileset, dust motes removed)
+Merge commit `e3db118` (parents `ebb90f4` and `348351d`, no rebase, no force). Both sides kept:
+- **Drone blast hit** (`DroneEnemy._updateBlasts`, `src_scroll/entities.js`): goes through `hitPlayer` so block and dash apply. Upstream's player `impact()` plays only when the result is not `dodged`. Upstream's wall stop is kept, and the blast is used up on any contact (`b.life = 0`). The same rule was applied to the plasma globs in `src_scroll/drone-weapons.js` (`damage()` now returns the hit result).
+- **Bolt hit** (`ElectricBolt.update`): one `e.hit()` call. Upstream's `_end()` projectile impact (shield, kill or enemy) plays, and our `level.fxEvents` 'hero-hit' event is still pushed. In `src_scroll/juice.js` `onHeroHit`, a bolt no longer adds impact-small or the 8 landed sparks, because the projectile impact already shows the hit. It keeps the 0.03 s hit-stop, the clang on a shield block and the defeat burst. `_dev/hit_vfx_examples.mjs` now expects no impact-small and no sparks for a landed bolt, and adds checks for one `hit()` per bolt, a bolt that dies on a shield block, and a killing bolt that still shows the defeat burst.
+- **Imports** (`entities.js`, `city-drones.js`): both sides' imports, no duplicates.
+- **Controls:** upstream's `_drawDevBar` (top bar removed, dev hints bottom right). I BLOCK and J DASH added to the dock in `ui.js`, styled like K MELEE and L BOLT. `src_scroll/controls-line.js` and its import-map entries are deleted. `_dev/hero_controls_line_examples.mjs` now records `drawHUD` text and checks the dock entries (9 checks). README controls rows unchanged.
+- **HTML version stamps:** upstream's side, then `node scripts/version_editor.mjs` (61 modules, `27b16c3c1346ea27`).
+- **Auto-merged files checked:** `audio.js` (upstream's projectile sounds and our hero and Enforcer sounds, no duplicate keys), `player.js` (upstream's bolt colour and muzzle flash, our hit handler untouched), `level.js` (strip art, no overlap), `drone-weapons.js` (above). Upstream's HUD adds no flat red box. The dust-mote removal is in `source-visuals.js`, separate from the juice dust our skid uses. Level files in the merge equal `348351d` exactly; this work changes none.
+- **Browser check after the merge** (`_dev/combat_v2_review/review_v7.mjs`, 127.0.0.1 only, `default` pack): 5a combo, 5b shield clang, and two new clips: 16a (a bolt into his back: white flash, projectile impact, HP 4 → 3, Hunt starts) and 16b (a bolt into the shield: shield impact, HP stays 4). 0 console errors. VERIFIED (all 4 contact sheets opened; GIFs not committed).
+
 ### Tests
-- `node _dev/run_all.mjs`: **4575 passed, 2 failed across 115 suites.** VERIFIED (run again just before this commit). Both failures are the recorded baseline (`_dev/fixtures/cmv2_baseline_failures.txt`): `drone_sensing` 2 failing (Level 3, "could not place grounded player") and `aki27_charge_defaults` CRASHED. Both fail the same way without this work. `completability.mjs` 49 passed and `level1_enforcer.mjs` 8 passed. VERIFIED.
+- After the merge: `node _dev/run_all.mjs`: **4805 passed, 2 failed across 118 suites.** VERIFIED. Same 2 baseline failures as below; `completability` 49 passed, `level1_enforcer` 8 passed, `hud_overhaul` 20, `projectile_fx` 35, `hit_vfx_examples` 67, `hero_controls_line_examples` 9. VERIFIED.
+- Before the merge (feature commit `ebb90f4`): `node _dev/run_all.mjs`: **4575 passed, 2 failed across 115 suites.** VERIFIED. Both failures are the recorded baseline (`_dev/fixtures/cmv2_baseline_failures.txt`): `drone_sensing` 2 failing (Level 3, "could not place grounded player") and `aki27_charge_defaults` CRASHED. Both fail the same way without this work. `completability.mjs` 49 passed and `level1_enforcer.mjs` 8 passed. VERIFIED.
 - New suites (19): `enforcer_bash_examples`, `enforcer_hunt_checkpoint_examples`, `enforcer_hunt_draw`, `enforcer_hunt_examples`, `enforcer_ram_block_regression`, `enforcer_receive_hit`, `enforcer_slam_examples`, `hero_anim_wiring_examples`, `hero_block_examples`, `hero_combo_examples`, `hero_controls_line_examples`, `hero_dash_examples`, `hero_feedback_juice_examples`, `hero_guard_draw_examples`, `hero_motion_events_examples`, `hero_receive_hit_examples`, `hero_skid_examples`, `hit_vfx_examples`, `hit_vfx_preload_examples`. Updated: `enforcer_assets`, `enforcer_combat`, `enforcer_draw`, `enforcer_motion`, `hero_animation`, `hero_gait_v4`, `hero_mechanics`, `hero_pack`, `support/headless.mjs`. Property tests run 200 seeded cases each.
 - **Browser proof:** `_dev/combat_v2_review/README.md` (parts 1, 2 and task 11.1): skid sparks, take-off and landing, dash through a ram, perfect and normal block, the combo, an air strike, the Hunt chase and bash, the slam (jumped and blocked), the Hunt ending after losing sight, a checkpoint mid-Hunt (restored state equal on 353 of 353 steps). No console errors in any run. VERIFIED (each sheet opened). The GIFs and sheets stay local, in `_dev/combat_v2_review/` of the worktree; only the README and the two harness scripts (`review_v7.mjs`, `probe_turn_land.mjs`) are committed.
 
@@ -2613,9 +2624,9 @@ A shielded Enforcer enemy from the MIOR sheet (entry 12): blocks hits from the f
 6. No coyote jump after dashing off a ledge.
 7. Landing at sprint speed with the direction released starts a skid (intended, but Chief may not want it).
 8. Air knockback on the hero is not clamped.
-9. The controls line was shortened to "↑ JUMP" / "↓ DUCK" to fit.
+9. I BLOCK and J DASH sit in the controls dock before K MELEE (the old shortened top line is gone since the merge).
 10. `GAME_DESIGN_V2.md` §4.1 (controls) is out of date. It is Chief-owned, so I did not edit it.
-11. The HUD portrait (`src_scroll/ui.js`) and the Builder spawn marker (`editor/renderer.js`) still crop the v3 idle frame.
+11. The HUD portrait (now `drawPortrait` in `src_scroll/energy-hud.js`, after the HUD overhaul) and the Builder spawn marker (`editor/renderer.js`) still crop the v3 idle frame.
 12. A perfect block reads close to a normal block on screen (the clear difference is his stagger).
 13. Nothing shows on screen when a rush stops at a blocking hero.
 14. Stun-lock risk: a hero who stays close during the Hunt is free only about 0.5 s between hits (proof clip 11).
