@@ -24,7 +24,9 @@ function levelFrom(tileFn) {
   const tiles = Array.from({ length: COLS * ROWS }, (_, i) => tileFn(i % COLS, Math.floor(i / COLS)));
   return new Level({ cols: COLS, tiles, playerStart: { x: 64, y: 418 } });
 }
-function setup(level = flat(COLS), x = 100, energy = 20) {
+// energy 0 by default: Shift is the plain sprint only with no charge (tester notes 12-27);
+// the charge-sprint checks pass their own energy and hold F.
+function setup(level = flat(COLS), x = 100, energy = 0) {
   const p = new Player(x, 418);
   p.giveEnergy(energy);
   held([]);

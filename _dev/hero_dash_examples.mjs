@@ -2,11 +2,12 @@
 // Distance on open floor, 0.8 s cooldown, no air dash, abilities.dash:false (level JSON and
 // runtime), not while blocking / stunned / ducking, direction from the held key vs the facing,
 // a wall stops him without tunnelling (also at main.js's 0.05 s dt cap), a crate is not pushed,
-// receiveHit dodged during the dash and 0.05 s after, running off a ledge and jumping mid-dash
-// clamp |vx| <= Sprint speed, and the dash costs no charge.
+// receiveHit dodged during the dash and 0.05 s after, running off a ledge clamps |vx| <= Sprint
+// speed and keeps a coyote dash jump, jumping mid-dash is a dash jump (DASH_JUMP, tester notes
+// 12-27; full checks in dash_jump_sprint.mjs), and the dash costs no charge.
 // Requirements 4.1-4.9, 4.11-4.13. Property suite: hero_block_dash.mjs (task 3.x).
 import { Player, Level, flat, held, step } from './support/headless.mjs';
-import { DASH, SPRINT_SPEED, PLAYER_SPEED, TILE } from '../src_scroll/constants.js';
+import { DASH, DASH_JUMP, SPRINT_SPEED, PLAYER_SPEED, TILE, TOP_GROUND_SPEED } from '../src_scroll/constants.js';
 
 let passed = 0, failed = 0;
 function assert(c, n) { if (c) { console.log(`  \u2713 ${n}`); passed++; } else { console.error(`  \u2717 FAIL: ${n}`); failed++; } }
@@ -183,7 +184,8 @@ for (const dt of [1 / 60, 0.05]) {
   assert(p._immuneT === 0 && p.receiveHit(level, { x: p.cx + 10, knockback: -300 }) === 'landed', 'hit after the immunity tail: landed');
 }
 
-// Running off a ledge mid-dash ends it, clamps |vx| <= Sprint speed, no coyote jump (Req 4.7)
+// Running off a ledge mid-dash ends it and clamps |vx| <= Sprint speed (Req 4.7); the coyote
+// window stays and a jump in it is a dash jump (tester notes 12-27)
 {
   const level = levelWith({ floorEnd: 9 });   // floor ends at x = 288
   const { p } = setup(level);
@@ -192,14 +194,18 @@ for (const dt of [1 / 60, 0.05]) {
   while (p.grounded && frames < 30) { run(p, level, ['ArrowRight'], 1); frames++; }
   assert(!p.grounded && !p.dashing, 'ran off the ledge: dash ended');
   assert(Math.abs(p.vx) <= SPRINT_SPEED, `|vx| ${Math.abs(p.vx)} <= Sprint speed on the first airborne frame`);
-  assert(p._coyote === 0, 'no coyote time after dashing off a ledge');
+  assert(p._coyote > 0, 'coyote time kept after dashing off a ledge');
   run(p, level, ['ArrowRight', 'ArrowUp'], 1);
-  assert(p.vy >= 0, 'jump right after dashing off: no coyote jump');
-  for (let i = 0; i < 60 && !p.grounded; i++) { run(p, level, ['ArrowRight', 'KeyF'], 1); if (!p.grounded && Math.abs(p.vx) > 150) airFast = true; }
-  assert(!airFast, 'every airborne frame afterwards |vx| <= 150');
+  assert(p.vy < 0 && p.dashJumping && Math.abs(p.vx) === DASH_JUMP.SPEED, `jump right after dashing off: a coyote dash jump (vy ${p.vy}, vx ${p.vx})`);
+  for (let i = 0; i < 90 && !p.grounded; i++) {
+    run(p, level, ['ArrowRight', 'KeyF'], 1);
+    if (!p.grounded && Math.abs(p.vx) > (p.dashJumping ? DASH_JUMP.SPEED : TOP_GROUND_SPEED)) airFast = true;
+  }
+  assert(!airFast, 'every airborne frame afterwards |vx| <= the carry while dash jumping, else <= 150');
 }
 
-// Jump mid-dash ends it and leaves at <= Sprint speed (Req 4.8), plain and charge jump
+// Jump mid-dash ends it and is a dash jump at DASH_JUMP.SPEED (was Req 4.8's Sprint clamp),
+// plain and charge jump
 for (const keys of [['ArrowRight'], ['ArrowRight', 'KeyF', 'ShiftLeft']]) {
   const { p, level } = setup();
   run(p, level, ['KeyJ', ...keys], 1);
@@ -209,7 +215,7 @@ for (const keys of [['ArrowRight'], ['ArrowRight', 'KeyF', 'ShiftLeft']]) {
   run(p, level, [...keys, 'ArrowUp'], 1);
   const label = keys.includes('KeyF') ? 'charge jump' : 'jump';
   assert(!p.dashing && p.vy < 0 && !p.grounded, `${label} mid-dash: dash ended, jumping`);
-  assert(Math.abs(p.vx) <= SPRINT_SPEED, `${label} mid-dash: take-off |vx| ${Math.abs(p.vx)} <= Sprint speed`);
+  assert(p.dashJumping && p.vx === DASH_JUMP.SPEED, `${label} mid-dash: dash jump take-off vx ${p.vx} = ${DASH_JUMP.SPEED}`);
   if (keys.includes('KeyF')) assert(p.chargeJumpCount === jumps0 + 1, 'charge jump mid-dash: charge jump launches');
 }
 

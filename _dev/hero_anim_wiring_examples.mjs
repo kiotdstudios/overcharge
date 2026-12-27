@@ -173,6 +173,7 @@ for (const pack of ['hero-v7', 'hero-v3']) {
   // Reversal at sprint: skid, then turn, then run (Req 6.2, 7.4). A stand-in turn is skipped: skid, then run.
   {
     const { p, level } = setup(pack);
+    p.setEnergyState(0, 0);   // plain Shift sprint (127.5): Shift charge sprints while he has charge
     rec(p, level, ['ShiftLeft', 'ArrowRight'], 60);
     const r = rec(p, level, ['ShiftLeft', 'ArrowLeft'], 60);
     if (!isStandIn(pack, 'turn')) {

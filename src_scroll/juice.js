@@ -48,6 +48,7 @@ export const HERO_FX = Object.freeze({
   HURT_SPARKS: 10,          // red/white sparks at a landed enemy hit (hero-hurt), with impact-small
   SKID_SOUND_EVERY: 0.09,   // s, the hero-skid sound is emitted at most this often
   DASH_TRAIL: 3,            // particles per frame while player.dashing
+  DASH_JUMP_SPARKS: 10,     // burst at a dash jump take-off
   BLOCK_SPARKS: 6,
   PERFECT_SPARKS: 14, PERFECT_HITSTOP: 0.06,
   HIT_SPARKS: 8, UPPERCUT_HITSTOP: 0.05,
@@ -328,6 +329,10 @@ export function createJuice(opts = {}) {
       }
       case 'hero-hurt': heroHurt(ev); s.hurtByEvent = true; return;
       case 'hero-dash': return;   // the trail itself streams from player.dashing
+      case 'hero-dash-jump':      // a burst kicked back off the feet; the trail streams from player.dashJumpBoost
+        zap(ev.x - (ev.dir || 1) * 6, ev.y - 6, (ev.dir || 1) > 0 ? Math.PI : 0, HERO_FX.DASH_JUMP_SPARKS, { spread: 0.9, speed: 140, life: 0.3 });
+        shake(1, 0.08);
+        return;
       case 'hero-block':
       case 'hero-perfect-block': {
         const gx = player ? player.x + player.w / 2 + facing * (player.w / 2 + 3) : ev.x;
@@ -536,7 +541,7 @@ export function createJuice(opts = {}) {
       for (const ev of level.fxEvents) onHeroEvent(ev, player, s);
       level.fxEvents.length = 0;
     }
-    if (player.dashing && state.enabled) dashTrail(player);
+    if ((player.dashing || player.dashJumpBoost) && state.enabled) dashTrail(player);
     // landing / jumping
     if (!player.grounded) s.peakFall = Math.max(s.peakFall, player.vy || 0);
     if (player.grounded && !s.grounded) { landing(feetX, feetY, Math.max(s.vy, s.peakFall)); s.peakFall = 0; }

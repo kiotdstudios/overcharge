@@ -11,7 +11,7 @@
 // Requirements 4.7, 5.3, 7.1, 7.2. Property 7 suite: hero_motion_guard.mjs (task 4.x).
 import fs from 'node:fs';
 import { Player, Level, flat, held, step } from './support/headless.mjs';
-import { TOP_GROUND_SPEED, SPRINT_SPEED, STUN_DURATION } from '../src_scroll/constants.js';
+import { TOP_GROUND_SPEED, SPRINT_SPEED, STUN_DURATION, DASH_JUMP } from '../src_scroll/constants.js';
 import { mulberry32 } from './support/prng.mjs';
 
 let passed = 0, failed = 0;
@@ -47,12 +47,17 @@ function settled(level = flat(), x = 200, energy = 20) {
   const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/cmv2_motion_baseline.json', import.meta.url), 'utf8'));
   const level = new Level(JSON.parse(JSON.stringify(fx.level)));
   const p = new Player(fx.level.playerStart.x, fx.level.playerStart.y);
-  p.giveEnergy(fx.startEnergy);
+  // The baseline was recorded when Shift was always the plain sprint. Shift now charge
+  // sprints while he has charge (tester notes 12-27), so the recorded energy is handed
+  // over on the script's first F frame (340): the Shift sprints before it stay plain and
+  // nothing earlier spent or read the charge, so the replay is the same run as recorded.
+  let energyGiven = false;
   const keysAt = f => fx.script.find(s => f >= s.from && f < s.to)?.keys ?? [];
   let firstDiff = null, firstSkid = null, takeoffs = 0, lands = 0, prefixAir = 0, worstAir = 0;
   const skidStarts = [];
   let prevSkid = false, prevGrounded = false, chargeRelease = null;
   for (let f = 0; f < fx.frameCount; f++) {
+    if (!energyGiven && keysAt(f).includes('KeyF')) { p.giveEnergy(fx.startEnergy); energyGiven = true; }
     held(keysAt(f));
     step(p, level, fx.dt);
     takeoffs += count(p.events, 'hero-takeoff'); lands += count(p.events, 'hero-land'); p.events.length = 0;
@@ -190,22 +195,25 @@ function settled(level = flat(), x = 200, energy = 20) {
   assert(Math.abs(p.vx - (-420 * 0.8)) < 1e-9, `stun knockback keeps today's decay in the air (vx ${p.vx})`);
 }
 
-// 9. Dash then jump with F held, and dash off a ledge: airborne |vx| <= Sprint speed
+// 9. Dash then jump with F held: a dash jump (DASH_JUMP.SPEED carry, tester notes 12-27)
 {
   const { p, level } = settled(flat(), 200, 20);
   const log = [];
   runLog(p, level, ['KeyJ', 'ArrowRight'], 1, log);
   runLog(p, level, ['ArrowRight'], 2, log);
   runLog(p, level, ['KeyF', 'ArrowRight', 'ArrowUp'], 1, log);
-  assert(!p.grounded && Math.abs(p.vx) <= SPRINT_SPEED, `jump mid-dash with F: airborne |vx| ${Math.abs(p.vx)} <= 127.5`);
+  assert(!p.grounded && p.dashJumping && Math.abs(p.vx) === DASH_JUMP.SPEED, `jump mid-dash with F: dash jump, airborne |vx| ${Math.abs(p.vx)}`);
   assert(count(log, 'hero-takeoff') === 1, 'jump mid-dash pushes one hero-takeoff');
+  assert(log.find(e => e.name === 'hero-takeoff')?.from === 'dash', "the take-off is from 'dash'");
+  assert(count(log, 'hero-dash-jump') === 1, 'and one hero-dash-jump');
 }
 
-// 10. Seeded key mashing on the baseline terrain: airborne |vx| <= 150 every frame
+// 10. Seeded key mashing on the baseline terrain: airborne |vx| <= 150 every frame (<= the
+//     dash jump carry while one runs)
 {
   const fx = JSON.parse(fs.readFileSync(new URL('./fixtures/cmv2_motion_baseline.json', import.meta.url), 'utf8'));
   const keys = ['ShiftLeft', 'KeyF', 'KeyJ', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'KeyI', 'ArrowDown'];
-  let worst = 0, airFrames = 0, takeoffs = 0, dashes = 0;
+  let worst = 0, worstDj = 0, airFrames = 0, takeoffs = 0, dashes = 0;
   for (let run = 0; run < 8; run++) {
     const rng = mulberry32(0x4a11 + run);
     const level = new Level(JSON.parse(JSON.stringify(fx.level)));
@@ -217,13 +225,15 @@ function settled(level = flat(), x = 200, energy = 20) {
       held(cur); step(p, level);
       takeoffs += count(p.events, 'hero-takeoff'); dashes += count(p.events, 'hero-dash'); p.events.length = 0;
       if (!p.grounded && !p._ladder && !p._grapple && p._stunTime === 0) {
-        airFrames++; worst = Math.max(worst, Math.abs(p.vx));
+        airFrames++;
+        if (p.dashJumping) worstDj = Math.max(worstDj, Math.abs(p.vx)); else worst = Math.max(worst, Math.abs(p.vx));
       }
     }
   }
   held([]);
   assert(airFrames > 500 && takeoffs > 20 && dashes > 10, `mashing covered ${airFrames} airborne frames, ${takeoffs} jumps, ${dashes} dashes`);
-  assert(worst <= TOP_GROUND_SPEED, `airborne |vx| never above 150 (max ${worst})`);
+  assert(worst <= TOP_GROUND_SPEED, `airborne |vx| never above 150 outside a dash jump (max ${worst})`);
+  assert(worstDj <= DASH_JUMP.SPEED, `dash jump airborne |vx| never above ${DASH_JUMP.SPEED} (max ${worstDj})`);
 }
 
 console.log(`\nRESULTS: ${passed} passed, ${failed} failed`);

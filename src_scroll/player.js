@@ -6,7 +6,7 @@ import {
   CHARGE_JUMP_FORCE, CHARGE_JUMP_COST,
   STUN_DURATION, ATTACK_RADIUS, ATTACK_COOLDOWN, INTERACT_RADIUS,
   PROJECTILE_CHARGE_COST,
-  BLOCK, DASH, SKID, SPRINT_SPEED, TOP_GROUND_SPEED
+  BLOCK, DASH, DASH_JUMP, SKID, SPRINT_SPEED, TOP_GROUND_SPEED
 } from './constants.js';
 import * as Input from './input.js';
 import { drawGlowRect, drawSparks, drawLightningArc } from './render.js';
@@ -348,6 +348,10 @@ export class Player {
     this._dashT   = 0;
     this._dashDir = 0;
     this._dashCd  = 0;
+    // Dash jump: _djGrace s left to turn a jump into a dash jump (dir _djGraceDir);
+    // _djCarry = the carry speed now (0 = no dash jump), _djDir its way, _djT its age.
+    this._djGrace = 0; this._djGraceDir = 0;
+    this._djCarry = 0; this._djDir = 0; this._djT = 0;
     this._immuneT = 0;             // >0 → Attack hits are dodged (Req 1.2)
     // Skid
     this.skidding    = false;
@@ -447,6 +451,7 @@ export class Player {
     // the block clocks only feed receiveHit's perfect test when blocking is true.
     this._immuneT        = Math.max(0, this._immuneT        - dt);
     this._dashCd         = Math.max(0, this._dashCd         - dt);
+    this._djGrace        = Math.max(0, this._djGrace        - dt);
     this.blockHitT       = Math.max(0, this.blockHitT       - dt);
     this._turnT          = Math.max(0, this._turnT          - dt);
     if (this.blocking) this._blockPressT += dt;
@@ -486,7 +491,7 @@ export class Player {
     // only at points of DEMAND (see _pullReserve callers).
 
     // Sprint after-image capture: drop a ghost every 50ms while at sprint speed
-    if (this._sprintRamp > 0.7) {
+    if (this._sprintRamp > 0.7 || this.dashJumpBoost) {
       this._afterImageTimer += dt;
       if (this._afterImageTimer >= 0.05) {
         this._afterImages.unshift({
@@ -504,7 +509,7 @@ export class Player {
     // Tick sprite animator — threshold at 20 avoids idle/walk flicker during decel
     const isMoving = Math.abs(this.vx) > 20;
     // runStart (Req 7.3, "starts running from standing still"): on the ground,
-    // running (Shift or F with a direction held, so walking never triggers it),
+    // running (the sprint key with a direction held, so walking never triggers it),
     // moving this frame and not moving last frame, by the same |vx| > 20 test.
     const runStart = isMoving && !this._wasMoving && this.grounded && this.running;
     this._wasMoving = isMoving;
@@ -740,9 +745,10 @@ export class Player {
       this.running = false;
       this._endBlock();
       this._endDash();
+      this._endDashJump();
       return;
     }
-    if (this._ledgeClimb) { this._endBlock(); this._endDash(); this.vx = this.vy = 0; this.running = false; return; }
+    if (this._ledgeClimb) { this._endBlock(); this._endDash(); this._endDashJump(); this.vx = this.vy = 0; this.running = false; return; }
     if (!Input.held('KeyG')) this._grapple = null;
     if (Input.pressed('KeyG')) {
       const candidates = (level.grappleAnchors || []).filter(a => a.y < this.cy - 20 &&
@@ -753,6 +759,7 @@ export class Player {
     if (this._grapple) {
       this._endBlock();
       this._endDash();
+      this._endDashJump();
       this._ladder = null; this._ladderDirection = 0;
       this.running = false; this.grounded = false; this._coyote = 0; this._jumpBuf = 0;
       return;
@@ -788,6 +795,7 @@ export class Player {
     }
     if (canEnter && shaftClear && !(left || right)) {
       this._standIfClear(level);
+      this._endDashJump();
       this._ladder = ladder;
       this._ladderDirection = up ? -1 : down ? 1 : 0;
       this.x = ladder.x + (ladder.w - this.w) / 2;
@@ -821,13 +829,15 @@ export class Player {
     // Skid (Req 6): sets vx itself while it runs, so the run input is skipped.
     const skidNow = this._updateSkid(dt, level, left, right, wasSkidding);
 
-    const shift      = Input.heldAny('ShiftLeft', 'ShiftRight');
-    const charged    = Input.held('KeyF');
+    // One sprint button (tester notes 12-27): Shift (F still works). With charge
+    // he charge sprints (150 px/s, spends charge) and a jump is a charge jump;
+    // with none left it is the plain sprint ramp to 127.5 px/s and a plain jump.
+    const charged    = Input.heldAny('ShiftLeft', 'ShiftRight', 'KeyF');
     const wasRampedUp = this._sprintRamp > 0.6;
     // Charging a bolt (hold L) roots him to a slow walk: no run, no charge sprint.
     this.chargeSprinting = !this._boltCharging && !this.ducking && !skidNow && charged && (left !== right) &&
       this.canAfford(CHARGE_SPRINT_COST_PER_SECOND * dt);
-    this.running      = !this._boltCharging && !this.ducking && !skidNow && (shift || this.chargeSprinting) && (left || right);
+    this.running      = !this._boltCharging && !this.ducking && !skidNow && charged && (left || right);
 
     // Smooth acceleration: reaches full sprint in ~0.14s, slides out in ~0.25s
     const rampTarget = this.running ? 1 : 0;
@@ -844,6 +854,7 @@ export class Player {
       1 + (RUN_MULTIPLIER - 1) * this._sprintRamp);
     if (this._boltCharging) speed = PLAYER_SPEED * BOLT_CHARGE.WALK;
 
+    const vxIn = this.vx;   // last frame's resolved vx: 0 mid dash jump = hit a wall
     if (this.ducking) { this.vx *= 0.75; if (Math.abs(this.vx) < 5) this.vx = 0; }
     else if (skidNow) { /* _updateSkid set vx (and facing at the end) */ }
     else if (left)  { this.vx = -speed; this._facingRight = false; }
@@ -856,6 +867,7 @@ export class Player {
       this.chargeSprinting = false;
       this.vx = Math.max(-SPRINT_SPEED, Math.min(SPRINT_SPEED, this.vx));
     }
+    if (this._djCarry > 0) this._steerDashJump(dt, left, right, vxIn);
 
     if (jump && !down && !this.ducking) this._jumpBuf = JUMP_BUFFER;
     this._jumpBuf = Math.max(0, this._jumpBuf - dt);
@@ -873,8 +885,18 @@ export class Player {
       // A jump ends a skid; vx keeps the skid speed (<= the entry speed, so
       // <= 150 and the air clamp holds).
       this.skidding  = false;
+      const dashJump = this._djGrace > 0;
+      if (dashJump) {
+        this._djDir   = this._djGraceDir;
+        this._djCarry = DASH_JUMP.SPEED;
+        this._djT     = 0;
+        this._djGrace = 0;
+        this.vx = this._djDir * DASH_JUMP.SPEED;
+        this._facingRight = this._djDir > 0;
+        this._emit('hero-dash-jump', { x: this.cx, y: this.y + this.h, dir: this._djDir, charge: chargeJump });
+      }
       // Take-off sparks at the feet (Req 7.1); juice drains it (task 8.1).
-      this._emit('hero-takeoff', { x: this.cx, y: this.y + this.h, from: 'ground', charge: chargeJump });
+      this._emit('hero-takeoff', { x: this.cx, y: this.y + this.h, from: dashJump ? 'dash' : 'ground', charge: chargeJump });
     }
   }
 
@@ -983,7 +1005,9 @@ export class Player {
     const dir = this._dashDir;
     if (!this.grounded) { this._dashLeftGround(); return false; }
     if (Input.pressedAny('ArrowUp', 'KeyW')) {
+      // Dash jump: the jump code below turns this jump into one (_djGrace).
       this._endDash();
+      this._djGrace = DASH_JUMP.GRACE; this._djGraceDir = dir;
       this.vx = Math.max(-SPRINT_SPEED, Math.min(SPRINT_SPEED, this.vx));
       return 'clamp';
     }
@@ -998,19 +1022,50 @@ export class Player {
       const stopped = this.vx === 0;
       this._endDash();
       this.vx = stopped ? 0 : dir * (stillHeld ? SPRINT_SPEED : PLAYER_SPEED);
+      // A jump just after the dash still counts as a dash jump (late press).
+      if (!stopped) { this._djGrace = DASH_JUMP.GRACE; this._djGraceDir = dir; }
       return true;
     }
     this.vx = dir * DASH.SPEED;
     return true;
   }
 
-  // The dash left the ground (ran off a ledge): end it, keep at most Sprint
-  // speed and give no coyote jump (Req 4.7, 5).
+  // The dash left the ground (ran off a ledge): end it and keep at most Sprint
+  // speed. The coyote window stays, and a jump in it is a dash jump, so a dash
+  // off a ledge can be jumped out of like a dash on the floor.
   _dashLeftGround() {
+    const dir = this._dashDir;
     this._endDash();
     this.vx = Math.max(-SPRINT_SPEED, Math.min(SPRINT_SPEED, this.vx));
-    this._coyote = 0;
+    this._djGrace = Math.max(DASH_JUMP.GRACE, this._coyote); this._djGraceDir = dir;
   }
+
+  // Dash jump carry, once per airborne frame after the run input. Holds the
+  // carry speed the dash jump's way (a held same-way key or no key keeps it),
+  // eases it to TOP_GROUND_SPEED and then keeps that run momentum to the
+  // landing (so a walk key does not drop him to 75 px/s mid-air). Ends on
+  // landing (|vx| back under the ground cap), a reverse key (that frame's
+  // normal steering stands) or a wall (last frame's resolved vx was 0).
+  _steerDashJump(dt, left, right, vxIn) {
+    const dir = this._djDir;
+    const reverse = dir > 0 ? (left && !right) : (right && !left);
+    if (this.grounded || reverse || vxIn === 0) {
+      if (this.grounded) this.vx = Math.max(-TOP_GROUND_SPEED, Math.min(TOP_GROUND_SPEED, this.vx));
+      this._endDashJump();
+      return;
+    }
+    this._djT += dt;
+    const k = Math.min(1, Math.max(0, (this._djT - DASH_JUMP.HOLD) / DASH_JUMP.DECAY));
+    const v = DASH_JUMP.SPEED + (TOP_GROUND_SPEED - DASH_JUMP.SPEED) * k;
+    this._djCarry = v;
+    this.vx = dir * v;
+  }
+
+  _endDashJump() { this._djCarry = 0; this._djT = 0; }
+
+  get dashJumping() { return this._djCarry > 0; }
+  // Still above run speed (the trail and after-images show while it is).
+  get dashJumpBoost() { return this._djCarry > TOP_GROUND_SPEED; }
 
   // End a dash without touching vx (stun, ledge-climb, grapple, jump, timer).
   _endDash() {
@@ -1184,8 +1239,10 @@ export class Player {
   //    so the player cannot steer this speed into a longer jump.
   _clampAirVx() {
     if (this.grounded || this._stunTime > 0) return;
-    if (this.vx >  TOP_GROUND_SPEED) this.vx =  TOP_GROUND_SPEED;
-    if (this.vx < -TOP_GROUND_SPEED) this.vx = -TOP_GROUND_SPEED;
+    // A dash jump lifts the cap to its carry (DASH_JUMP) until it ends.
+    const cap = Math.max(TOP_GROUND_SPEED, this._djCarry || 0);
+    if (this.vx >  cap) this.vx =  cap;
+    if (this.vx < -cap) this.vx = -cap;
   }
 
   // Landing edge, once per frame after physics (Req 7.2). On the frame

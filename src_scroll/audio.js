@@ -220,6 +220,12 @@ export function createAudio(opts = {}) {
       tone({ type: 'sawtooth', f0: 300, f1: 1400, dur: 0.12, vol: 0.05 });
       noise({ filter: 'bandpass', f0: 2500, f1: 6000, dur: 0.14, vol: 0.05, q: 3 });
     },
+    // Dash jump: the dash zip pitched up with a springy lift under it.
+    'hero-dash-jump': () => {
+      tone({ type: 'sawtooth', f0: 500, f1: 1900, dur: 0.14, vol: 0.05 });
+      tone({ type: 'triangle', f0: 220, f1: 660, dur: 0.16, vol: 0.06 });
+      noise({ filter: 'bandpass', f0: 3000, f1: 7000, dur: 0.12, vol: 0.04, q: 3 });
+    },
     'hero-block': () => {
       tone({ type: 'square', f0: 1500, f1: 1100, dur: 0.04, vol: 0.05 });
       tone({ type: 'sine', f0: 120, f1: 60, dur: 0.12, vol: 0.12 });

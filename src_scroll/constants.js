@@ -69,8 +69,8 @@ export const C = {
 };
 
 // Movement multipliers
-export const RUN_MULTIPLIER = 1.7;  // Shift held — sprint speed factor
-export const CHARGE_SPRINT_MULTIPLIER = 2; // Hold F + direction; relative to walking speed
+export const RUN_MULTIPLIER = 1.7;  // sprint (Shift) with no charge — sprint speed factor
+export const CHARGE_SPRINT_MULTIPLIER = 2; // sprint (Shift) while he has charge; relative to walking speed
 export const CHARGE_SPRINT_COST_PER_SECOND = 0.25;
 export const CHARGE_JUMP_COST = 0.5;
 // Add exactly two 32px grid blocks to the ordinary jump's theoretical peak.
@@ -92,6 +92,13 @@ export const BLOCK = Object.freeze({ PUSH: 120, PERFECT_WINDOW: 0.15, REPRESS_LO
 // Electric dash, J (spec combat-movement-v2, Req 4.3, 4.4). SPEED px/s for TIME s;
 // COOLDOWN s; immune for TIME + IMMUNE_TAIL s.
 export const DASH = Object.freeze({ SPEED: 720, TIME: 0.18, COOLDOWN: 0.8, IMMUNE_TAIL: 0.05 });
+
+// Dash jump (tester notes 12-27): Up / W during a dash, within GRACE s after it ends,
+// or in the coyote window after dashing off a ledge. The take-off carries SPEED px/s
+// for HOLD s, eases down to TOP_GROUND_SPEED over DECAY s and keeps that to the landing
+// (the air clamp is lifted to the carry meanwhile). Reversing, a wall, landing or a stun ends it.
+// Normal jump at 150 px/s covers ~143 px; a dash jump ~208 px, ~247 px with charge.
+export const DASH_JUMP = Object.freeze({ SPEED: 285, HOLD: 0.3, DECAY: 0.35, GRACE: 0.1 });
 
 // Skid at sprint stop/turn (spec combat-movement-v2, Req 6.1-6.5). DISTANCE px covered;
 // heel-spark event every SPARK_EVERY s. ENTRY_SLACK px/s: a skid starts at

@@ -20,7 +20,7 @@ This README does not describe the game; the old version of it did, and was wrong
 
 | Key | Action |
 |---|---|
-| Left / Right (A / D) | Move; hold **Shift** to run |
+| Left / Right (A / D) | Move; hold **Shift** to sprint (a charge sprint while you have charge, and Shift + jump is then a charge jump) |
 | Up / W | Jump (ladder: climb) |
 | Down / S | Duck; Down + jump drops through a one-way platform |
 | **E** (hold, near a charged object) | Absorb charge |
@@ -28,7 +28,7 @@ This README does not describe the game; the old version of it did, and was wrong
 | **Q** | Spend a banked pip on a gate |
 | G | Grapple |
 | I (hold, on the ground) | Block |
-| J (on the ground) | Dash |
+| J (on the ground) | Dash; jump during or just after it (or off a ledge) for a dash jump |
 | K / L | Melee / bolt (Level 3 onward) |
 | R | Retry |
 
