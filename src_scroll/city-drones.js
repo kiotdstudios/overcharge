@@ -1,7 +1,7 @@
 import {DroneEnemy, DrainEnemy} from './entities.js';
 import {TILE, GRAVITY} from './constants.js';
 import {muzzle,sees,ray,damage,beamHits,updatePlasma,drawPlasma,drawLaser} from './drone-weapons.js';
-import {drawHpBar,drawWhiteFlash} from './hit-fx.js';
+import {applyHitPose,drawReactSprite,drawHitBurst} from './enemy-hit-fx.js';
 import {HOSTILE_PALETTES,impact,shed} from './projectile-fx.js';
 
 const sprites=new Map();
@@ -15,14 +15,15 @@ function drawBody(ctx,e,frame){
  const img=e._cityFrames[frame];
  ctx.save();ctx.imageSmoothingEnabled=false;
  ctx.translate(Math.round(e.cx),Math.round(e.y+e.h));
+ applyHitPose(ctx,e);
  if(e.vx<0)ctx.scale(-1,1);
  // Native frame feet are at y360/384. Keep wheels on the collision floor.
  // Hit flash (combat-movement-v2 Req 16.3): the frame again as a white
  // silhouette while _whiteT>0 (set by hit()); replaced the alpha flicker.
- if(img.complete&&img.naturalWidth){ctx.drawImage(img,-32,-60,64,64);if(e._whiteT>0)drawWhiteFlash(ctx,img,-32,-60,64,64);}
+ if(img.complete&&img.naturalWidth)drawReactSprite(ctx,img,-32,-60,64,64,e);
  else {ctx.fillStyle='#514467';ctx.fillRect(-e.w/2,-e.h,e.w,e.h);}
  ctx.restore();
- drawHpBar(ctx,e); // shared bar, hit-fx.js (combat-movement-v2 Req 16.7)
+ drawHitBurst(ctx,e); // no HP bar (Diel 12-27); the hit reaction shows damage
 }
 
 export class SkySentry extends DroneEnemy {

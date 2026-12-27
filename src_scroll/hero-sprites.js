@@ -58,6 +58,9 @@ export function pickHeroState(status={},prev={},opts={}){
  if(s.blockHitT>0)return 'block-hit';
  if(s.blocking)return 'block';
  if(s.attackStart)return s.projectile?'projectile-cast':MOVE_CLIPS.includes(s.move)?s.move:'energy-strike';
+ // Charging a bolt (hold L) on the ground, standing: the two-handed channel pose, which cuts the
+ // cast clip short once the charge starts. Walking or airborne keeps the normal gait / air pose.
+ if(s.boltCharging&&!s.airborne&&!s.moving&&!off('discharge'))return 'discharge';
  if(ATTACK_CLIPS.includes(p.state)&&!p.done)return p.state;
  if(s.absorbing)return 'absorb';
  if(s.discharging)return 'discharge';

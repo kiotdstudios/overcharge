@@ -4,6 +4,7 @@ import { TILE, GRAVITY, STUN_DURATION, STUN_COOLDOWN } from './constants.js';
 import { ray, blocked, hitPlayer } from './drone-weapons.js';
 import { obstacleAhead, normaliseFacing } from './enforcer.js';
 import { ChargePickup } from './electricity.js';
+import { applyHitPose, drawReactSprite, drawHitBurst } from './enemy-hit-fx.js';
 
 export const ELITE = Object.freeze({
   W: 24, H: 36, HP: 3, DROPS: 2,
@@ -188,21 +189,18 @@ export class EliteOperative {
     const S = ELITE.DRAW_SIZE;
     ctx.save(); ctx.imageSmoothingEnabled = false;
     ctx.translate(Math.round(this.cx), Math.round(this.y + this.h));
+    applyHitPose(ctx, this);
     if (this.facing < 0) ctx.scale(-1, 1);
-    if (this._hitFlash > 0) ctx.globalAlpha = 0.55 + 0.45 * Math.cos(this._t * 45);
     if (!this.alive && this.deathT > count / fps)
       ctx.globalAlpha = Math.max(0, 1 - (this.deathT - count / fps) / ELITE.DEATH_HOLD);
     if (image?.complete && image.naturalWidth) {
-      ctx.drawImage(image, -S / 2, -S * ELITE.FEET_ANCHOR, S, S);
+      drawReactSprite(ctx, image, -S / 2, -S * ELITE.FEET_ANCHOR, S, S, this);
     } else {
       ctx.fillStyle = '#333540'; ctx.fillRect(-this.w / 2, -this.h, this.w, this.h);
       ctx.fillStyle = '#ff3349'; ctx.fillRect(2, -this.h + 8, 9, 2);
     }
     ctx.restore();
-    if (this.alive && this.hp < this.maxHp) {
-      ctx.fillStyle = '#24162f'; ctx.fillRect(this.x, this.y - 10, this.w, 3);
-      ctx.fillStyle = '#e05d93'; ctx.fillRect(this.x, this.y - 10, this.w * this.hp / this.maxHp, 3);
-    }
+    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27); the hit reaction shows damage
   }
   snapshotCombat() {
     return { vy: this.vy, facing: this.facing, grounded: this.grounded,

@@ -12,7 +12,8 @@ import { ray, blocked } from './drone-weapons.js';
 // electricity.js builds Image objects at import time, so Node scripts must
 // import _dev/support/headless.mjs (which stubs Image) before this module.
 import { ChargePickup } from './electricity.js';
-import { drawHpBar, drawWhiteFlash, WHITE_FLASH } from './hit-fx.js';
+import { WHITE_FLASH } from './hit-fx.js';
+import { applyHitPose, drawReactSprite, drawHitBurst } from './enemy-hit-fx.js';
 
 // Every tuning number Chief approved, in one place. Tests import these too.
 export const ENFORCER = Object.freeze({
@@ -821,17 +822,15 @@ export class Enforcer {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(Math.round(this.cx), Math.round(this.y + this.h));
+    applyHitPose(ctx, this);               // knock / lean / squash on a landed hit (enemy-hit-fx.js)
     if (this.facing < 0) ctx.scale(-1, 1); // local +x = facing side from here on
     if (pick.alpha < 1) ctx.globalAlpha = pick.alpha;
     if (loaded) {
       const dx = -S / 2 + ENFORCER.ART_OFFSET_X, dy = -S * ENFORCER.FEET_ANCHOR;
-      ctx.drawImage(img, dx, dy, S, S);
-      // Hit flash (Req 7.2, combat-movement-v2 Req 16.3): the frame again as a
-      // white silhouette, same rectangle, inside the mirror, while _whiteT > 0.
-      // hit() sets it on a landed hit, the killing blow included (it replaced
-      // the alpha flicker, and the old deathT < HIT_FLASH flicker on death).
+      // The frame, plus the hit reaction (enemy-hit-fx.js) or, with no reaction running,
+      // the white silhouette while _whiteT > 0 (Req 7.2, 16.3), same rectangle, inside the mirror.
       // The _hitFlash 'hit' clip choice is unchanged.
-      if (this._whiteT > 0) drawWhiteFlash(ctx, img, dx, dy, S, S);
+      drawReactSprite(ctx, img, dx, dy, S, S, this);
     } else {
       // Placeholder (Req 10.6): dark grey collision box, red stripe on the facing side.
       ctx.fillStyle = '#3b3a44';
@@ -894,9 +893,8 @@ export class Enforcer {
       ctx.globalAlpha = 1;
     }
     ctx.restore();
-    // HP bar (Req 7.8): the shared bar in hit-fx.js, same as every other enemy
-    // (combat-movement-v2 Req 16.7: white lag segment, fade-out after the last hit).
-    drawHpBar(ctx, this);
+    // No HP bar (Diel 12-27: "remove the red box when hit"): the hit reaction shows damage.
+    drawHitBurst(ctx, this);
     this._drawWaves(ctx);
   }
 

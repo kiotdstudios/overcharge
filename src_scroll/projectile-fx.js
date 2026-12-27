@@ -22,6 +22,8 @@ export const BOLT_PALETTES = Object.freeze({
   medium: pal({ core: '#fffbe6', hot: '#ffe9a0', mid: '#ffcc00', deep: '#b8790a' }),
   high:   pal({ core: '#ffffff', hot: '#b8f7ff', mid: '#44ddff', deep: '#1f6fd6' }),
   banked: pal({ core: '#ffffff', hot: '#e4ccff', mid: '#a565ef', deep: '#4c25b8' }),
+  // the charged shot (hold L): white-hot core, electric cyan body, deep blue rim
+  overcharge: pal({ core: '#ffffff', hot: '#e6fdff', mid: '#6ff0ff', deep: '#2f63ff' }),
 });
 export const HOSTILE_PALETTES = Object.freeze({
   blast:  pal({ core: '#fff4d6', hot: '#ffc070', mid: '#ff7733', deep: '#b8330e' }),
@@ -286,6 +288,280 @@ export function tintedFrame(img, variant) {
     m[variant] = c;
     return c;
   } catch { m[variant] = null; return img; }
+}
+
+// ── charged bolt (hold L) ─────────────────────────────────────────────────────
+// Diel 2026-12-27: "allow player to charge projectile attack, can charge up to 1 full bar, attack
+// animation needs to look different too, not just bigger but definitely more effects". Holding L
+// pours up to one full bar into a shot. While it charges, sparks are pulled into an orb at the hand,
+// rings tighten around it and a charge ring fills; the released shot is a white-hot plasma orb in a
+// double helix of cyan and gold arcs that pierces, and it detonates in a shockwave where it stops.
+export const CHARGE_ACCENT = pal({ core: '#fffbe8', hot: '#ffe680', mid: '#ffb21e', deep: '#b86a00' });
+const OVER = BOLT_PALETTES.overcharge;
+let _gatherT = 0, _humT = 0, _rumbleT = 0;
+
+// Pixel disc: filled rows, no anti-aliasing.
+export function pixDisc(ctx, x, y, r) {
+  const R = Math.max(0, Math.round(r)), X = Math.round(x), Y = Math.round(y);
+  for (let dy = -R; dy <= R; dy++) {
+    const w = Math.round(Math.sqrt(Math.max(0, R * R - dy * dy)));
+    ctx.fillRect(X - w, Y + dy, w * 2 + 1, 1);
+  }
+}
+// Round stepped halo (pixGlow is square, which reads as a box at this size): three nested discs.
+export function discGlow(ctx, x, y, r, color, alpha = 0.12) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = color;
+  for (let i = 0; i < 3; i++) { ctx.globalAlpha = alpha * (0.5 + i * 0.35); pixDisc(ctx, x, y, r * (1 - i * 0.28)); }
+  ctx.restore();
+}
+// Dotted pixel ring from angle a0 over `sweep` radians.
+function pixRing(ctx, x, y, r, n, w = 1, a0 = 0, sweep = Math.PI * 2) {
+  for (let i = 0; i < n; i++) {
+    const a = a0 + sweep * i / n;
+    ctx.fillRect(Math.round(x + Math.cos(a) * r) - (w >> 1), Math.round(y + Math.sin(a) * r) - (w >> 1), w, w);
+  }
+}
+
+export function chargeStart(x, y) {
+  _gatherT = 0; _humT = 0; _rumbleT = 0;
+  ring(x, y, 22, 3, 0.22, OVER);
+  sparks(x, y, 0, Math.PI * 2, 6, OVER, 60, { gravity: 0, life: 0.18, drag: 0.8 });
+  pushEvent({ name: 'bolt-charge-start', x, y });
+}
+
+// One frame of gathering: sparks spawn on a ring and fly into the orb, a hum ticks up in pitch.
+// f = 0..1 of a full bar, full = the cap is reached.
+export function chargeGather(x, y, f, dt, full = false) {
+  _gatherT -= dt;
+  while (_gatherT <= 0) {
+    _gatherT += full ? 0.022 : 0.05 - 0.025 * f;
+    const a = rnd() * Math.PI * 2, r = 20 + 22 * f + rnd() * 10, sp = 150 + 160 * f;
+    const p = rnd() < 0.3 ? CHARGE_ACCENT : OVER;
+    S.sparks.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: -Math.cos(a) * sp, vy: -Math.sin(a) * sp,
+      life: r / sp, max: r / sp * 1.2, size: rnd() < 0.3 ? 2 : 1, gravity: 0, drag: 1, pal: p });
+  }
+  cap(S.sparks, PROJECTILE_FX_LIMITS.sparks);
+  _humT -= dt;
+  if (_humT <= 0) { _humT = full ? 0.16 : 0.1; pushEvent({ name: 'bolt-charge-tick', x, y, pitch: 1 + f * 1.1, full }); }
+  if (full) {
+    _rumbleT -= dt;
+    if (_rumbleT <= 0) { _rumbleT = 0.22; pushEvent({ name: null, x, y, shake: 0.7 }); }
+    if (rnd() < dt * 9) arc(x, y, rnd() * Math.PI * 2, range(12, 22), 0.08, rnd() < 0.5 ? OVER : CHARGE_ACCENT, Math.floor(rnd() * 1e6));
+  }
+}
+
+// The cap is reached: a bright snap so the player feels "ready" without looking at the bar.
+export function chargeFull(x, y) {
+  flash(x, y, 22, 0.14, OVER);
+  ring(x, y, 4, 34, 0.3, OVER);
+  ring(x, y, 3, 22, 0.22, CHARGE_ACCENT);
+  sparks(x, y, 0, Math.PI * 2, 16, OVER, 210, { gravity: 0, life: 0.24, drag: 0.86 });
+  sparks(x, y, 0, Math.PI * 2, 8, CHARGE_ACCENT, 160, { gravity: 0, life: 0.2, drag: 0.86 });
+  const seed = Math.floor(rnd() * 1e6);
+  for (let i = 0; i < 6; i++) arc(x, y, i / 6 * Math.PI * 2 + range(-0.3, 0.3), range(14, 24), 0.16, i % 2 ? CHARGE_ACCENT : OVER, seed + i * 13);
+  pushEvent({ name: 'bolt-charge-full', x, y, shake: 1.4 });
+}
+
+// Release: a muzzle blast many times the normal one, with a cone of sparks and a recoil kick.
+export function chargedMuzzle(x, y, angle, f = 1) {
+  const k = 0.6 + f;
+  flash(x, y, 14 + 14 * k, 0.12, OVER);
+  flash(x + Math.cos(angle) * 10, y + Math.sin(angle) * 10, 10 + 8 * k, 0.09, CHARGE_ACCENT);
+  ring(x, y, 4, 24 + 20 * k, 0.24, OVER);
+  ring(x, y, 2, 14 + 10 * k, 0.16, CHARGE_ACCENT);
+  ring(x + Math.cos(angle) * 18, y + Math.sin(angle) * 18, 2, 12 + 6 * k, 0.14, OVER);
+  sparks(x, y, angle, 0.7, Math.round(14 * k), OVER, 320 + 120 * f, { gravity: 0, life: 0.22, drag: 0.86 });
+  sparks(x, y, angle, 1.3, Math.round(8 * k), CHARGE_ACCENT, 220, { gravity: 0, life: 0.2, drag: 0.86 });
+  sparks(x, y, angle + Math.PI, 1.6, Math.round(6 * k), OVER, 120, { gravity: 0, life: 0.16, drag: 0.8 });
+  const seed = Math.floor(rnd() * 1e6);
+  for (let i = 0; i < 3 + Math.round(3 * f); i++) arc(x, y, angle + range(-0.9, 0.9), range(16, 30) * k, range(0.08, 0.14), i % 2 ? CHARGE_ACCENT : OVER, seed + i * 7);
+  pushEvent({ name: 'bolt-charged-fire', x, y, shake: 1.5 + 2.5 * f, stop: 0.02 + 0.03 * f, pitch: 1.12 - 0.2 * f });
+}
+
+// Wake of a charged shot in flight: a ring left behind like a sonic boom, and a pair of side arcs.
+export function chargedWake(x, y, angle, f = 1) {
+  ring(x, y, 3, 10 + 10 * f, 0.22, rnd() < 0.35 ? CHARGE_ACCENT : OVER);
+  if (rnd() < 0.5) arc(x, y, angle + Math.PI + (rnd() < 0.5 ? 1 : -1) * range(0.6, 1.3), range(10, 18) * (0.6 + f), 0.1, OVER, Math.floor(rnd() * 1e6));
+}
+
+// Detonation where a charged shot stops (wall, shield or end of range): shockwave rings, a flash,
+// a full circle of sparks and arcs, and a scorch mark when it hit a surface.
+export function chargedBurst(x, y, f = 1, { nx = 0, ny = 0, radius = 60, surface = 'wall' } = {}) {
+  const k = 0.7 + f;
+  flash(x, y, 18 + 16 * k, 0.18, OVER);
+  flash(x, y, 12 + 8 * k, 0.12, CHARGE_ACCENT);
+  ring(x, y, 4, radius, 0.42, OVER);
+  ring(x, y, 3, radius * 0.7, 0.32, CHARGE_ACCENT);
+  ring(x, y, 2, radius * 0.4, 0.2, OVER);
+  ring(x, y, radius * 0.9, radius * 0.2, 0.3, OVER);   // an implosion ring that snaps back in
+  sparks(x, y, 0, Math.PI * 2, Math.round(30 * k), OVER, 220 + 160 * f, { life: 0.42, gravity: 160 });
+  sparks(x, y, 0, Math.PI * 2, Math.round(14 * k), CHARGE_ACCENT, 170 + 120 * f, { life: 0.5, size: 2, gravity: 420, drag: 0.93 });
+  const seed = Math.floor(rnd() * 1e6);
+  const nArcs = 6 + Math.round(4 * f);
+  for (let i = 0; i < nArcs; i++) arc(x, y, i / nArcs * Math.PI * 2 + range(-0.25, 0.25), range(0.45, 0.8) * radius, range(0.22, 0.38), i % 3 ? OVER : CHARGE_ACCENT, seed + i * 31);
+  if (surface === 'wall' && (nx || ny)) {
+    S.decals.push({ x, y, nx, ny, life: 6, max: 6, pal: OVER, seed, size: 1.6 + f });
+    cap(S.decals, PROJECTILE_FX_LIMITS.decals);
+  }
+  pushEvent({ name: 'bolt-charged-burst', x, y, shake: 3 + 3.5 * f, stop: 0.05 + 0.04 * f, surface, pitch: range(0.92, 1.04) });
+}
+
+// The gathering orb at the hand, drawn every frame while L is held. Deterministic in t, so it
+// needs no state: in-falling motes, rings that tighten on the orb, orbiting arcs, filaments to the
+// hero's body, a charge ring that fills clockwise (the readout), and at full a strobing halo.
+//   body = { x, y, w, h } the hero's box, for the aura and filaments; dir = facing (+1 / -1)
+export function drawBoltCharge(ctx, x, y, f, t, { full = false, body = null, dir = 1, seed = 7 } = {}) {
+  const reduced = S.reduced;
+  const pulse = 0.5 + 0.5 * Math.sin(t * (full ? 30 : 12 + 10 * f));
+  const r = 2.5 + 6.5 * f + pulse * (full ? 1.5 : 0.8);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.globalCompositeOperation = 'lighter';
+
+  // hero aura: a glow on the body and energy licking up his sides
+  if (body) {
+    const bx = body.x + body.w / 2;
+    const tick = Math.floor(t * 16);
+    const nLick = 2 + Math.round(3 * f);
+    for (let i = 0; i < nLick; i++) {
+      if (hash01(seed + i * 9, tick) < 0.35) continue;
+      const side = i % 2 ? 1 : -1;
+      const sx = bx + side * (body.w / 2 + 2 + hash01(seed + i, tick) * 4);
+      const sy = body.y + body.h - hash01(seed + i * 3, tick) * body.h * 0.4;
+      ctx.globalAlpha = 0.45 + 0.4 * f; ctx.fillStyle = i % 3 ? OVER.hot : CHARGE_ACCENT.hot;
+      jagged(ctx, sx, sy, -Math.PI / 2 + side * 0.15, 10 + 18 * f, seed + i * 5, t, { segs: 3, amp: 2, rate: 16 });
+    }
+    // motes rise off him (they go up and die, never drift down)
+    const nMote = reduced ? 3 : 4 + Math.round(8 * f);
+    for (let i = 0; i < nMote; i++) {
+      const ph = (t * (0.9 + hash01(seed, i) * 0.8) + hash01(seed + 5, i)) % 1;
+      const mx = body.x - 4 + hash01(seed + 2, i) * (body.w + 8) + Math.sin(t * 6 + i) * 2;
+      const my = body.y + body.h - ph * (body.h + 18);
+      ctx.globalAlpha = (1 - ph) * (0.5 + 0.4 * f);
+      ctx.fillStyle = i % 4 === 0 ? CHARGE_ACCENT.mid : OVER.mid;
+      ctx.fillRect(Math.round(mx), Math.round(my), 1, i % 3 ? 1 : 2);
+    }
+    // filaments from his chest into the orb
+    if (f > 0.15) {
+      ctx.globalAlpha = 0.35 + 0.45 * f; ctx.fillStyle = OVER.hot;
+      const ax = bx + dir * 2, ay = body.y + body.h * 0.42;
+      const len = Math.hypot(x - ax, y - ay), ang = Math.atan2(y - ay, x - ax);
+      jagged(ctx, ax, ay, ang, len, seed + 77, t, { segs: 4, amp: 2 + 2 * f, rate: 22 });
+      if (f > 0.55) { ctx.fillStyle = CHARGE_ACCENT.hot; jagged(ctx, ax, ay + 4, ang, len, seed + 91, t, { segs: 4, amp: 3, rate: 18 }); }
+    }
+  }
+
+  // outer halo, bigger and harder as the charge climbs
+  discGlow(ctx, x, y, 8 + 12 * f + (full ? 3 * pulse : 0), OVER.deep, 0.1 + 0.08 * f);
+  if (f > 0.5) discGlow(ctx, x, y, 5 + 7 * f, CHARGE_ACCENT.deep, 0.08 + 0.06 * f);
+
+  // in-falling motes: each slides from the rim to the orb and loops, in a slow swirl
+  const nIn = reduced ? 4 : 6 + Math.round(12 * f);
+  for (let i = 0; i < nIn; i++) {
+    const sp = 1.6 + hash01(seed + 11, i) * 1.4 + f * 1.5;
+    const ph = (t * sp + hash01(seed + 13, i)) % 1;
+    const a = hash01(seed + 17, i) * Math.PI * 2 + t * (1.5 + f * 2) * (i % 2 ? 1 : -1) + ph * 1.2;
+    const rr = r + 3 + (1 - ph) * (18 + 20 * f);
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    ctx.globalAlpha = 0.25 + 0.75 * ph;
+    ctx.fillStyle = ph > 0.8 ? OVER.core : i % 3 ? OVER.hot : CHARGE_ACCENT.hot;
+    pixLine(ctx, px, py, px - Math.cos(a) * (2 + 3 * ph), py - Math.sin(a) * (2 + 3 * ph), 1);
+  }
+
+  // tightening rings: two dotted rings shrink onto the orb on a loop
+  for (let j = 0; j < 2; j++) {
+    const ph = (t * (1.3 + f * 1.4) + j * 0.5) % 1;
+    const rr = r + 2 + (1 - ph) * (20 + 18 * f);
+    ctx.globalAlpha = ph * (0.35 + 0.5 * f);
+    ctx.fillStyle = j ? CHARGE_ACCENT.mid : OVER.mid;
+    pixRing(ctx, x, y, rr, Math.max(10, Math.round(rr * 1.2)), 1, t * (j ? -2 : 2));
+  }
+
+  // orbiting arcs that whip around the orb
+  const nOrb = 1 + Math.round(3 * f) + (full ? 2 : 0);
+  for (let i = 0; i < nOrb; i++) {
+    const a = t * (7 + 3 * f) * (i % 2 ? -1 : 1) + i * (Math.PI * 2 / nOrb);
+    ctx.globalAlpha = 0.7; ctx.fillStyle = i % 2 ? CHARGE_ACCENT.hot : OVER.hot;
+    jagged(ctx, x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), a + Math.PI / 2, 6 + 8 * f, seed + i * 23, t, { segs: 3, amp: 2, rate: 24 });
+  }
+
+  // the orb itself: deep rim, mid body, hot inner, white core, with a hot spot that rolls round
+  ctx.globalAlpha = 0.55; ctx.fillStyle = OVER.deep; pixDisc(ctx, x, y, r + 2);
+  ctx.globalAlpha = 0.9;  ctx.fillStyle = OVER.mid;  pixDisc(ctx, x, y, r + 0.5);
+  ctx.globalAlpha = 1;    ctx.fillStyle = OVER.hot;  pixDisc(ctx, x, y, r * 0.65);
+  ctx.fillStyle = OVER.core; pixDisc(ctx, x, y, Math.max(1, r * 0.35));
+  const hs = t * 9;
+  ctx.fillStyle = CHARGE_ACCENT.core;
+  ctx.fillRect(Math.round(x + Math.cos(hs) * r * 0.55) - 1, Math.round(y + Math.sin(hs) * r * 0.55) - 1, 2, 2);
+
+  // the readout: a 20-dot ring that fills clockwise from the top; blinks white at full
+  const RR = 13 + 8 * f, N = 20, lit = Math.floor(f * N + 1e-6);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 0.45; ctx.fillStyle = '#0b1230';
+  pixRing(ctx, x, y, RR, N, 2, -Math.PI / 2);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = full ? (pulse > 0.5 ? OVER.core : CHARGE_ACCENT.hot) : OVER.hot;
+  if (lit > 0) pixRing(ctx, x, y, RR, lit, 2, -Math.PI / 2, Math.PI * 2 * lit / N);
+  if (full) {
+    ctx.globalAlpha = 0.5 + 0.5 * pulse; ctx.fillStyle = CHARGE_ACCENT.mid;
+    pixRing(ctx, x, y, RR + 3, 28, 1, -t * 3);
+  }
+  ctx.restore();
+}
+
+// A charged shot in flight. trail = positions newest first; f = charge 0..1; angle = travel.
+export function drawChargedShot(ctx, x, y, angle, f, t, seed, trail) {
+  const p = OVER, A = CHARGE_ACCENT;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 38);
+  const r = 4 + 6 * f + pulse;
+  // two lightning ribbons through the trail: a fat cyan one and a thin gold one that weaves round it
+  drawTrail(ctx, trail, p, seed, t, { skip: 7, width: 4 + Math.round(2 * f), amp: 3 + 3 * f });
+  drawTrail(ctx, trail, A, seed + 101, t, { skip: 9, width: 2, amp: 6 + 4 * f, forks: false });
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.globalCompositeOperation = 'lighter';
+  // double helix: two strands wound around the flight line behind the orb
+  const back = angle + Math.PI, cx = Math.cos(back), cy = Math.sin(back), px = -cy, py = cx;
+  const L = 44 + 40 * f, amp = 6 + 5 * f;
+  for (let s = 0; s < 2; s++) {
+    ctx.fillStyle = s ? A.mid : p.mid;
+    let lx = null, ly = null;
+    for (let i = 0; i <= 24; i++) {
+      const d = L * i / 24, k = 1 - i / 24;
+      const o = Math.sin(d * 0.22 - t * 24 + s * Math.PI) * amp * (0.35 + 0.65 * k);
+      const hx = x + cx * d + px * o, hy = y + cy * d + py * o;
+      ctx.globalAlpha = 0.95 * k;
+      if (lx !== null) pixLine(ctx, lx, ly, hx, hy, k > 0.55 ? 2 : 1);
+      lx = hx; ly = hy;
+    }
+  }
+  // halo
+  discGlow(ctx, x, y, 12 + 10 * f + pulse * 2, p.deep, 0.16);
+  discGlow(ctx, x, y, 7 + 5 * f, A.deep, 0.12);
+  // bow shock: a bright chevron pushed ahead of the orb
+  ctx.globalAlpha = 0.5 + 0.4 * pulse; ctx.fillStyle = p.core;
+  pixRing(ctx, x, y, r + 4, 9, 1, angle - 1.0, 2.0);
+  ctx.globalAlpha = 0.35; ctx.fillStyle = p.mid;
+  pixRing(ctx, x, y, r + 7, 11, 1, angle - 0.8, 1.6);
+  // orb
+  ctx.globalAlpha = 0.6; ctx.fillStyle = p.deep; pixDisc(ctx, x, y, r + 2);
+  ctx.globalAlpha = 1;   ctx.fillStyle = p.mid;  pixDisc(ctx, x, y, r + 0.5);
+  ctx.fillStyle = p.hot;  pixDisc(ctx, x, y, r * 0.7);
+  ctx.fillStyle = p.core; pixDisc(ctx, x, y, r * 0.42);
+  // satellites: sparks orbiting the orb
+  const nSat = 3 + Math.round(3 * f);
+  for (let i = 0; i < nSat; i++) {
+    const a = t * (11 + i) * (i % 2 ? 1 : -1) + i * 2.1, rr = r + 4 + (i % 3) * 2;
+    ctx.globalAlpha = 0.9; ctx.fillStyle = i % 2 ? A.core : p.core;
+    ctx.fillRect(Math.round(x + Math.cos(a) * rr) - 1, Math.round(y + Math.sin(a) * rr * 0.7) - 1, 2, 2);
+  }
+  ctx.restore();
+  // crackle in both colours
+  drawCrackle(ctx, x, y, angle, p, seed, t, 4 + Math.round(3 * f), 14 + 10 * f);
+  drawCrackle(ctx, x, y, angle, A, seed + 57, t, 2 + Math.round(2 * f), 10 + 8 * f);
 }
 
 // ── world drawing ─────────────────────────────────────────────────────────────

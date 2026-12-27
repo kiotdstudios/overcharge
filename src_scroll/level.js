@@ -9,6 +9,7 @@ import { EliteOperative } from './elite-operative.js';
 import { MiorEnemy, isMiorType } from './mior-enemies.js';
 // hit-fx.js requests the hit effect frames at import, so they load with the level.
 import { tickHpBar, tickWhiteFlash } from './hit-fx.js';
+import { tickHitReact, clearHitReact } from './enemy-hit-fx.js';
 import { DrainEnemy, PatrolEnemy, Checkpoint, MovingPlatform, Crate, Chest } from './entities.js';
 import { animationFor, framesFor, phaseFor, frameAt } from './deco-anim.js';
 import { isStripArt, drawStripArt } from './strip-art.js';
@@ -255,6 +256,7 @@ export class Level {
       // and not in snapshot() (combat-movement-v2 Req 16.7).
       tickHpBar(e, dt);
       tickWhiteFlash(e, dt);   // the 0.08 s white silhouette (Req 16.3), cosmetic too
+      tickHitReact(e, dt, player);   // knock, glitch, arcs, shards on an HP drop (enemy-hit-fx.js)
     }
 
     this.pickups = this.pickups.filter(p => !p.done);
@@ -384,6 +386,7 @@ export class Level {
       // taken before the Hunt existed (no `phase` key).
       this.enemies[i].restoreCombat?.(saved);
       this.enemies[i]._whiteT = 0;   // cosmetic hit flash of the rewound frames
+      clearHitReact(this.enemies[i]);
     }
     // Bolt hit FX of the rewound frames must not play after the rewind.
     this.fxEvents = [];

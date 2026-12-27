@@ -129,17 +129,12 @@ const DEST = [-ENFORCER.DRAW_SIZE / 2 + ENFORCER.ART_OFFSET_X, -ENFORCER.DRAW_SI
   }
   check(true, 'draw uses the chosen animation frame for rush, windup, stagger, bash, walk and death');
 
-  // HP bar only while alive and below max (Req 7.8). Since combat-movement-v2 task 8.5 it
-  // is the shared drawHpBar (hit-fx.js): 1 px border, dark back, fill, 1 px highlight,
-  // 10 px above the box, pixel-aligned (no lag segment here: the bar was never ticked).
-  c = drawOf(mk({ hp: 2 }));
-  const bars = ops(c, 'fillRect');
-  check(bars.length === 4, 'below max HP: four bar rectangles (border, back, fill, highlight)');
-  check(JSON.stringify(bars.map(b => b.args)) === JSON.stringify([[99, 189, 32, 5], [100, 190, 30, 3], [100, 190, 15, 3], [100, 190, 15, 1]]), 'bar at (x, y-10), width w, fill round(w*hp/maxHp), 1 px border');
-  check(bars.map(b => b.fill).join() === [HP_BAR.BORDER, HP_BAR.BACK, HP_BAR.FILL, HP_BAR.SHINE].join(), 'bar colours are the shared HP_BAR colours');
-  check(c.calls.lastIndexOf(c.calls.find(x => x.op === 'restore')) < c.calls.indexOf(bars[0]), 'bar drawn in world space, after restore');
-  check(ops(drawOf(mk({ hp: 1 })), 'fillRect')[2].args[2] === 8, '1 HP: fill is a quarter of the width, rounded to whole pixels');
-  check(ops(drawOf(mk({ hp: 4 })), 'fillRect').length === 0, '4 HP: no bar');
+  // No HP bar at any HP (Diel 2026-12-27: "remove the red box when hit"). It replaced the
+  // shared drawHpBar (Req 7.8, 16.7); damage now reads through the hit reaction (enemy-hit-fx.js).
+  for (const hp of [1, 2, 3, 4]) {
+    const bars = ops(drawOf(mk({ hp })), 'fillRect');
+    check(bars.length === 0 && !bars.some(b => b.fill === HP_BAR.BACK || b.fill === HP_BAR.FILL), `${hp} HP: no HP bar`);
+  }
   check(ops(drawOf(mk({ alive: false, deathT: 0.1, hp: 0 })), 'fillRect').length === 0, 'dead: no bar');
 
   // Wind-up glow: two additive ellipses, composite restored.

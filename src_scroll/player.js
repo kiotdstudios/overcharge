@@ -12,7 +12,7 @@ import * as Input from './input.js';
 import { drawGlowRect, drawSparks, drawLightningArc } from './render.js';
 import { ChargePickup, ElectricalSource, PowerGate, Switch } from './electricity.js';
 import { ElectricBolt } from './entities.js';
-import { boltVariant, muzzleFlash, BOLT_PALETTES } from './projectile-fx.js';
+import { boltVariant, muzzleFlash, BOLT_PALETTES, chargeStart, chargeGather, chargeFull, chargedMuzzle, drawBoltCharge } from './projectile-fx.js';
 import { PlayerSprites } from './hero-sprites.js';
 import { HERO_SIZE, HERO_FEET_Y } from './hero-render.js';
 import { tileIsSolid, tileAllowsLanding, tileSupportsStanding, stairSurfaceY } from './terrain-policy.js';
@@ -37,6 +37,11 @@ const BOLT_LAUNCH_SPEED = 320;   // px/s — projectile velocity when L fires
 // sprite centre and ~46 pixels above the foot anchor (512px source at 80px).
 const BOLT_HAND_X = 18;
 const BOLT_HAND_ABOVE_FEET = 46;
+// Charged bolt (hold L, Diel 2026-12-27). The press still fires a normal bolt at once; keep L down
+// past HOLD and the hero starts pouring energy into a charge, RATE units a second through
+// spendEnergy(), up to one full bar (MAX_CHARGE). Releasing with at least MIN of a bar fires the
+// charged shot; less than that is refunded. He walks at WALK of normal speed while charging.
+export const BOLT_CHARGE = Object.freeze({ HOLD: 0.18, RATE: 20, MIN: 0.2, WALK: 0.45, SPEED: 1.3, RECOIL: 110 });
 const EVENTS_CAP     = 12;   // player.events length cap (combat-movement-v2)
 const BLOCK_HIT_TIME = 0.2;  // s of block-hit clip after a blocked/perfect hit
 const LAND_EVENT_SPEED = 120; // px/s fall speed above which a landing pushes hero-land (Req 7.2)
@@ -209,6 +214,12 @@ export class Player {
 
     // Active projectile bolts fired by L
     this._bolts = [];
+    // Charged bolt state (BOLT_CHARGE). _boltHoldT < 0: L is not being tracked.
+    this._boltHoldT      = -1;    // s L has been held since the press that fired
+    this._boltCharging   = false; // past HOLD: energy is flowing into the charge
+    this._boltCharge     = 0;     // energy units already drained into the charge
+    this._boltChargeFull = false; // reached a full bar
+    this._chargeShotFx   = 0;     // >0: hero flash after a charged release
 
     // ── Combat and Movement v2 (spec combat-movement-v2) ──────────────
     // Every field starts at zero/false. Respawn builds a new Player, so a
@@ -311,6 +322,7 @@ export class Player {
     this._energyGlowFx   = Math.max(0, this._energyGlowFx   - dt);
     this._attackCooldown = Math.max(0, this._attackCooldown - dt);
     this._attackFx       = Math.max(0, this._attackFx       - dt);
+    this._chargeShotFx   = Math.max(0, this._chargeShotFx   - dt);
     this._arcT           = Math.max(0, this._arcT           - dt);
     this._pipBankFx      = Math.max(0, this._pipBankFx      - dt);
     this._pipSpendFx     = Math.max(0, this._pipSpendFx     - dt);
@@ -395,7 +407,7 @@ export class Player {
     this._sprites.update(dt, isMoving, this._facingRight, this.absorbing, this.running, !this.grounded, this.discharging, Math.abs(this.vx), this.vy, this._wallBlocked, {
       dead: this.dead, hurt: this._hurtFlash > 0, stunned: this._stunTime > 0,
       attacking: this._attackFx > 0, projectile: this._attackAnimationProjectile,
-      attackStart: this._attackStarted,
+      attackStart: this._attackStarted, boltCharging: this._boltCharging,
       move: this._attackFx > 0 && !this._attackAnimationProjectile ? this._attackMove : null,
       dashing: this.dashing, blocking: this.blocking, blockHitT: this.blockHitT,
       skidding: this.skidding, turnT: this._turnT, runStart, landSkid,
@@ -700,9 +712,10 @@ export class Player {
     const shift      = Input.heldAny('ShiftLeft', 'ShiftRight');
     const charged    = Input.held('KeyF');
     const wasRampedUp = this._sprintRamp > 0.6;
-    this.chargeSprinting = !this.ducking && !skidNow && charged && (left !== right) &&
+    // Charging a bolt (hold L) roots him to a slow walk: no run, no charge sprint.
+    this.chargeSprinting = !this._boltCharging && !this.ducking && !skidNow && charged && (left !== right) &&
       this.canAfford(CHARGE_SPRINT_COST_PER_SECOND * dt);
-    this.running      = !this.ducking && !skidNow && (shift || this.chargeSprinting) && (left || right);
+    this.running      = !this._boltCharging && !this.ducking && !skidNow && (shift || this.chargeSprinting) && (left || right);
 
     // Smooth acceleration: reaches full sprint in ~0.14s, slides out in ~0.25s
     const rampTarget = this.running ? 1 : 0;
@@ -715,8 +728,9 @@ export class Player {
       this._sprintSquash = 0.14;
     }
 
-    const speed = PLAYER_SPEED * (this.chargeSprinting ? CHARGE_SPRINT_MULTIPLIER :
+    let speed = PLAYER_SPEED * (this.chargeSprinting ? CHARGE_SPRINT_MULTIPLIER :
       1 + (RUN_MULTIPLIER - 1) * this._sprintRamp);
+    if (this._boltCharging) speed = PLAYER_SPEED * BOLT_CHARGE.WALK;
 
     if (this.ducking) { this.vx *= 0.75; if (Math.abs(this.vx) < 5) this.vx = 0; }
     else if (skidNow) { /* _updateSkid set vx (and facing at the end) */ }
@@ -1510,7 +1524,8 @@ export class Player {
   // L keeps ATTACK_COOLDOWN exactly as before and is not blocked by a combo
   // recovery.
   _updateAttack(dt, level) {
-    if (this._updateCombo(dt, level)) return;
+    this._updateBoltCharge(dt, level);
+    if (this._updateCombo(dt, level)) { this._cancelBoltCharge(); return; }
     if (this._stunTime > 0) return;
     if (this.blocking) return;        // no K or L while blocking (Req 2.2)
     if (this._attackCooldown > 0) return;
@@ -1527,16 +1542,7 @@ export class Player {
     // guard above; HUD affordability messaging can follow later if needed.
     if (!this.canAfford(PROJECTILE_CHARGE_COST)) return;
 
-    const aimUp    = Input.heldAny('ArrowUp',    'KeyW');
-    const aimDown  = Input.heldAny('ArrowDown',  'KeyS');
-    const aimLeft  = Input.heldAny('ArrowLeft',  'KeyA');
-    const aimRight = Input.heldAny('ArrowRight', 'KeyD');
-
-    let dx = aimRight ? 1 : aimLeft ? -1 : (this._facingRight ? 1 : -1);
-    let dy = aimUp ? -1 : aimDown ? 1 : 0;
-
-    // Normalize diagonal so speed is consistent in every direction
-    if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+    const [dx, dy] = this._boltAim();
 
     // The shot's colour is the charge band it was fired from (read before the cost is paid).
     const variant = boltVariant(this.charge, MAX_CHARGE, this.bankedPips);
@@ -1550,6 +1556,84 @@ export class Player {
     this._attackStarted  = true;
     this._attackCooldown = ATTACK_COOLDOWN;
     this._attackFx       = 0.15;
+    // Keep L down and this press becomes a charge (_updateBoltCharge).
+    this._boltHoldT = 0;
+  }
+
+  // 8-way aim from held arrow / WASD keys; no direction held = the way he faces.
+  _boltAim() {
+    const aimUp    = Input.heldAny('ArrowUp',    'KeyW');
+    const aimDown  = Input.heldAny('ArrowDown',  'KeyS');
+    const aimLeft  = Input.heldAny('ArrowLeft',  'KeyA');
+    const aimRight = Input.heldAny('ArrowRight', 'KeyD');
+    let dx = aimRight ? 1 : aimLeft ? -1 : (this._facingRight ? 1 : -1);
+    let dy = aimUp ? -1 : aimDown ? 1 : 0;
+    // Normalize diagonal so speed is consistent in every direction
+    if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+    return [dx, dy];
+  }
+
+  // Where the charge orb sits: just in front of his hands.
+  get boltChargePoint() {
+    const dir = this._facingRight ? 1 : -1;
+    return { x: this.cx + dir * (BOLT_HAND_X + 6), y: this.y + this.h - BOLT_HAND_ABOVE_FEET - 2 };
+  }
+  get boltChargeFraction() { return Math.min(1, this._boltCharge / MAX_CHARGE); }
+
+  // ── Charged bolt (hold L) ─────────────────────────────────────────
+  // Runs every frame before the press test. Energy leaves only through spendEnergy() and an
+  // aborted charge goes back through giveEnergy(), so the Order 004 energy authority holds.
+  _updateBoltCharge(dt, level) {
+    if (this._boltHoldT < 0) return;
+    if (this.dead || this._stunTime > 0 || this.blocking || this.dashing || level.abilities?.bolt === false ||
+        this._ladder || this._ledgeClimb || this._grapple) { this._cancelBoltCharge(); return; }
+    if (!Input.held('KeyL')) {
+      if (this._boltCharging && this._boltCharge >= BOLT_CHARGE.MIN * MAX_CHARGE - 1e-9) this._fireChargedBolt(level);
+      else this._cancelBoltCharge();
+      return;
+    }
+    this._boltHoldT += dt;
+    if (this._boltHoldT < BOLT_CHARGE.HOLD) return;
+    const at = this.boltChargePoint;
+    if (!this._boltCharging) { this._boltCharging = true; chargeStart(at.x, at.y); }
+    const want = Math.min(MAX_CHARGE - this._boltCharge, BOLT_CHARGE.RATE * dt);
+    if (want > 1e-9) this._boltCharge += this.spendEnergy(want);
+    if (!this._boltChargeFull && this._boltCharge >= MAX_CHARGE - 1e-6) {
+      this._boltCharge = MAX_CHARGE;
+      this._boltChargeFull = true;
+      chargeFull(at.x, at.y);
+    }
+    chargeGather(at.x, at.y, this.boltChargeFraction, dt, this._boltChargeFull);
+  }
+
+  _cancelBoltCharge() {
+    if (this._boltCharge > 0) this.giveEnergy(this._boltCharge);
+    this._resetBoltCharge();
+  }
+  _resetBoltCharge() {
+    this._boltHoldT = -1;
+    this._boltCharging = false;
+    this._boltCharge = 0;
+    this._boltChargeFull = false;
+  }
+
+  _fireChargedBolt(level) {
+    const f = this.boltChargeFraction;
+    const [dx, dy] = this._boltAim();
+    if (dx) this._facingRight = dx > 0;
+    const at = this.boltChargePoint;
+    const sp = BOLT_LAUNCH_SPEED * BOLT_CHARGE.SPEED;
+    this._bolts.push(new ElectricBolt(at.x, at.y, dx * sp, dy * sp, { charged: f }));
+    chargedMuzzle(at.x, at.y, Math.atan2(dy, dx), f);
+    // recoil: the shot shoves him back a step
+    this.vx -= dx * BOLT_CHARGE.RECOIL * (0.4 + 0.6 * f);
+    this._attackAnimationProjectile = true;
+    this._attackStarted  = true;
+    this._attackCooldown = ATTACK_COOLDOWN;
+    this._attackFx       = 0.3;
+    this._chargeShotFx   = 0.3;
+    this._emit('hero-charged-bolt', { x: at.x, y: at.y, charge: f });
+    this._resetBoltCharge();
   }
 
 
@@ -2055,6 +2139,12 @@ export class Player {
       } else if (hurt && Math.floor(t * HURT_FLICKER_HZ * 2) % 2 === 0) {
         ctx.globalAlpha = 1;
         drawTintFlash(ctx, frame, sx, sy, SPRITE_W, SPRITE_H, HURT_TINT, 0.35 + 0.35 * Math.min(1, this._hurtFlash / 0.4));
+      } else if (this._chargeShotFx > 0 || this._boltCharging) {
+        // Charged bolt: he glows cyan as the charge builds, strobes at full, flashes on release.
+        const k = this._chargeShotFx > 0 ? 0.75 * this._chargeShotFx / 0.3
+          : this._boltChargeFull ? 0.22 + 0.16 * Math.sin(t * 32) : 0.18 * this.boltChargeFraction;
+        ctx.globalAlpha = 1;
+        drawTintFlash(ctx, frame, sx, sy, SPRITE_W, SPRITE_H, '#9ff6ff', k);
       }
     } else {
       // Fallback box while images load
@@ -2069,6 +2159,15 @@ export class Player {
       const reduced = !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
       const flash = this.blockHitT > 0 ? Math.min(1, this.blockHitT / BLOCK_HIT_TIME) : 0;
       drawGuard(ctx, this.cx, this.cy, this.w / 2, this._facingRight ? 1 : -1, t, flash, reduced);
+    }
+
+    // Charge orb at the hands while L is held past BOLT_CHARGE.HOLD.
+    if (this._boltCharging && !this.dead) {
+      const at = this.boltChargePoint;
+      drawBoltCharge(ctx, at.x, at.y, this.boltChargeFraction, t, {
+        full: this._boltChargeFull, dir: this._facingRight ? 1 : -1,
+        body: { x: this.x, y: this.y + this.h - 70, w: this.w, h: 70 },
+      });
     }
 
     // Electric bolts — drawn in world space (same translate context as player)

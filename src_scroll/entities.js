@@ -6,9 +6,10 @@ import { TILE, STUN_COOLDOWN, GRAVITY, CRATE_CONTACT_PAD, CRATE_SIZE, INTERACT_R
 import { ChargePickup, PipPickup } from './electricity.js';
 import { drawGlowRect } from './render.js';
 import { hitPlayer, blocked as weaponBlocked } from './drone-weapons.js';
-import { drawHpBar, WHITE_FLASH, contactPoint } from './hit-fx.js';
+import { WHITE_FLASH, contactPoint } from './hit-fx.js';
+import { applyHitPose, drawReactSprite, drawHitBurst } from './enemy-hit-fx.js';
 import { BOLT_PALETTES, HOSTILE_PALETTES, nextShotSeed, shotLook, impact, fizzle, shed, trackTrail, trailOf,
-  drawTrail, drawCrackle, pixGlow, tintedFrame, hash01 } from './projectile-fx.js';
+  drawTrail, drawCrackle, pixGlow, tintedFrame, hash01, CHARGE_ACCENT, chargedBurst, chargedWake, drawChargedShot } from './projectile-fx.js';
 
 function _resolveDrops(drops, cx, cy, level) {
   for (const drop of drops) {
@@ -92,6 +93,8 @@ export class DrainEnemy {
     const t     = this._t;
     const flash = this._hitFlash > 0;
     const pulse = 0.5 + 0.5 * Math.sin(t * 7);
+    // Hit reaction pose (enemy-hit-fx.js) around the feet centre.
+    ctx.save(); ctx.translate(this.x + this.w / 2, this.y + this.h); applyHitPose(ctx, this); ctx.translate(-(this.x + this.w / 2), -(this.y + this.h));
 
     drawGlowRect(ctx, this.x, this.y, this.w, this.h,
       flash ? '#ffffff' : '#2a0010',
@@ -107,9 +110,8 @@ export class DrainEnemy {
     ctx.fillStyle = flash ? '#ffffff' : '#ff88aa';
     ctx.fillRect(this.x + 4,          this.y - 4, 3, 5);
     ctx.fillRect(this.x + this.w - 7, this.y - 4, 3, 5);
-
-    // HP bar (shared, hit-fx.js)
-    drawHpBar(ctx, this);
+    ctx.restore();
+    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27)
   }
 }
 
@@ -181,6 +183,8 @@ export class PatrolEnemy {
     const t     = this._t;
     const flash = this._hitFlash > 0;
     const pulse = 0.6 + 0.4 * Math.sin(t * 5);
+    // Hit reaction pose (enemy-hit-fx.js) around the feet centre.
+    ctx.save(); ctx.translate(this.x + this.w / 2, this.y + this.h); applyHitPose(ctx, this); ctx.translate(-(this.x + this.w / 2), -(this.y + this.h));
 
     drawGlowRect(ctx, this.x, this.y, this.w, this.h,
       flash ? '#ffffff' : '#1a0d00',
@@ -195,14 +199,13 @@ export class PatrolEnemy {
     const ex = this.vx > 0 ? this.x + this.w - 5 : this.x + 3;
     ctx.fillStyle = flash ? '#ffffff' : '#ffaa66';
     ctx.fillRect(ex, this.y + 8, 3, 3);
-
-    drawHpBar(ctx, this);
+    ctx.restore();
+    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27)
   }
 }
 
-// The shared HP bar (white lag segment, fade-out after the last hit) is
-// drawHpBar in hit-fx.js (combat-movement-v2 Req 16.7). It replaced the local
-// _drawHpBar here, which drew at all HP (a full bar on every undamaged enemy).
+// Enemies draw no HP bar since 2026-12-27 (Diel: "remove the red box when hit"); the
+// hit reaction in enemy-hit-fx.js shows damage. drawHpBar stays in hit-fx.js, unused.
 
 // ──────────────────────────────────────────────
 // Checkpoint: flag pole — saves respawn position
@@ -897,7 +900,7 @@ export class DroneEnemy {
     const flash  = this._hitFlash > 0;
 
     ctx.save();
-    if (flash) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(this._t * 40); }
+    ctx.translate(this.x + this.w / 2, this.y + this.h); applyHitPose(ctx, this); ctx.translate(-(this.x + this.w / 2), -(this.y + this.h));
     // Flip horizontally when moving left
     if (this.vx < 0) {
       ctx.translate(this.x + this.w / 2, 0);
@@ -905,7 +908,7 @@ export class DroneEnemy {
       ctx.translate(-(this.x + this.w / 2), 0);
     }
     if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, this.x, this.y, this.w, this.h);
+      drawReactSprite(ctx, img, this.x, this.y, this.w, this.h, this);
     } else {
       ctx.fillStyle = '#884400';
       ctx.fillRect(this.x, this.y, this.w, this.h);
@@ -915,7 +918,7 @@ export class DroneEnemy {
     // Tell draws AFTER ctx.restore() so the horizontal flip above cannot mirror it —
     // a mirrored exclamation mark reads as a glitch.
     this.drawTell(ctx);
-    drawHpBar(ctx, this);
+    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27)
   }
 }
 
@@ -1378,10 +1381,31 @@ export class ElectricBolt {
     this.variant = BOLT_PALETTES[opts.variant] ? opts.variant : 'high';
     this.power   = this.variant === 'banked' ? 1.4 : 1;
     this.seed    = Number.isFinite(opts.seed) ? opts.seed : nextShotSeed();
+    // Charged shot (hold L, Diel 2026-12-27): charged = 0..1 of a full bar. A charged shot is its own
+    // projectile: bigger box, pierces every enemy in its path (each one once) for `damage` hits,
+    // flies a little longer, and detonates where it stops, hitting enemies within `blast` px once.
+    this.charged = Math.max(0, Math.min(1, Number(opts.charged) || 0));
+    if (this.charged > 0) {
+      const f = this.charged;
+      this.variant = 'overcharge';
+      this.power   = 1.6 + 1.4 * f;
+      this.w = this.h = Math.round(10 + 14 * f);
+      this.x = x - this.w / 2;
+      this.y = y - this.h / 2;
+      this.damage  = 1 + Math.round(4 * f);
+      this.blast   = Math.round(36 + 44 * f);
+      this.maxLife = BOLT_MAX_LIFE * (1 + 0.4 * f);
+      this.struck  = [];  // enemies already pierced (plain array, so snapshots stay plain data)
+      this.hits    = 0;   // total hit() calls that landed, pierce + blast
+    } else {
+      this.damage  = 1;
+      this.maxLife = BOLT_MAX_LIFE;
+    }
     this.look    = shotLook(this.seed, this.power);
+    this._trailN = this.look.trail + (this.charged > 0 ? 10 : 0);
     this.endedBy = null;  // 'wall' | 'enemy' | 'kill' | 'shield' | 'range' once it is spent
     this._shedT  = 0;
-    trackTrail(this, this.cx, this.cy, this.look.trail);
+    trackTrail(this, this.cx, this.cy, this._trailN);
   }
   get pal() { return BOLT_PALETTES[this.variant]; }
 
@@ -1392,14 +1416,28 @@ export class ElectricBolt {
     if (!this.alive) return;
     this._life += dt;
     this._t    += dt;
-    if (this._life > BOLT_MAX_LIFE) { this._end('range', this.cx, this.cy); return; }
+    this._level = level; this._enemies = enemies;   // the charged blast needs them in _end
+    if (this._life > this.maxLife) { this._end('range', this.cx, this.cy); return; }
 
     const ox = this.cx, oy = this.cy;
     this.x += this.vx * dt;
     this.y += this.vy * dt;
-    trackTrail(this, this.cx, this.cy, this.look.trail);
+    trackTrail(this, this.cx, this.cy, this._trailN);
     this._shedT -= dt;
-    if (this._shedT <= 0) { this._shedT = 0.05 + hash01(this.seed, Math.floor(this._t * 50)) * 0.06; shed(this.cx, this.cy, Math.atan2(this.vy, this.vx), this.pal); }
+    if (this._shedT <= 0) {
+      const ang = Math.atan2(this.vy, this.vx);
+      if (this.charged > 0) {
+        // a thick ember stream in both colours
+        this._shedT = 0.018 + hash01(this.seed, Math.floor(this._t * 90)) * 0.02;
+        shed(this.cx, this.cy, ang, this.pal, 2);
+        shed(this.cx, this.cy, ang, CHARGE_ACCENT, 1);
+        this._wakeT = (this._wakeT || 0) - 1;
+        if (this._wakeT <= 0) { this._wakeT = 4; chargedWake(this.cx, this.cy, ang, this.charged); }
+      } else {
+        this._shedT = 0.05 + hash01(this.seed, Math.floor(this._t * 50)) * 0.06;
+        shed(this.cx, this.cy, ang, this.pal);
+      }
+    }
 
     // solidAt takes tile coords (world_px / TILE)
     const TILE = 32;
@@ -1429,6 +1467,8 @@ export class ElectricBolt {
       this._end('wall', ox, oy, -this.vx / l, -this.vy / l);
       return;
     }
+
+    if (this.charged > 0) { this._pierce(level, enemies); return; }
 
     for (const e of enemies) {
       if (!e.alive) continue;
@@ -1461,9 +1501,63 @@ export class ElectricBolt {
     }
   }
 
+  // Charged shot vs enemies: box overlap with the drawn body, every enemy in the path once, up to
+  // `damage` hits each. A front block (Enforcer shield, riot guard, boss phase) stops the shot there,
+  // and it detonates on the shield.
+  _pierce(level, enemies) {
+    const l = Math.hypot(this.vx, this.vy) || 1, nx = -this.vx / l, ny = -this.vy / l;
+    for (const e of enemies) {
+      if (!e.alive || this.struck.includes(e)) continue;
+      const hb = typeof e.hurtBox === 'function' ? e.hurtBox() : e;
+      if (this.x > hb.x + hb.w || this.x + this.w < hb.x || this.y > hb.y + hb.h || this.y + this.h < hb.y) continue;
+      this.struck.push(e);
+      let result = null, landed = 0;
+      // The hits land as one strike: an enemy that turns to face the shooter on the first hit
+      // (riot guard, grunts in patrol) is judged on the facing it had when the shot arrived.
+      const facing0 = e.facing;
+      for (let i = 0; i < this.damage && e.alive; i++) {
+        if (i > 0 && facing0 !== undefined) e.facing = facing0;
+        const r = e.hit(level, { x: this.cx, dirX: Math.sign(this.vx) });
+        if (r === 'blocked' || r === 'ignored') { if (!landed) result = r; break; }
+        landed++; result = r;
+      }
+      this.hits += landed;
+      this._hitFx(level, e, landed ? result : 'blocked');
+      if (!landed) { this._end('shield', this.cx, this.cy, nx, ny); return; }
+      impact(this.cx, this.cy, { nx, ny, pal: this.pal, power: this.power * 0.8, surface: !e.alive ? 'kill' : 'enemy' });
+    }
+  }
+
+  _hitFx(level, e, result) {
+    if (!Array.isArray(level?.fxEvents)) return;
+    const dir = Math.sign(this.vx) || (this.cx <= e.cx ? 1 : -1);
+    const at = contactPoint(e, -dir);
+    // move 'bolt': the projectile impact is already drawn, so juice adds no melee impact clip.
+    level.fxEvents.push({ name: 'hero-hit', move: 'bolt', charged: this.charged > 0, connected: true, result,
+      defeated: !e.alive, ex: e.cx, ey: e.cy, x: this.cx, y: this.cy, dir, hitX: at.x, hitY: at.y });
+    while (level.fxEvents.length > 12) level.fxEvents.shift();
+  }
+
   _end(how, x, y, nx = 0, ny = -1) {
     this.alive = false;
     this.endedBy = how;
+    if (this.charged > 0) {
+      chargedBurst(x, y, this.charged, { nx, ny, radius: this.blast, surface: how === 'range' ? 'air' : how });
+      // The blast: every live enemy whose body is within `blast` px takes one hit, except the
+      // ones the shot already pierced.
+      const level = this._level, enemies = this._enemies || [];
+      for (const e of enemies) {
+        if (!e.alive || this.struck.includes(e)) continue;
+        const hb = typeof e.hurtBox === 'function' ? e.hurtBox() : e;
+        const qx = Math.max(hb.x, Math.min(x, hb.x + hb.w)), qy = Math.max(hb.y, Math.min(y, hb.y + hb.h));
+        if (Math.hypot(qx - x, qy - y) > this.blast) continue;
+        this.struck.push(e);
+        const r = e.hit(level, { x, dirX: Math.sign(e.cx - x) || 1 });
+        if (r !== 'blocked' && r !== 'ignored') this.hits++;
+        this._hitFx(level, e, r);
+      }
+      return;
+    }
     if (how === 'range') fizzle(x, y, this.pal);
     else impact(x, y, { nx, ny, pal: this.pal, power: this.power, surface: how });
   }
@@ -1473,6 +1567,24 @@ export class ElectricBolt {
     const frames = getBoltFrames();
     const frame = frames[Math.floor(this._t * 12) % frames.length];
     const L = this.look, p = this.pal, ang = Math.atan2(this.vy, this.vx);
+    if (this.charged > 0) {
+      drawChargedShot(ctx, this.cx, this.cy, ang, this.charged, this._t, this.seed, trailOf(this));
+      // the bolt sprite rides inside the orb, spun and oversized, as the hot core
+      if (frame.complete && frame.naturalWidth > 0) {
+        const kick = this._t < 0.1 ? 1 + (1 - this._t / 0.1) * 0.8 : 1;
+        const s = (0.85 + 0.45 * this.charged) * kick;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.45;
+        ctx.translate(Math.round(this.cx), Math.round(this.cy));
+        ctx.rotate(ang + Math.sin(this._t * 30) * 0.15);
+        ctx.scale(s, s);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(tintedFrame(frame, this.variant), -BOLT_FRAME_SIZE / 2, -BOLT_FRAME_SIZE / 2, BOLT_FRAME_SIZE, BOLT_FRAME_SIZE);
+        ctx.restore();
+      }
+      return;
+    }
     // Launch kick: the bolt leaves the hand oversized and settles in 90 ms; then a fast flicker pulse.
     const kick = this._t < 0.09 ? 1 + (1 - this._t / 0.09) * 0.55 : 1;
     const s = L.scale * kick * (1 + Math.sin(this._t * 42 + L.phase) * 0.06);

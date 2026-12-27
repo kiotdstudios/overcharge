@@ -112,6 +112,28 @@ export function createAudio(opts = {}) {
       tone({ type: 'triangle', f0: 1250 * pitch, f1: 620, dur: 0.16, vol: 0.05, at: 0.03 });
     },
     'bolt-fizzle': ({ pitch = 1 } = {}) => noise({ filter: 'highpass', f0: 5200 * pitch, f1: 2600, dur: 0.11, vol: 0.03 }),
+    // Charged bolt (hold L): a rising whine while it fills, a bright chime when the bar is full, a deep
+    // crack on release and a heavy boom where the shot detonates.
+    'bolt-charge-start': () => tone({ type: 'sawtooth', f0: 140, f1: 420, dur: 0.18, vol: 0.04 }),
+    'bolt-charge-tick': ({ pitch = 1, full = false } = {}) => {
+      tone({ type: full ? 'square' : 'sawtooth', f0: 260 * pitch, f1: 300 * pitch, dur: 0.09, vol: full ? 0.025 : 0.03 });
+      noise({ filter: 'bandpass', f0: 3200 * pitch, dur: 0.05, vol: 0.015, q: 6 });
+    },
+    'bolt-charge-full': () => {
+      tone({ type: 'triangle', f0: 1320, dur: 0.12, vol: 0.06 });
+      tone({ type: 'triangle', f0: 1980, dur: 0.18, vol: 0.05, at: 0.06 });
+      noise({ filter: 'highpass', f0: 5000, dur: 0.1, vol: 0.04 });
+    },
+    'bolt-charged-fire': ({ pitch = 1 } = {}) => {
+      tone({ type: 'sawtooth', f0: 520 * pitch, f1: 90, dur: 0.3, vol: 0.1 });
+      tone({ type: 'square', f0: 1500 * pitch, f1: 2600 * pitch, dur: 0.1, vol: 0.04 });
+      noise({ filter: 'lowpass', f0: 3200, f1: 300, dur: 0.28, vol: 0.1 });
+    },
+    'bolt-charged-burst': ({ pitch = 1 } = {}) => {
+      tone({ type: 'sine', f0: 140 * pitch, f1: 35, dur: 0.5, vol: 0.16 });
+      noise({ filter: 'lowpass', f0: 2400, f1: 120, dur: 0.45, vol: 0.13 });
+      tone({ type: 'triangle', f0: 1100 * pitch, f1: 400, dur: 0.22, vol: 0.05, at: 0.02 });
+    },
     'blast-wall': ({ pitch = 1 } = {}) => {
       noise({ filter: 'lowpass', f0: 1500 * pitch, f1: 200, dur: 0.15, vol: 0.07 });
       tone({ type: 'sine', f0: 150 * pitch, f1: 60, dur: 0.12, vol: 0.06 });

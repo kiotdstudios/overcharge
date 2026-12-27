@@ -6,6 +6,7 @@ import { TILE, GRAVITY, STUN_DURATION, STUN_COOLDOWN } from './constants.js';
 import { ray, blocked, beamHits, damage, drawPlasma, hitPlayer } from './drone-weapons.js';
 import { obstacleAhead, normaliseFacing, isFrontHit } from './enforcer.js';
 import { ChargePickup } from './electricity.js';
+import { applyHitPose, drawReactSprite, drawHitBurst } from './enemy-hit-fx.js';
 import { HOSTILE_PALETTES, impact, fizzle, muzzleFlash, trackTrail, trailOf, drawTrail, pixGlow,
   jagged, hash01, nextShotSeed } from './projectile-fx.js';
 
@@ -69,19 +70,7 @@ function frames(type, clip) {
   }
   return cache.get(key);
 }
-// White silhouette of a frame, for the hit flash (source-in fill, cached per image).
-const whites = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
-function whiteOf(img) {
-  if (!whites || typeof document === 'undefined') return null;
-  let c = whites.get(img);
-  if (!c) {
-    c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
-    whites.set(img, c);
-  }
-  return c;
-}
+// The hit flash is drawReactSprite (enemy-hit-fx.js): white pop, cyan tint, chroma split, glitch bands.
 
 // ---- sensing ------------------------------------------------------------------------------
 function clearLine(level, a, b) {
@@ -640,7 +629,9 @@ export class MiorEnemy {
       this._drawTells(ctx, pal, t);
       this._drawBody(ctx, deathLen);
       this._drawOverlay(ctx, pal, t);
-      if (this.alive && (this.hp < this.maxHp || (this.brain === 'boss' && this.mode !== 'patrol'))) this._drawHp(ctx);
+      // Only the boss keeps a bar (Diel 12-27: no red box over enemies); the hit reaction shows damage.
+      if (this.alive && this.brain === 'boss' && (this.hp < this.maxHp || this.mode !== 'patrol')) this._drawHp(ctx);
+      drawHitBurst(ctx, this);
     }
     this._drawBlasts(ctx, t);
   }
@@ -667,15 +658,12 @@ export class MiorEnemy {
     const bob = this.spec.fly && this.alive ? Math.round(Math.sin(this._t * 3.1 + this.x * 0.01) * 3) : 0;
     ctx.save(); ctx.imageSmoothingEnabled = false;
     ctx.translate(Math.round(a.wx), Math.round(a.wy + bob));
+    applyHitPose(ctx, this);
     if (this.facing < 0) ctx.scale(-1, 1);
     if (!this.alive && this.deathT > deathLen) ctx.globalAlpha = Math.max(0, 1 - (this.deathT - deathLen) / MIOR_TUNE.DEATH_HOLD);
     const ox = -a.ax * s, oy = -a.ay * s;
     if (img?.complete && img.naturalWidth) {
-      ctx.drawImage(img, ox, oy, size, size);
-      if (this._hitFlash > 0) {
-        const wimg = whiteOf(img);
-        if (wimg) { ctx.globalAlpha *= Math.min(1, this._hitFlash / MIOR_TUNE.HIT_FLASH) * 0.85; ctx.drawImage(wimg, ox, oy, size, size); }
-      }
+      drawReactSprite(ctx, img, ox, oy, size, size, this);
     } else {
       const ty = this.art.kind === 'air' ? -this.h / 2 : -this.h;
       ctx.fillStyle = this._hitFlash > 0 ? '#ffffff' : '#262a3c'; ctx.fillRect(-this.w / 2, ty, this.w, this.h);
@@ -748,9 +736,9 @@ export class MiorEnemy {
   }
   _drawHp(ctx) {
     const boss = this.brain === 'boss', w = boss ? 120 : Math.max(22, this.w), x = Math.round(this.cx - w / 2), y = Math.round(this.y - (boss ? 18 : 9));
-    ctx.fillStyle = '#1a0d0d'; ctx.fillRect(x - 1, y - 1, w + 2, boss ? 6 : 5);
-    ctx.fillStyle = boss && this._phase === 2 ? '#ff4a2a' : '#ff7733'; ctx.fillRect(x, y, Math.round(w * this.hp / this.maxHp), boss ? 4 : 3);
-    if (boss) { ctx.fillStyle = '#fff4d6'; ctx.fillRect(x + Math.round(w / 2), y - 1, 1, 6); }
+    ctx.fillStyle = '#0a0a0a'; ctx.fillRect(x - 1, y - 1, w + 2, boss ? 6 : 5);
+    ctx.fillStyle = boss && this._phase === 2 ? '#ffb21e' : '#ff6b00'; ctx.fillRect(x, y, Math.round(w * this.hp / this.maxHp), boss ? 4 : 3);
+    if (boss) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.round(w / 2), y - 1, 1, 6); }
   }
   _drawBlasts(ctx, t) {
     const plasma = [];
