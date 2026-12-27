@@ -200,7 +200,11 @@ export class EliteOperative {
       ctx.fillStyle = '#ff3349'; ctx.fillRect(2, -this.h + 8, 9, 2);
     }
     ctx.restore();
-    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27); the hit reaction shows damage
+    drawHitBurst(ctx, this);
+    if (this.alive && this.hp < this.maxHp) {
+      ctx.fillStyle = '#24162f'; ctx.fillRect(this.x, this.y - 10, this.w, 3);
+      ctx.fillStyle = '#e05d93'; ctx.fillRect(this.x, this.y - 10, this.w * this.hp / this.maxHp, 3);
+    }
   }
   snapshotCombat() {
     return { vy: this.vy, facing: this.facing, grounded: this.grounded,

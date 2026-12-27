@@ -12,7 +12,7 @@ import { ray, blocked } from './drone-weapons.js';
 // electricity.js builds Image objects at import time, so Node scripts must
 // import _dev/support/headless.mjs (which stubs Image) before this module.
 import { ChargePickup } from './electricity.js';
-import { WHITE_FLASH } from './hit-fx.js';
+import { drawHpBar, WHITE_FLASH } from './hit-fx.js';
 import { applyHitPose, drawReactSprite, drawHitBurst } from './enemy-hit-fx.js';
 
 // Every tuning number Chief approved, in one place. Tests import these too.
@@ -893,8 +893,10 @@ export class Enforcer {
       ctx.globalAlpha = 1;
     }
     ctx.restore();
-    // No HP bar (Diel 12-27: "remove the red box when hit"): the hit reaction shows damage.
     drawHitBurst(ctx, this);
+    // HP bar (Req 7.8): the shared bar in hit-fx.js, same as every other enemy
+    // (combat-movement-v2 Req 16.7: white lag segment, fade-out after the last hit).
+    drawHpBar(ctx, this);
     this._drawWaves(ctx);
   }
 

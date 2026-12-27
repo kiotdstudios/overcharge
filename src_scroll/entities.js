@@ -6,7 +6,7 @@ import { TILE, STUN_COOLDOWN, GRAVITY, CRATE_CONTACT_PAD, CRATE_SIZE, INTERACT_R
 import { ChargePickup, PipPickup } from './electricity.js';
 import { drawGlowRect } from './render.js';
 import { hitPlayer, blocked as weaponBlocked } from './drone-weapons.js';
-import { WHITE_FLASH, contactPoint } from './hit-fx.js';
+import { drawHpBar, WHITE_FLASH, contactPoint } from './hit-fx.js';
 import { applyHitPose, drawReactSprite, drawHitBurst } from './enemy-hit-fx.js';
 import { BOLT_PALETTES, HOSTILE_PALETTES, nextShotSeed, shotLook, impact, fizzle, shed, trackTrail, trailOf,
   drawTrail, drawCrackle, pixGlow, tintedFrame, hash01, CHARGE_ACCENT, chargedBurst, chargedWake, drawChargedShot } from './projectile-fx.js';
@@ -111,7 +111,8 @@ export class DrainEnemy {
     ctx.fillRect(this.x + 4,          this.y - 4, 3, 5);
     ctx.fillRect(this.x + this.w - 7, this.y - 4, 3, 5);
     ctx.restore();
-    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27)
+    drawHitBurst(ctx, this);
+    drawHpBar(ctx, this);
   }
 }
 
@@ -200,12 +201,14 @@ export class PatrolEnemy {
     ctx.fillStyle = flash ? '#ffffff' : '#ffaa66';
     ctx.fillRect(ex, this.y + 8, 3, 3);
     ctx.restore();
-    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27)
+    drawHitBurst(ctx, this);
+    drawHpBar(ctx, this);
   }
 }
 
-// Enemies draw no HP bar since 2026-12-27 (Diel: "remove the red box when hit"); the
-// hit reaction in enemy-hit-fx.js shows damage. drawHpBar stays in hit-fx.js, unused.
+// The shared HP bar (white lag segment, fade-out after the last hit) is
+// drawHpBar in hit-fx.js (combat-movement-v2 Req 16.7). It replaced the local
+// _drawHpBar here, which drew at all HP (a full bar on every undamaged enemy).
 
 // ──────────────────────────────────────────────
 // Checkpoint: flag pole — saves respawn position
@@ -918,7 +921,8 @@ export class DroneEnemy {
     // Tell draws AFTER ctx.restore() so the horizontal flip above cannot mirror it —
     // a mirrored exclamation mark reads as a glitch.
     this.drawTell(ctx);
-    drawHitBurst(ctx, this);   // no HP bar (Diel 12-27)
+    drawHitBurst(ctx, this);
+    drawHpBar(ctx, this);
   }
 }
 

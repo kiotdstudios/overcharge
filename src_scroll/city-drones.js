@@ -1,6 +1,7 @@
 import {DroneEnemy, DrainEnemy} from './entities.js';
 import {TILE, GRAVITY} from './constants.js';
 import {muzzle,sees,ray,damage,beamHits,updatePlasma,drawPlasma,drawLaser} from './drone-weapons.js';
+import {drawHpBar} from './hit-fx.js';
 import {applyHitPose,drawReactSprite,drawHitBurst} from './enemy-hit-fx.js';
 import {HOSTILE_PALETTES,impact,shed} from './projectile-fx.js';
 
@@ -23,7 +24,8 @@ function drawBody(ctx,e,frame){
  if(img.complete&&img.naturalWidth)drawReactSprite(ctx,img,-32,-60,64,64,e);
  else {ctx.fillStyle='#514467';ctx.fillRect(-e.w/2,-e.h,e.w,e.h);}
  ctx.restore();
- drawHitBurst(ctx,e); // no HP bar (Diel 12-27); the hit reaction shows damage
+ drawHitBurst(ctx,e);
+ drawHpBar(ctx,e); // shared bar, hit-fx.js (combat-movement-v2 Req 16.7)
 }
 
 export class SkySentry extends DroneEnemy {

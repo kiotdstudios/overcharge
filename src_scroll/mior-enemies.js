@@ -629,9 +629,8 @@ export class MiorEnemy {
       this._drawTells(ctx, pal, t);
       this._drawBody(ctx, deathLen);
       this._drawOverlay(ctx, pal, t);
-      // Only the boss keeps a bar (Diel 12-27: no red box over enemies); the hit reaction shows damage.
-      if (this.alive && this.brain === 'boss' && (this.hp < this.maxHp || this.mode !== 'patrol')) this._drawHp(ctx);
       drawHitBurst(ctx, this);
+      if (this.alive && (this.hp < this.maxHp || (this.brain === 'boss' && this.mode !== 'patrol'))) this._drawHp(ctx);
     }
     this._drawBlasts(ctx, t);
   }
@@ -736,9 +735,9 @@ export class MiorEnemy {
   }
   _drawHp(ctx) {
     const boss = this.brain === 'boss', w = boss ? 120 : Math.max(22, this.w), x = Math.round(this.cx - w / 2), y = Math.round(this.y - (boss ? 18 : 9));
-    ctx.fillStyle = '#0a0a0a'; ctx.fillRect(x - 1, y - 1, w + 2, boss ? 6 : 5);
-    ctx.fillStyle = boss && this._phase === 2 ? '#ffb21e' : '#ff6b00'; ctx.fillRect(x, y, Math.round(w * this.hp / this.maxHp), boss ? 4 : 3);
-    if (boss) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + Math.round(w / 2), y - 1, 1, 6); }
+    ctx.fillStyle = '#1a0d0d'; ctx.fillRect(x - 1, y - 1, w + 2, boss ? 6 : 5);
+    ctx.fillStyle = boss && this._phase === 2 ? '#ff4a2a' : '#ff7733'; ctx.fillRect(x, y, Math.round(w * this.hp / this.maxHp), boss ? 4 : 3);
+    if (boss) { ctx.fillStyle = '#fff4d6'; ctx.fillRect(x + Math.round(w / 2), y - 1, 1, 6); }
   }
   _drawBlasts(ctx, t) {
     const plasma = [];

@@ -153,8 +153,7 @@ const requested = [];
   c = fakeCtx(); drawHpBar(c, { x: 10.6, y: 50.4, w: 22, hp: 1, maxHp: 2, alive: true });
   check(ops(c, 'fillRect').every(x => x.args.every(Number.isInteger)), 'bar rectangles are pixel-aligned');
 
-  // Real enemies: no bar at full HP and none when damaged either (Diel 2026-12-27: "remove
-  // the red box when hit"; the hit reaction in enemy-hit-fx.js shows damage instead).
+  // Real enemies: full HP draws no bar, damaged draws the shared bar 10 px above.
   const FLOOR = 14 * TILE;
   const mkAll = () => [
     new DrainEnemy({ x: 100, y: FLOOR - 24, patrolLeft: 0, patrolRight: 400 }),
@@ -170,7 +169,8 @@ const requested = [];
     if (en.maxHp < 2) continue;
     en.hp = en.maxHp - 1;
     c = fakeCtx(); en.draw(c);
-    check(!ops(c, 'fillRect').some(x => x.fill === HP_BAR.BACK || x.fill === HP_BAR.BORDER || x.fill === HP_BAR.FILL), `${name} damaged: still no HP bar`);
+    const back = ops(c, 'fillRect').find(x => x.fill === HP_BAR.BACK);
+    check(back && JSON.stringify(back.args) === JSON.stringify([Math.round(en.x), Math.round(en.y) - 10, Math.round(en.w), 3]), `${name} damaged: shared bar, width w, 3 px tall, 10 px above`);
   }
 
   // Through a real Level: Level.update ticks the bar; the timers stay out of snapshots.

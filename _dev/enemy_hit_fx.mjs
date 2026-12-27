@@ -1,5 +1,5 @@
 // enemy_hit_fx.mjs - the enemy hit reaction (Diel 2026-12-27: "also remove the red box when hit, needs to
-// be a better more dynamic hit animation/vfx"). No HP bar over enemies any more; a landed hit plays
+// be a better more dynamic hit animation/vfx"). HP bars kept (Diel 12-27: "bring the HP bars back"); a landed hit plays
 // knock / lean / squash, a white pop into a flickering cyan tint, chroma ghosts, glitch bands, arcs,
 // a spark star, a shock ring and shards (src_scroll/enemy-hit-fx.js).
 import { Level, Player, step, flat } from './support/headless.mjs';
@@ -123,7 +123,7 @@ sec('drawHitBurst: spark star, ring, arcs, shards; no pink, no box');
   ok(drawHitBurst(fakeCtx(), box()) === false, 'no reaction: draws nothing');
 }
 
-sec('Real enemies: damaged ones draw no bar; a hit plays the reaction through the Level');
+sec('Real enemies: damaged ones draw their HP bar; a hit plays the reaction through the Level');
 {
   const mk = () => [
     new MiorEnemy({ type: 'security-grunt', x: 300, y: FLOOR - 40, facing: 1 }),
@@ -141,7 +141,7 @@ sec('Real enemies: damaged ones draw no bar; a hit plays the reaction through th
     en.hp = en.maxHp - 1;
     let c = fakeCtx(); en.draw(c);
     const f = fills(c);
-    ok(!f.some(x => x === HP_BAR.BACK || x === HP_BAR.FILL || x === '#1a0d0d' || x === '#e05d93' || x === '#24162f'), `${name}: damaged, no HP bar`);
+    ok(f.some(x => x === HP_BAR.BACK || x === '#1a0d0d' || x === '#24162f'), `${name}: damaged, HP bar is back`);
     tickHitReact(en, DT, hero(100)); en._hr.t = 0.02;
     c = fakeCtx(); en.draw(c);
     ok(ops(c, 'transform').length >= 1 && ops(c, 'fillRect').length > 40, `${name}: hit reaction drawn (pose + burst)`);
