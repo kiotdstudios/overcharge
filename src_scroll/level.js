@@ -16,6 +16,12 @@ import { Npc, drawNpcBubbles } from './npc.js';
 import { StreetLitter } from './street-litter.js';
 
 export const CLIMBABLE_LADDER_SRC = 'assets/objects/night-city-props/ladder/ladder.png';
+// Stair flights the Hero walks up without jumping. Like the ladder, the art's
+// exact source path is the walkable volume; flipX makes it rise to the left.
+export const WALKABLE_STAIR_SRCS = Object.freeze([
+  'assets/tilesets/mior_district/platforms/stair_3.png',
+  'assets/tilesets/mior_district/platforms/stair_5.png',
+]);
 export const GRAPPLE_ANCHOR_SRC = 'assets/objects/night-city-props/grapple-anchor/anchor.png';
 
 export class Level {
@@ -138,6 +144,9 @@ export class Level {
     this.ladders = (def.decorations || []).filter(d => d.src === CLIMBABLE_LADDER_SRC &&
       (!d.rotation || d.rotation === 180) && d.w > 0 && d.h > 0)
       .map(d => ({ x: d.x, y: d.y, w: d.w, h: d.h }));
+    this.stairs = (def.decorations || []).filter(d => WALKABLE_STAIR_SRCS.includes(d.src) &&
+      !d.rotation && d.w > 0 && d.h > 0)
+      .map(d => ({ x: d.x, y: d.y, w: d.w, h: d.h, rises: d.flipX ? -1 : 1 }));
     this.grappleAnchors = (def.decorations || []).filter(d => d.src === GRAPPLE_ANCHOR_SRC && d.w > 0 && d.h > 0)
       .map(d => ({ x: d.x + d.w / 2, y: d.y + d.h / 2 }));
 

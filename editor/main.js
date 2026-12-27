@@ -1670,6 +1670,11 @@ function _propLabel(assetId) {
     prop_ncp_plug_sign:      'PLUG',
     prop_mior_power_node:     'NODE',
     prop_mior_neon_sign_box:  'SIGN',
+    prop_mior_street_lamp:    'LAMP',
+    prop_mior_ac_unit_big:    'AC',
+    prop_mior_alarm_beacon:   'BEACON',
+    prop_mior_billboard_safer_tomorrow: 'BOARD',
+    prop_mior_mior_van:       'VAN',
   };
   if (SHORT[assetId]) return SHORT[assetId];
   return String(assetId || 'PROP').replace(/^prop_ncp_/, '').split('_')[0].toUpperCase();

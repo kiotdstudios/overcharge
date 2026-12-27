@@ -2,12 +2,27 @@
  "slug": "alarm_beacon",
  "w": 48,
  "h": 48,
- "frames": 6,
+ "frames": 7,
  "fps": 10,
  "footRow": 47,
  "light": {
   "x": 24,
   "y": 25,
   "color": "#ff3349"
+ },
+ "decoFrames": 6,
+ "role": "energy source",
+ "states": {
+  "active": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "drained": [
+   6
+  ]
  }
 }

@@ -2,7 +2,7 @@
  "slug": "street_lamp",
  "w": 78,
  "h": 112,
- "frames": 4,
+ "frames": 9,
  "fps": 4,
  "footRow": 111,
  "light": {
@@ -11,5 +11,22 @@
   "color": "#ffb347",
   "radius": 28
  },
- "note": "warm halo baked; frames flicker subtly; pole base at footRow, pole center x=0"
+ "note": "warm halo baked; frames flicker subtly; pole base at footRow, pole center x=0",
+ "decoFrames": 4,
+ "role": "energy source",
+ "states": {
+  "active": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "drained": [
+   8
+  ]
+ }
 }

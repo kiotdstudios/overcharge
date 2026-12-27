@@ -54,7 +54,8 @@ for (const t of MIOR_TYPES) {
 ok(!isMiorEditorType('enforcer') && !isMiorEditorType('patrol'), 'older enemy types are not MIOR');
 
 // 4. MIOR power props are absorbable sources with their own charge tier and clips.
-for (const [id, frames] of [['prop_mior_power_node', 9], ['prop_mior_neon_sign_box', 9]]) {
+for (const [id, frames] of [['prop_mior_power_node', 9], ['prop_mior_neon_sign_box', 9], ['prop_mior_street_lamp', 9], ['prop_mior_ac_unit_big', 9],
+  ['prop_mior_alarm_beacon', 7], ['prop_mior_billboard_safer_tomorrow', 9], ['prop_mior_mior_van', 9]]) {
   const a = byId(id);
   ok(a && a.spawnsKind === 'source-prop', `${id} places as an absorbable source`);
   if (!a) continue;

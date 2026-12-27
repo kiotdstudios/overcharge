@@ -2,8 +2,26 @@
  "slug": "billboard_safer_tomorrow",
  "w": 120,
  "h": 70,
- "frames": 1,
- "fps": 0,
+ "frames": 9,
+ "fps": 8,
  "footRow": 69,
- "note": "A SAFER TOMORROW"
+ "note": "LED screen: MIOR / A SAFER / TOMORROW cycle, 00-07 lit, 08 dark",
+ "decoFrames": 1,
+ "role": "energy source",
+ "states": {
+  "active": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "drained": [
+   8
+  ]
+ },
+ "name": "MIOR LED billboard"
 }

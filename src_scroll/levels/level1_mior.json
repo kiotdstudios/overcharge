@@ -4773,23 +4773,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_ac_unit_big_41",
-      "src": "assets/objects/mior-props/ac_unit_big/frame_000.png",
-      "x": 384,
-      "y": 210,
-      "w": 68,
-      "h": 46,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/ac_unit_big/frame_000.png",
-        "assets/objects/mior-props/ac_unit_big/frame_001.png",
-        "assets/objects/mior-props/ac_unit_big/frame_002.png",
-        "assets/objects/mior-props/ac_unit_big/frame_003.png"
-      ],
-      "fps": 14
-    },
-    {
-      "id": "mior_roof_access_door_42",
+      "id": "mior_roof_access_door_41",
       "src": "assets/objects/mior-props/roof_access_door/frame_000.png",
       "x": 456,
       "y": 209,
@@ -4798,16 +4782,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_billboard_safer_tomorrow_43",
-      "src": "assets/objects/mior-props/billboard_safer_tomorrow/frame_000.png",
-      "x": 640,
-      "y": 282,
-      "w": 120,
-      "h": 70,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_roof_vent_44",
+      "id": "mior_roof_vent_42",
       "src": "assets/objects/mior-props/roof_vent/frame_000.png",
       "x": 864,
       "y": 285,
@@ -4823,36 +4798,43 @@
       "fps": 6
     },
     {
-      "id": "mior_street_lamp_45",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 256,
-      "y": 496,
-      "w": 78,
-      "h": 112,
+      "id": "mior_stair_43",
+      "src": "assets/tilesets/mior_district/platforms/stair_5.png",
+      "x": 224,
+      "y": 448,
+      "w": 160,
+      "h": 160,
       "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
+      "flipX": true
     },
     {
-      "id": "mior_street_lamp_46",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 768,
-      "y": 496,
-      "w": 78,
-      "h": 112,
+      "id": "mior_stair_44",
+      "src": "assets/tilesets/mior_district/platforms/stair_3.png",
+      "x": 128,
+      "y": 352,
+      "w": 96,
+      "h": 96,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_stair_45",
+      "src": "assets/tilesets/mior_district/platforms/stair_3.png",
+      "x": 256,
+      "y": 256,
+      "w": 96,
+      "h": 96,
       "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
+      "flipX": true
+    },
+    {
+      "id": "mior_stair_46",
+      "src": "assets/tilesets/mior_district/platforms/stair_3.png",
+      "x": 544,
+      "y": 256,
+      "w": 96,
+      "h": 96,
+      "tileLayer": "back",
+      "flipX": true
     },
     {
       "id": "mior_fire_hydrant_47",
@@ -4891,16 +4873,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_mior_van_51",
-      "src": "assets/objects/mior-props/mior_van/frame_000.png",
-      "x": 996,
-      "y": 549,
-      "w": 121,
-      "h": 59,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_train_52",
+      "id": "mior_train_51",
       "src": "assets/tilesets/mior_district/buildings/train/stair_up.png",
       "x": 1120,
       "y": 301,
@@ -4909,9 +4882,18 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_53",
+      "id": "mior_train_52",
       "src": "assets/tilesets/mior_district/buildings/train/support_bay.png",
       "x": 1280,
+      "y": 493,
+      "w": 96,
+      "h": 128,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_train_53",
+      "src": "assets/tilesets/mior_district/buildings/train/support_bay.png",
+      "x": 1376,
       "y": 493,
       "w": 96,
       "h": 128,
@@ -4920,7 +4902,7 @@
     {
       "id": "mior_train_54",
       "src": "assets/tilesets/mior_district/buildings/train/support_bay.png",
-      "x": 1376,
+      "x": 1472,
       "y": 493,
       "w": 96,
       "h": 128,
@@ -4929,7 +4911,7 @@
     {
       "id": "mior_train_55",
       "src": "assets/tilesets/mior_district/buildings/train/support_bay.png",
-      "x": 1472,
+      "x": 1568,
       "y": 493,
       "w": 96,
       "h": 128,
@@ -4938,7 +4920,7 @@
     {
       "id": "mior_train_56",
       "src": "assets/tilesets/mior_district/buildings/train/support_bay.png",
-      "x": 1568,
+      "x": 1664,
       "y": 493,
       "w": 96,
       "h": 128,
@@ -4947,15 +4929,6 @@
     {
       "id": "mior_train_57",
       "src": "assets/tilesets/mior_district/buildings/train/support_bay.png",
-      "x": 1664,
-      "y": 493,
-      "w": 96,
-      "h": 128,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_train_58",
-      "src": "assets/tilesets/mior_district/buildings/train/support_bay.png",
       "x": 1760,
       "y": 493,
       "w": 96,
@@ -4963,25 +4936,25 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_59",
+      "id": "mior_train_58",
       "src": "assets/tilesets/mior_district/buildings/train/canopy.png",
       "x": 1280,
       "y": 237,
       "w": 96,
       "h": 64,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_train_59",
+      "src": "assets/tilesets/mior_district/buildings/train/deck_bay.png",
+      "x": 1280,
+      "y": 301,
+      "w": 96,
+      "h": 192,
       "tileLayer": "back"
     },
     {
       "id": "mior_train_60",
-      "src": "assets/tilesets/mior_district/buildings/train/deck_bay.png",
-      "x": 1280,
-      "y": 301,
-      "w": 96,
-      "h": 192,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_train_61",
       "src": "assets/tilesets/mior_district/buildings/train/canopy.png",
       "x": 1376,
       "y": 237,
@@ -4990,7 +4963,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_62",
+      "id": "mior_train_61",
       "src": "assets/tilesets/mior_district/buildings/train/deck_bay.png",
       "x": 1376,
       "y": 301,
@@ -4999,7 +4972,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_63",
+      "id": "mior_train_62",
       "src": "assets/tilesets/mior_district/buildings/train/deck_sign.png",
       "x": 1472,
       "y": 301,
@@ -5008,25 +4981,25 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_64",
+      "id": "mior_train_63",
       "src": "assets/tilesets/mior_district/buildings/train/canopy.png",
       "x": 1600,
       "y": 237,
       "w": 96,
       "h": 64,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_train_64",
+      "src": "assets/tilesets/mior_district/buildings/train/deck_bay.png",
+      "x": 1600,
+      "y": 301,
+      "w": 96,
+      "h": 192,
       "tileLayer": "back"
     },
     {
       "id": "mior_train_65",
-      "src": "assets/tilesets/mior_district/buildings/train/deck_bay.png",
-      "x": 1600,
-      "y": 301,
-      "w": 96,
-      "h": 192,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_train_66",
       "src": "assets/tilesets/mior_district/buildings/train/canopy.png",
       "x": 1696,
       "y": 237,
@@ -5035,7 +5008,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_67",
+      "id": "mior_train_66",
       "src": "assets/tilesets/mior_district/buildings/train/deck_bay.png",
       "x": 1696,
       "y": 301,
@@ -5044,7 +5017,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_68",
+      "id": "mior_train_67",
       "src": "assets/tilesets/mior_district/buildings/train/deck_end.png",
       "x": 1792,
       "y": 301,
@@ -5053,7 +5026,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_train_69",
+      "id": "mior_train_68",
       "src": "assets/tilesets/mior_district/buildings/train/train_car/frame_000.png",
       "x": 1408,
       "y": 352,
@@ -5069,7 +5042,7 @@
       "fps": 8
     },
     {
-      "id": "mior_tree_70",
+      "id": "mior_tree_69",
       "src": "assets/objects/mior-props/tree/frame_000.png",
       "x": 1960,
       "y": 489,
@@ -5078,23 +5051,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_street_lamp_71",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 1856,
-      "y": 496,
-      "w": 78,
-      "h": 112,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
-    },
-    {
-      "id": "mior_cw_72",
+      "id": "mior_cw_70",
       "src": "assets/tilesets/mior_district/platforms/catwalk_left.png",
       "x": 1856,
       "y": 352,
@@ -5103,7 +5060,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_73",
+      "id": "mior_cw_71",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 1888,
       "y": 352,
@@ -5112,7 +5069,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_74",
+      "id": "mior_cw_72",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 1920,
       "y": 352,
@@ -5121,7 +5078,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_75",
+      "id": "mior_cw_73",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 1952,
       "y": 352,
@@ -5130,7 +5087,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_76",
+      "id": "mior_cw_74",
       "src": "assets/tilesets/mior_district/platforms/catwalk_right.png",
       "x": 1984,
       "y": 352,
@@ -5139,10 +5096,28 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_77",
+      "id": "mior_gd_75",
       "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
       "x": 1856,
       "y": 384,
+      "w": 32,
+      "h": 32,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_gd_76",
+      "src": "assets/tilesets/mior_district/platforms/girder_fill.png",
+      "x": 1856,
+      "y": 416,
+      "w": 32,
+      "h": 32,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_gd_77",
+      "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
+      "x": 1856,
+      "y": 448,
       "w": 32,
       "h": 32,
       "tileLayer": "back"
@@ -5151,7 +5126,7 @@
       "id": "mior_gd_78",
       "src": "assets/tilesets/mior_district/platforms/girder_fill.png",
       "x": 1856,
-      "y": 416,
+      "y": 480,
       "w": 32,
       "h": 32,
       "tileLayer": "back"
@@ -5160,7 +5135,7 @@
       "id": "mior_gd_79",
       "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
       "x": 1856,
-      "y": 448,
+      "y": 512,
       "w": 32,
       "h": 32,
       "tileLayer": "back"
@@ -5169,7 +5144,7 @@
       "id": "mior_gd_80",
       "src": "assets/tilesets/mior_district/platforms/girder_fill.png",
       "x": 1856,
-      "y": 480,
+      "y": 544,
       "w": 32,
       "h": 32,
       "tileLayer": "back"
@@ -5178,31 +5153,13 @@
       "id": "mior_gd_81",
       "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
       "x": 1856,
-      "y": 512,
-      "w": 32,
-      "h": 32,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_gd_82",
-      "src": "assets/tilesets/mior_district/platforms/girder_fill.png",
-      "x": 1856,
-      "y": 544,
-      "w": 32,
-      "h": 32,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_gd_83",
-      "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
-      "x": 1856,
       "y": 576,
       "w": 32,
       "h": 32,
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_84",
+      "id": "mior_gd_82",
       "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
       "x": 1984,
       "y": 384,
@@ -5211,7 +5168,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_85",
+      "id": "mior_gd_83",
       "src": "assets/tilesets/mior_district/platforms/girder_fill.png",
       "x": 1984,
       "y": 416,
@@ -5220,7 +5177,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_86",
+      "id": "mior_gd_84",
       "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
       "x": 1984,
       "y": 448,
@@ -5229,7 +5186,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_87",
+      "id": "mior_gd_85",
       "src": "assets/tilesets/mior_district/platforms/girder_fill.png",
       "x": 1984,
       "y": 480,
@@ -5238,7 +5195,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_88",
+      "id": "mior_gd_86",
       "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
       "x": 1984,
       "y": 512,
@@ -5247,7 +5204,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_89",
+      "id": "mior_gd_87",
       "src": "assets/tilesets/mior_district/platforms/girder_fill.png",
       "x": 1984,
       "y": 544,
@@ -5256,7 +5213,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_gd_90",
+      "id": "mior_gd_88",
       "src": "assets/tilesets/mior_district/platforms/girder_cross.png",
       "x": 1984,
       "y": 576,
@@ -5265,7 +5222,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_91",
+      "id": "mior_office_89",
       "src": "assets/tilesets/mior_district/buildings/office/base_left.png",
       "x": 2016,
       "y": 480,
@@ -5274,7 +5231,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_92",
+      "id": "mior_office_90",
       "src": "assets/tilesets/mior_district/buildings/office/base_bay.png",
       "x": 2080,
       "y": 480,
@@ -5283,7 +5240,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_93",
+      "id": "mior_office_91",
       "src": "assets/tilesets/mior_district/buildings/office/base_entry.png",
       "x": 2176,
       "y": 480,
@@ -5292,7 +5249,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_94",
+      "id": "mior_office_92",
       "src": "assets/tilesets/mior_district/buildings/office/base_bay.png",
       "x": 2304,
       "y": 480,
@@ -5301,7 +5258,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_95",
+      "id": "mior_office_93",
       "src": "assets/tilesets/mior_district/buildings/office/base_bay.png",
       "x": 2400,
       "y": 480,
@@ -5310,7 +5267,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_96",
+      "id": "mior_office_94",
       "src": "assets/tilesets/mior_district/buildings/office/base_right.png",
       "x": 2496,
       "y": 480,
@@ -5319,7 +5276,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_97",
+      "id": "mior_office_95",
       "src": "assets/tilesets/mior_district/buildings/office/upper_left.png",
       "x": 2016,
       "y": 384,
@@ -5328,7 +5285,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_98",
+      "id": "mior_office_96",
       "src": "assets/tilesets/mior_district/buildings/office/upper_bay.png",
       "x": 2080,
       "y": 384,
@@ -5337,7 +5294,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_99",
+      "id": "mior_office_97",
       "src": "assets/tilesets/mior_district/buildings/office/upper_identity.png",
       "x": 2176,
       "y": 384,
@@ -5346,7 +5303,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_100",
+      "id": "mior_office_98",
       "src": "assets/tilesets/mior_district/buildings/office/upper_bay.png",
       "x": 2304,
       "y": 384,
@@ -5355,7 +5312,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_101",
+      "id": "mior_office_99",
       "src": "assets/tilesets/mior_district/buildings/office/upper_bay.png",
       "x": 2400,
       "y": 384,
@@ -5364,7 +5321,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_102",
+      "id": "mior_office_100",
       "src": "assets/tilesets/mior_district/buildings/office/upper_left.png",
       "x": 2496,
       "y": 384,
@@ -5374,7 +5331,7 @@
       "flipX": true
     },
     {
-      "id": "mior_office_103",
+      "id": "mior_office_101",
       "src": "assets/tilesets/mior_district/buildings/office/upper_left.png",
       "x": 2016,
       "y": 288,
@@ -5383,7 +5340,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_104",
+      "id": "mior_office_102",
       "src": "assets/tilesets/mior_district/buildings/office/variants/upper_bay_blinds.png",
       "x": 2080,
       "y": 288,
@@ -5392,7 +5349,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_105",
+      "id": "mior_office_103",
       "src": "assets/tilesets/mior_district/buildings/office/variants/upper_bay_wide128.png",
       "x": 2176,
       "y": 288,
@@ -5401,7 +5358,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_106",
+      "id": "mior_office_104",
       "src": "assets/tilesets/mior_district/buildings/office/upper_bay.png",
       "x": 2304,
       "y": 288,
@@ -5410,7 +5367,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_107",
+      "id": "mior_office_105",
       "src": "assets/tilesets/mior_district/buildings/office/variants/upper_bay_desks.png",
       "x": 2400,
       "y": 288,
@@ -5419,7 +5376,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_108",
+      "id": "mior_office_106",
       "src": "assets/tilesets/mior_district/buildings/office/upper_left.png",
       "x": 2496,
       "y": 288,
@@ -5429,7 +5386,7 @@
       "flipX": true
     },
     {
-      "id": "mior_office_109",
+      "id": "mior_office_107",
       "src": "assets/tilesets/mior_district/buildings/office/crown.png",
       "x": 2016,
       "y": 240,
@@ -5438,7 +5395,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_110",
+      "id": "mior_office_108",
       "src": "assets/tilesets/mior_district/buildings/office/crown.png",
       "x": 2112,
       "y": 240,
@@ -5447,7 +5404,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_111",
+      "id": "mior_office_109",
       "src": "assets/tilesets/mior_district/buildings/office/crown_pier.png",
       "x": 2208,
       "y": 240,
@@ -5456,7 +5413,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_112",
+      "id": "mior_office_110",
       "src": "assets/tilesets/mior_district/buildings/office/crown.png",
       "x": 2240,
       "y": 240,
@@ -5465,7 +5422,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_113",
+      "id": "mior_office_111",
       "src": "assets/tilesets/mior_district/buildings/office/crown.png",
       "x": 2336,
       "y": 240,
@@ -5474,7 +5431,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_114",
+      "id": "mior_office_112",
       "src": "assets/tilesets/mior_district/buildings/office/crown.png",
       "x": 2432,
       "y": 240,
@@ -5483,7 +5440,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_office_115",
+      "id": "mior_office_113",
       "src": "assets/tilesets/mior_district/buildings/office/crown_pier.png",
       "x": 2528,
       "y": 240,
@@ -5492,7 +5449,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_mior_logo_neon_116",
+      "id": "mior_mior_logo_neon_114",
       "src": "assets/objects/mior-props/mior_logo_neon/frame_000.png",
       "x": 2148,
       "y": 187,
@@ -5510,7 +5467,7 @@
       "fps": 10
     },
     {
-      "id": "mior_ac_unit_small_117",
+      "id": "mior_ac_unit_small_115",
       "src": "assets/objects/mior-props/ac_unit_small/frame_000.png",
       "x": 2080,
       "y": 231,
@@ -5526,7 +5483,7 @@
       "fps": 12
     },
     {
-      "id": "mior_solar_panel_118",
+      "id": "mior_solar_panel_116",
       "src": "assets/objects/mior-props/solar_panel/frame_000.png",
       "x": 2368,
       "y": 226,
@@ -5535,7 +5492,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_119",
+      "id": "mior_cw_117",
       "src": "assets/tilesets/mior_district/platforms/catwalk_left.png",
       "x": 2560,
       "y": 256,
@@ -5544,7 +5501,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_120",
+      "id": "mior_cw_118",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 2592,
       "y": 256,
@@ -5553,7 +5510,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_121",
+      "id": "mior_cw_119",
       "src": "assets/tilesets/mior_district/platforms/catwalk_right.png",
       "x": 2624,
       "y": 256,
@@ -5562,7 +5519,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_122",
+      "id": "mior_research_120",
       "src": "assets/tilesets/mior_district/buildings/research/base_left.png",
       "x": 2656,
       "y": 480,
@@ -5571,7 +5528,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_123",
+      "id": "mior_research_121",
       "src": "assets/tilesets/mior_district/buildings/research/base_bay.png",
       "x": 2720,
       "y": 480,
@@ -5580,7 +5537,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_124",
+      "id": "mior_research_122",
       "src": "assets/tilesets/mior_district/buildings/research/base_entry.png",
       "x": 2816,
       "y": 480,
@@ -5589,7 +5546,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_125",
+      "id": "mior_research_123",
       "src": "assets/tilesets/mior_district/buildings/research/base_bay.png",
       "x": 2944,
       "y": 480,
@@ -5598,7 +5555,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_126",
+      "id": "mior_research_124",
       "src": "assets/tilesets/mior_district/buildings/research/base_right.png",
       "x": 3040,
       "y": 480,
@@ -5607,7 +5564,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_127",
+      "id": "mior_research_125",
       "src": "assets/tilesets/mior_district/buildings/research/upper_left.png",
       "x": 2656,
       "y": 384,
@@ -5616,7 +5573,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_128",
+      "id": "mior_research_126",
       "src": "assets/tilesets/mior_district/buildings/research/upper_bay.png",
       "x": 2720,
       "y": 384,
@@ -5625,7 +5582,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_129",
+      "id": "mior_research_127",
       "src": "assets/tilesets/mior_district/buildings/research/upper_identity.png",
       "x": 2816,
       "y": 384,
@@ -5634,7 +5591,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_130",
+      "id": "mior_research_128",
       "src": "assets/tilesets/mior_district/buildings/research/upper_bay.png",
       "x": 2944,
       "y": 384,
@@ -5643,7 +5600,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_131",
+      "id": "mior_research_129",
       "src": "assets/tilesets/mior_district/buildings/research/upper_left.png",
       "x": 3040,
       "y": 384,
@@ -5653,7 +5610,7 @@
       "flipX": true
     },
     {
-      "id": "mior_research_132",
+      "id": "mior_research_130",
       "src": "assets/tilesets/mior_district/buildings/research/upper_left.png",
       "x": 2656,
       "y": 288,
@@ -5662,7 +5619,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_133",
+      "id": "mior_research_131",
       "src": "assets/tilesets/mior_district/buildings/research/variants/upper_bay_vent.png",
       "x": 2720,
       "y": 288,
@@ -5671,7 +5628,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_134",
+      "id": "mior_research_132",
       "src": "assets/tilesets/mior_district/buildings/research/upper_bay.png",
       "x": 2816,
       "y": 288,
@@ -5680,7 +5637,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_135",
+      "id": "mior_research_133",
       "src": "assets/tilesets/mior_district/buildings/research/upper_pier.png",
       "x": 2912,
       "y": 288,
@@ -5689,7 +5646,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_136",
+      "id": "mior_research_134",
       "src": "assets/tilesets/mior_district/buildings/research/upper_bay.png",
       "x": 2944,
       "y": 288,
@@ -5698,7 +5655,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_137",
+      "id": "mior_research_135",
       "src": "assets/tilesets/mior_district/buildings/research/upper_left.png",
       "x": 3040,
       "y": 288,
@@ -5708,7 +5665,7 @@
       "flipX": true
     },
     {
-      "id": "mior_research_138",
+      "id": "mior_research_136",
       "src": "assets/tilesets/mior_district/buildings/research/crown.png",
       "x": 2656,
       "y": 246,
@@ -5717,7 +5674,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_139",
+      "id": "mior_research_137",
       "src": "assets/tilesets/mior_district/buildings/research/crown.png",
       "x": 2752,
       "y": 246,
@@ -5726,7 +5683,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_140",
+      "id": "mior_research_138",
       "src": "assets/tilesets/mior_district/buildings/research/crown_pier.png",
       "x": 2848,
       "y": 246,
@@ -5735,7 +5692,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_141",
+      "id": "mior_research_139",
       "src": "assets/tilesets/mior_district/buildings/research/crown.png",
       "x": 2880,
       "y": 246,
@@ -5744,7 +5701,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_142",
+      "id": "mior_research_140",
       "src": "assets/tilesets/mior_district/buildings/research/crown.png",
       "x": 2976,
       "y": 246,
@@ -5753,7 +5710,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_research_143",
+      "id": "mior_research_141",
       "src": "assets/tilesets/mior_district/buildings/research/crown_pier.png",
       "x": 3072,
       "y": 246,
@@ -5762,7 +5719,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_antenna_mast_144",
+      "id": "mior_antenna_mast_142",
       "src": "assets/objects/mior-props/antenna_mast/frame_000.png",
       "x": 2720,
       "y": 135,
@@ -5778,7 +5735,7 @@
       "fps": 3
     },
     {
-      "id": "mior_drone_spawner_pad_145",
+      "id": "mior_drone_spawner_pad_143",
       "src": "assets/objects/mior-props/drone_spawner_pad/frame_000.png",
       "x": 2912,
       "y": 208,
@@ -5796,57 +5753,7 @@
       "fps": 8
     },
     {
-      "id": "mior_alarm_beacon_146",
-      "src": "assets/objects/mior-props/alarm_beacon/frame_000.png",
-      "x": 2824,
-      "y": 392,
-      "w": 48,
-      "h": 48,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/alarm_beacon/frame_000.png",
-        "assets/objects/mior-props/alarm_beacon/frame_001.png",
-        "assets/objects/mior-props/alarm_beacon/frame_002.png",
-        "assets/objects/mior-props/alarm_beacon/frame_003.png",
-        "assets/objects/mior-props/alarm_beacon/frame_004.png",
-        "assets/objects/mior-props/alarm_beacon/frame_005.png"
-      ],
-      "fps": 10
-    },
-    {
-      "id": "mior_street_lamp_147",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 2528,
-      "y": 496,
-      "w": 78,
-      "h": 112,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
-    },
-    {
-      "id": "mior_street_lamp_148",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 3072,
-      "y": 496,
-      "w": 78,
-      "h": 112,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
-    },
-    {
-      "id": "mior_cw_149",
+      "id": "mior_cw_144",
       "src": "assets/tilesets/mior_district/platforms/catwalk_left.png",
       "x": 3104,
       "y": 256,
@@ -5855,7 +5762,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_150",
+      "id": "mior_cw_145",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 3136,
       "y": 256,
@@ -5864,7 +5771,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_151",
+      "id": "mior_cw_146",
       "src": "assets/tilesets/mior_district/platforms/catwalk_right.png",
       "x": 3168,
       "y": 256,
@@ -5873,7 +5780,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_152",
+      "id": "mior_hospital_147",
       "src": "assets/tilesets/mior_district/buildings/hospital/base_left.png",
       "x": 3200,
       "y": 480,
@@ -5882,7 +5789,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_153",
+      "id": "mior_hospital_148",
       "src": "assets/tilesets/mior_district/buildings/hospital/base_bay.png",
       "x": 3264,
       "y": 480,
@@ -5891,7 +5798,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_154",
+      "id": "mior_hospital_149",
       "src": "assets/tilesets/mior_district/buildings/hospital/base_entry.png",
       "x": 3392,
       "y": 480,
@@ -5900,7 +5807,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_155",
+      "id": "mior_hospital_150",
       "src": "assets/tilesets/mior_district/buildings/hospital/base_bay.png",
       "x": 3520,
       "y": 480,
@@ -5909,7 +5816,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_156",
+      "id": "mior_hospital_151",
       "src": "assets/tilesets/mior_district/buildings/hospital/base_right.png",
       "x": 3648,
       "y": 480,
@@ -5918,7 +5825,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_157",
+      "id": "mior_hospital_152",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_left.png",
       "x": 3200,
       "y": 384,
@@ -5927,7 +5834,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_158",
+      "id": "mior_hospital_153",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_bay.png",
       "x": 3264,
       "y": 384,
@@ -5936,7 +5843,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_159",
+      "id": "mior_hospital_154",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_identity.png",
       "x": 3392,
       "y": 384,
@@ -5945,7 +5852,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_160",
+      "id": "mior_hospital_155",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_bay.png",
       "x": 3520,
       "y": 384,
@@ -5954,7 +5861,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_161",
+      "id": "mior_hospital_156",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_right.png",
       "x": 3648,
       "y": 384,
@@ -5963,7 +5870,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_162",
+      "id": "mior_hospital_157",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_left.png",
       "x": 3200,
       "y": 288,
@@ -5972,7 +5879,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_163",
+      "id": "mior_hospital_158",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_bay.png",
       "x": 3264,
       "y": 288,
@@ -5981,7 +5888,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_164",
+      "id": "mior_hospital_159",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_bay.png",
       "x": 3392,
       "y": 288,
@@ -5990,7 +5897,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_165",
+      "id": "mior_hospital_160",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_bay.png",
       "x": 3520,
       "y": 288,
@@ -5999,7 +5906,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_166",
+      "id": "mior_hospital_161",
       "src": "assets/tilesets/mior_district/buildings/hospital/upper_right.png",
       "x": 3648,
       "y": 288,
@@ -6008,7 +5915,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_167",
+      "id": "mior_hospital_162",
       "src": "assets/tilesets/mior_district/buildings/hospital/crown.png",
       "x": 3200,
       "y": 224,
@@ -6017,7 +5924,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_168",
+      "id": "mior_hospital_163",
       "src": "assets/tilesets/mior_district/buildings/hospital/crown.png",
       "x": 3328,
       "y": 224,
@@ -6026,7 +5933,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_169",
+      "id": "mior_hospital_164",
       "src": "assets/tilesets/mior_district/buildings/hospital/crown.png",
       "x": 3456,
       "y": 224,
@@ -6035,7 +5942,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_hospital_170",
+      "id": "mior_hospital_165",
       "src": "assets/tilesets/mior_district/buildings/hospital/crown.png",
       "x": 3584,
       "y": 224,
@@ -6044,7 +5951,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_ambulance_171",
+      "id": "mior_ambulance_166",
       "src": "assets/objects/mior-props/ambulance/frame_000.png",
       "x": 3296,
       "y": 547,
@@ -6060,7 +5967,7 @@
       "fps": 6
     },
     {
-      "id": "mior_satellite_dish_172",
+      "id": "mior_satellite_dish_167",
       "src": "assets/objects/mior-props/satellite_dish/frame_000.png",
       "x": 3328,
       "y": 194,
@@ -6069,7 +5976,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_roof_vent_173",
+      "id": "mior_roof_vent_168",
       "src": "assets/objects/mior-props/roof_vent/frame_000.png",
       "x": 3584,
       "y": 157,
@@ -6085,7 +5992,7 @@
       "fps": 6
     },
     {
-      "id": "mior_school_174",
+      "id": "mior_school_169",
       "src": "assets/tilesets/mior_district/buildings/school/base_left.png",
       "x": 3744,
       "y": 480,
@@ -6094,7 +6001,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_175",
+      "id": "mior_school_170",
       "src": "assets/tilesets/mior_district/buildings/school/base_bay.png",
       "x": 3808,
       "y": 480,
@@ -6103,7 +6010,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_176",
+      "id": "mior_school_171",
       "src": "assets/tilesets/mior_district/buildings/school/base_entry.png",
       "x": 3936,
       "y": 480,
@@ -6112,7 +6019,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_177",
+      "id": "mior_school_172",
       "src": "assets/tilesets/mior_district/buildings/school/base_bay.png",
       "x": 4064,
       "y": 480,
@@ -6121,7 +6028,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_178",
+      "id": "mior_school_173",
       "src": "assets/tilesets/mior_district/buildings/school/base_right.png",
       "x": 4192,
       "y": 480,
@@ -6130,7 +6037,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_179",
+      "id": "mior_school_174",
       "src": "assets/tilesets/mior_district/buildings/school/upper_left.png",
       "x": 3744,
       "y": 384,
@@ -6139,7 +6046,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_180",
+      "id": "mior_school_175",
       "src": "assets/tilesets/mior_district/buildings/school/upper_bay.png",
       "x": 3808,
       "y": 384,
@@ -6148,7 +6055,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_181",
+      "id": "mior_school_176",
       "src": "assets/tilesets/mior_district/buildings/school/upper_bay.png",
       "x": 3936,
       "y": 384,
@@ -6157,7 +6064,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_182",
+      "id": "mior_school_177",
       "src": "assets/tilesets/mior_district/buildings/school/upper_bay.png",
       "x": 4064,
       "y": 384,
@@ -6166,7 +6073,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_183",
+      "id": "mior_school_178",
       "src": "assets/tilesets/mior_district/buildings/school/upper_right.png",
       "x": 4192,
       "y": 384,
@@ -6175,7 +6082,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_184",
+      "id": "mior_school_179",
       "src": "assets/tilesets/mior_district/buildings/school/crown.png",
       "x": 3744,
       "y": 320,
@@ -6184,7 +6091,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_185",
+      "id": "mior_school_180",
       "src": "assets/tilesets/mior_district/buildings/school/crown.png",
       "x": 3872,
       "y": 320,
@@ -6193,7 +6100,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_186",
+      "id": "mior_school_181",
       "src": "assets/tilesets/mior_district/buildings/school/crown.png",
       "x": 4000,
       "y": 320,
@@ -6202,7 +6109,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_school_187",
+      "id": "mior_school_182",
       "src": "assets/tilesets/mior_district/buildings/school/crown.png",
       "x": 4128,
       "y": 320,
@@ -6211,7 +6118,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_solar_panel_188",
+      "id": "mior_solar_panel_183",
       "src": "assets/objects/mior-props/solar_panel/frame_000.png",
       "x": 3840,
       "y": 290,
@@ -6220,7 +6127,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_solar_panel_189",
+      "id": "mior_solar_panel_184",
       "src": "assets/objects/mior-props/solar_panel/frame_000.png",
       "x": 3968,
       "y": 290,
@@ -6229,7 +6136,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_solar_panel_190",
+      "id": "mior_solar_panel_185",
       "src": "assets/objects/mior-props/solar_panel/frame_000.png",
       "x": 4096,
       "y": 290,
@@ -6238,7 +6145,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_flag_pole_191",
+      "id": "mior_flag_pole_186",
       "src": "assets/objects/mior-props/flag_pole/frame_000.png",
       "x": 4192,
       "y": 144,
@@ -6256,7 +6163,7 @@
       "fps": 8
     },
     {
-      "id": "mior_bench_192",
+      "id": "mior_bench_187",
       "src": "assets/objects/mior-props/bench/frame_000.png",
       "x": 4000,
       "y": 584,
@@ -6265,7 +6172,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_tree_193",
+      "id": "mior_tree_188",
       "src": "assets/objects/mior-props/tree/frame_000.png",
       "x": 4192,
       "y": 489,
@@ -6274,23 +6181,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_street_lamp_194",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 4224,
-      "y": 496,
-      "w": 78,
-      "h": 112,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
-    },
-    {
-      "id": "mior_cw_195",
+      "id": "mior_cw_189",
       "src": "assets/tilesets/mior_district/platforms/catwalk_left.png",
       "x": 4256,
       "y": 352,
@@ -6299,7 +6190,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_196",
+      "id": "mior_cw_190",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 4288,
       "y": 352,
@@ -6308,7 +6199,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_197",
+      "id": "mior_cw_191",
       "src": "assets/tilesets/mior_district/platforms/catwalk_right.png",
       "x": 4320,
       "y": 352,
@@ -6317,7 +6208,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_198",
+      "id": "mior_factory_192",
       "src": "assets/tilesets/mior_district/buildings/factory/base_left.png",
       "x": 4352,
       "y": 480,
@@ -6326,7 +6217,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_199",
+      "id": "mior_factory_193",
       "src": "assets/tilesets/mior_district/buildings/factory/base_bay.png",
       "x": 4416,
       "y": 480,
@@ -6335,7 +6226,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_200",
+      "id": "mior_factory_194",
       "src": "assets/tilesets/mior_district/buildings/factory/base_entry.png",
       "x": 4512,
       "y": 480,
@@ -6344,7 +6235,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_201",
+      "id": "mior_factory_195",
       "src": "assets/tilesets/mior_district/buildings/factory/base_bay.png",
       "x": 4640,
       "y": 480,
@@ -6353,7 +6244,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_202",
+      "id": "mior_factory_196",
       "src": "assets/tilesets/mior_district/buildings/factory/base_right.png",
       "x": 4736,
       "y": 480,
@@ -6362,7 +6253,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_203",
+      "id": "mior_factory_197",
       "src": "assets/tilesets/mior_district/buildings/factory/upper_left.png",
       "x": 4352,
       "y": 384,
@@ -6371,7 +6262,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_204",
+      "id": "mior_factory_198",
       "src": "assets/tilesets/mior_district/buildings/factory/upper_bay.png",
       "x": 4416,
       "y": 384,
@@ -6380,7 +6271,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_205",
+      "id": "mior_factory_199",
       "src": "assets/tilesets/mior_district/buildings/factory/upper_bay.png",
       "x": 4512,
       "y": 384,
@@ -6389,7 +6280,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_206",
+      "id": "mior_factory_200",
       "src": "assets/tilesets/mior_district/buildings/factory/upper_stub.png",
       "x": 4608,
       "y": 384,
@@ -6398,7 +6289,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_207",
+      "id": "mior_factory_201",
       "src": "assets/tilesets/mior_district/buildings/factory/upper_bay.png",
       "x": 4640,
       "y": 384,
@@ -6407,7 +6298,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_208",
+      "id": "mior_factory_202",
       "src": "assets/tilesets/mior_district/buildings/factory/upper_right.png",
       "x": 4736,
       "y": 384,
@@ -6416,7 +6307,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_209",
+      "id": "mior_factory_203",
       "src": "assets/tilesets/mior_district/buildings/factory/crown.png",
       "x": 4352,
       "y": 341,
@@ -6425,7 +6316,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_210",
+      "id": "mior_factory_204",
       "src": "assets/tilesets/mior_district/buildings/factory/crown.png",
       "x": 4448,
       "y": 341,
@@ -6434,7 +6325,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_211",
+      "id": "mior_factory_205",
       "src": "assets/tilesets/mior_district/buildings/factory/crown_pier.png",
       "x": 4544,
       "y": 341,
@@ -6443,7 +6334,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_212",
+      "id": "mior_factory_206",
       "src": "assets/tilesets/mior_district/buildings/factory/crown.png",
       "x": 4576,
       "y": 341,
@@ -6452,7 +6343,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_213",
+      "id": "mior_factory_207",
       "src": "assets/tilesets/mior_district/buildings/factory/crown.png",
       "x": 4672,
       "y": 341,
@@ -6461,7 +6352,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_factory_214",
+      "id": "mior_factory_208",
       "src": "assets/tilesets/mior_district/buildings/factory/crown_pier.png",
       "x": 4768,
       "y": 341,
@@ -6470,7 +6361,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_water_tower_215",
+      "id": "mior_water_tower_209",
       "src": "assets/objects/mior-props/water_tower/frame_000.png",
       "x": 4640,
       "y": 228,
@@ -6479,7 +6370,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_roof_vent_216",
+      "id": "mior_roof_vent_210",
       "src": "assets/objects/mior-props/roof_vent/frame_000.png",
       "x": 4416,
       "y": 285,
@@ -6495,7 +6386,7 @@
       "fps": 6
     },
     {
-      "id": "mior_cw_217",
+      "id": "mior_cw_211",
       "src": "assets/tilesets/mior_district/platforms/catwalk_left.png",
       "x": 4800,
       "y": 416,
@@ -6504,7 +6395,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_218",
+      "id": "mior_cw_212",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 4832,
       "y": 416,
@@ -6513,7 +6404,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_219",
+      "id": "mior_cw_213",
       "src": "assets/tilesets/mior_district/platforms/catwalk_mid.png",
       "x": 4864,
       "y": 416,
@@ -6522,7 +6413,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_cw_220",
+      "id": "mior_cw_214",
       "src": "assets/tilesets/mior_district/platforms/catwalk_right.png",
       "x": 4896,
       "y": 416,
@@ -6531,7 +6422,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_221",
+      "id": "mior_highrise_215",
       "src": "assets/tilesets/mior_district/buildings/highrise/base_left.png",
       "x": 4928,
       "y": 480,
@@ -6540,7 +6431,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_222",
+      "id": "mior_highrise_216",
       "src": "assets/tilesets/mior_district/buildings/highrise/base_bay.png",
       "x": 4992,
       "y": 480,
@@ -6549,7 +6440,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_223",
+      "id": "mior_highrise_217",
       "src": "assets/tilesets/mior_district/buildings/highrise/base_entry.png",
       "x": 5088,
       "y": 480,
@@ -6558,7 +6449,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_224",
+      "id": "mior_highrise_218",
       "src": "assets/tilesets/mior_district/buildings/highrise/base_bay.png",
       "x": 5216,
       "y": 480,
@@ -6567,7 +6458,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_225",
+      "id": "mior_highrise_219",
       "src": "assets/tilesets/mior_district/buildings/highrise/base_right.png",
       "x": 5312,
       "y": 480,
@@ -6576,10 +6467,64 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_226",
+      "id": "mior_highrise_220",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_left.png",
       "x": 4928,
       "y": 384,
+      "w": 64,
+      "h": 96,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_highrise_221",
+      "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
+      "x": 4992,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_highrise_222",
+      "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
+      "x": 5088,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_highrise_223",
+      "src": "assets/tilesets/mior_district/buildings/highrise/upper_pier.png",
+      "x": 5184,
+      "y": 384,
+      "w": 32,
+      "h": 96,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_highrise_224",
+      "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
+      "x": 5216,
+      "y": 384,
+      "w": 96,
+      "h": 96,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_highrise_225",
+      "src": "assets/tilesets/mior_district/buildings/highrise/upper_right.png",
+      "x": 5312,
+      "y": 384,
+      "w": 64,
+      "h": 96,
+      "tileLayer": "back"
+    },
+    {
+      "id": "mior_highrise_226",
+      "src": "assets/tilesets/mior_district/buildings/highrise/upper_left.png",
+      "x": 4928,
+      "y": 288,
       "w": 64,
       "h": 96,
       "tileLayer": "back"
@@ -6588,7 +6533,7 @@
       "id": "mior_highrise_227",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
       "x": 4992,
-      "y": 384,
+      "y": 288,
       "w": 96,
       "h": 96,
       "tileLayer": "back"
@@ -6597,7 +6542,7 @@
       "id": "mior_highrise_228",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
       "x": 5088,
-      "y": 384,
+      "y": 288,
       "w": 96,
       "h": 96,
       "tileLayer": "back"
@@ -6606,7 +6551,7 @@
       "id": "mior_highrise_229",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_pier.png",
       "x": 5184,
-      "y": 384,
+      "y": 288,
       "w": 32,
       "h": 96,
       "tileLayer": "back"
@@ -6615,7 +6560,7 @@
       "id": "mior_highrise_230",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
       "x": 5216,
-      "y": 384,
+      "y": 288,
       "w": 96,
       "h": 96,
       "tileLayer": "back"
@@ -6624,7 +6569,7 @@
       "id": "mior_highrise_231",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_right.png",
       "x": 5312,
-      "y": 384,
+      "y": 288,
       "w": 64,
       "h": 96,
       "tileLayer": "back"
@@ -6633,7 +6578,7 @@
       "id": "mior_highrise_232",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_left.png",
       "x": 4928,
-      "y": 288,
+      "y": 192,
       "w": 64,
       "h": 96,
       "tileLayer": "back"
@@ -6642,7 +6587,7 @@
       "id": "mior_highrise_233",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
       "x": 4992,
-      "y": 288,
+      "y": 192,
       "w": 96,
       "h": 96,
       "tileLayer": "back"
@@ -6651,7 +6596,7 @@
       "id": "mior_highrise_234",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
       "x": 5088,
-      "y": 288,
+      "y": 192,
       "w": 96,
       "h": 96,
       "tileLayer": "back"
@@ -6660,7 +6605,7 @@
       "id": "mior_highrise_235",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_pier.png",
       "x": 5184,
-      "y": 288,
+      "y": 192,
       "w": 32,
       "h": 96,
       "tileLayer": "back"
@@ -6669,7 +6614,7 @@
       "id": "mior_highrise_236",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
       "x": 5216,
-      "y": 288,
+      "y": 192,
       "w": 96,
       "h": 96,
       "tileLayer": "back"
@@ -6678,67 +6623,13 @@
       "id": "mior_highrise_237",
       "src": "assets/tilesets/mior_district/buildings/highrise/upper_right.png",
       "x": 5312,
-      "y": 288,
+      "y": 192,
       "w": 64,
       "h": 96,
       "tileLayer": "back"
     },
     {
       "id": "mior_highrise_238",
-      "src": "assets/tilesets/mior_district/buildings/highrise/upper_left.png",
-      "x": 4928,
-      "y": 192,
-      "w": 64,
-      "h": 96,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_highrise_239",
-      "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
-      "x": 4992,
-      "y": 192,
-      "w": 96,
-      "h": 96,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_highrise_240",
-      "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
-      "x": 5088,
-      "y": 192,
-      "w": 96,
-      "h": 96,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_highrise_241",
-      "src": "assets/tilesets/mior_district/buildings/highrise/upper_pier.png",
-      "x": 5184,
-      "y": 192,
-      "w": 32,
-      "h": 96,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_highrise_242",
-      "src": "assets/tilesets/mior_district/buildings/highrise/upper_bay.png",
-      "x": 5216,
-      "y": 192,
-      "w": 96,
-      "h": 96,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_highrise_243",
-      "src": "assets/tilesets/mior_district/buildings/highrise/upper_right.png",
-      "x": 5312,
-      "y": 192,
-      "w": 64,
-      "h": 96,
-      "tileLayer": "back"
-    },
-    {
-      "id": "mior_highrise_244",
       "src": "assets/tilesets/mior_district/buildings/highrise/crown.png",
       "x": 4928,
       "y": 137,
@@ -6747,7 +6638,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_245",
+      "id": "mior_highrise_239",
       "src": "assets/tilesets/mior_district/buildings/highrise/crown.png",
       "x": 5024,
       "y": 137,
@@ -6756,7 +6647,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_246",
+      "id": "mior_highrise_240",
       "src": "assets/tilesets/mior_district/buildings/highrise/crown_pier.png",
       "x": 5120,
       "y": 137,
@@ -6765,7 +6656,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_247",
+      "id": "mior_highrise_241",
       "src": "assets/tilesets/mior_district/buildings/highrise/crown.png",
       "x": 5152,
       "y": 137,
@@ -6774,7 +6665,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_248",
+      "id": "mior_highrise_242",
       "src": "assets/tilesets/mior_district/buildings/highrise/crown.png",
       "x": 5248,
       "y": 137,
@@ -6783,7 +6674,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_249",
+      "id": "mior_highrise_243",
       "src": "assets/tilesets/mior_district/buildings/highrise/crown_pier.png",
       "x": 5344,
       "y": 137,
@@ -6792,7 +6683,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_highrise_250",
+      "id": "mior_highrise_244",
       "src": "assets/tilesets/mior_district/buildings/highrise/neon_sign.png",
       "x": 5328,
       "y": 232,
@@ -6801,7 +6692,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_antenna_mast_251",
+      "id": "mior_antenna_mast_245",
       "src": "assets/objects/mior-props/antenna_mast/frame_000.png",
       "x": 5088,
       "y": 39,
@@ -6817,23 +6708,7 @@
       "fps": 3
     },
     {
-      "id": "mior_street_lamp_252",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 4864,
-      "y": 496,
-      "w": 78,
-      "h": 112,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
-    },
-    {
-      "id": "mior_fire_hydrant_253",
+      "id": "mior_fire_hydrant_246",
       "src": "assets/objects/mior-props/fire_hydrant/frame_000.png",
       "x": 5320,
       "y": 581,
@@ -6842,7 +6717,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_254",
+      "id": "mior_government_247",
       "src": "assets/tilesets/mior_district/buildings/government/base_left.png",
       "x": 5632,
       "y": 480,
@@ -6851,7 +6726,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_255",
+      "id": "mior_government_248",
       "src": "assets/tilesets/mior_district/buildings/government/base_bay.png",
       "x": 5696,
       "y": 480,
@@ -6860,7 +6735,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_256",
+      "id": "mior_government_249",
       "src": "assets/tilesets/mior_district/buildings/government/base_entry.png",
       "x": 5792,
       "y": 480,
@@ -6869,7 +6744,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_257",
+      "id": "mior_government_250",
       "src": "assets/tilesets/mior_district/buildings/government/base_bay.png",
       "x": 5920,
       "y": 480,
@@ -6878,7 +6753,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_258",
+      "id": "mior_government_251",
       "src": "assets/tilesets/mior_district/buildings/government/base_right.png",
       "x": 6016,
       "y": 480,
@@ -6887,7 +6762,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_259",
+      "id": "mior_government_252",
       "src": "assets/tilesets/mior_district/buildings/government/upper_left.png",
       "x": 5632,
       "y": 384,
@@ -6896,7 +6771,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_260",
+      "id": "mior_government_253",
       "src": "assets/tilesets/mior_district/buildings/government/upper_bay.png",
       "x": 5696,
       "y": 384,
@@ -6905,7 +6780,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_261",
+      "id": "mior_government_254",
       "src": "assets/tilesets/mior_district/buildings/government/upper_bay.png",
       "x": 5792,
       "y": 384,
@@ -6914,7 +6789,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_262",
+      "id": "mior_government_255",
       "src": "assets/tilesets/mior_district/buildings/government/upper_pier.png",
       "x": 5888,
       "y": 384,
@@ -6923,7 +6798,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_263",
+      "id": "mior_government_256",
       "src": "assets/tilesets/mior_district/buildings/government/upper_bay.png",
       "x": 5920,
       "y": 384,
@@ -6932,7 +6807,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_264",
+      "id": "mior_government_257",
       "src": "assets/tilesets/mior_district/buildings/government/upper_right.png",
       "x": 6016,
       "y": 384,
@@ -6941,7 +6816,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_265",
+      "id": "mior_government_258",
       "src": "assets/tilesets/mior_district/buildings/government/crown.png",
       "x": 5632,
       "y": 334,
@@ -6950,7 +6825,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_266",
+      "id": "mior_government_259",
       "src": "assets/tilesets/mior_district/buildings/government/crown.png",
       "x": 5728,
       "y": 334,
@@ -6959,7 +6834,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_267",
+      "id": "mior_government_260",
       "src": "assets/tilesets/mior_district/buildings/government/crown_pier.png",
       "x": 5824,
       "y": 334,
@@ -6968,7 +6843,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_268",
+      "id": "mior_government_261",
       "src": "assets/tilesets/mior_district/buildings/government/crown.png",
       "x": 5856,
       "y": 334,
@@ -6977,7 +6852,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_269",
+      "id": "mior_government_262",
       "src": "assets/tilesets/mior_district/buildings/government/crown.png",
       "x": 5952,
       "y": 334,
@@ -6986,7 +6861,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_270",
+      "id": "mior_government_263",
       "src": "assets/tilesets/mior_district/buildings/government/crown_pier.png",
       "x": 6048,
       "y": 334,
@@ -6995,7 +6870,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_271",
+      "id": "mior_government_264",
       "src": "assets/tilesets/mior_district/buildings/government/pediment.png",
       "x": 5792,
       "y": 416,
@@ -7004,7 +6879,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_government_272",
+      "id": "mior_government_265",
       "src": "assets/tilesets/mior_district/buildings/government/clock_tower.png",
       "x": 5808,
       "y": 160,
@@ -7013,7 +6888,7 @@
       "tileLayer": "back"
     },
     {
-      "id": "mior_flag_pole_273",
+      "id": "mior_flag_pole_266",
       "src": "assets/objects/mior-props/flag_pole/frame_000.png",
       "x": 5504,
       "y": 432,
@@ -7031,7 +6906,7 @@
       "fps": 8
     },
     {
-      "id": "mior_flag_pole_274",
+      "id": "mior_flag_pole_267",
       "src": "assets/objects/mior-props/flag_pole/frame_000.png",
       "x": 6144,
       "y": 432,
@@ -7049,7 +6924,7 @@
       "fps": 8
     },
     {
-      "id": "mior_mior_logo_neon_275",
+      "id": "mior_mior_logo_neon_268",
       "src": "assets/objects/mior-props/mior_logo_neon/frame_000.png",
       "x": 5536,
       "y": 366,
@@ -7065,27 +6940,171 @@
         "assets/objects/mior-props/mior_logo_neon/frame_005.png"
       ],
       "fps": 10
-    },
-    {
-      "id": "mior_street_lamp_276",
-      "src": "assets/objects/mior-props/street_lamp/frame_000.png",
-      "x": 6208,
-      "y": 496,
-      "w": 78,
-      "h": 112,
-      "tileLayer": "back",
-      "frames": [
-        "assets/objects/mior-props/street_lamp/frame_000.png",
-        "assets/objects/mior-props/street_lamp/frame_001.png",
-        "assets/objects/mior-props/street_lamp/frame_002.png",
-        "assets/objects/mior-props/street_lamp/frame_003.png"
-      ],
-      "fps": 4
     }
   ],
   "sources": [
     {
       "id": "src_1",
+      "x": 404,
+      "y": 228,
+      "charge": 4,
+      "label": "AC",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/ac_unit_big/",
+      "frames": 9,
+      "artW": 68,
+      "artH": 46,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 14
+      }
+    },
+    {
+      "id": "src_2",
+      "x": 718,
+      "y": 324,
+      "charge": 4,
+      "label": "BOARD",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/billboard_safer_tomorrow/",
+      "frames": 9,
+      "artW": 120,
+      "artH": 70,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 8
+      }
+    },
+    {
+      "id": "src_3",
+      "x": 281,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_4",
+      "x": 793,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_5",
+      "x": 1042,
+      "y": 580,
+      "charge": 4,
+      "label": "VAN",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/mior_van/",
+      "frames": 9,
+      "artW": 121,
+      "artH": 59,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 6
+      }
+    },
+    {
+      "id": "src_6",
       "x": 706,
       "y": 580,
       "charge": 3,
@@ -7117,7 +7136,7 @@
       }
     },
     {
-      "id": "src_2",
+      "id": "src_7",
       "x": 1538,
       "y": 580,
       "charge": 4,
@@ -7149,7 +7168,39 @@
       }
     },
     {
-      "id": "src_3",
+      "id": "src_8",
+      "x": 1881,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_9",
       "x": 2242,
       "y": 228,
       "charge": 4,
@@ -7181,7 +7232,100 @@
       }
     },
     {
-      "id": "src_4",
+      "id": "src_10",
+      "x": 2826,
+      "y": 228,
+      "charge": 2,
+      "label": "BEACON",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/alarm_beacon/",
+      "frames": 7,
+      "artW": 48,
+      "artH": 48,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "absorb": [
+          0,
+          2,
+          4
+        ],
+        "drained": 6,
+        "fps": 10
+      }
+    },
+    {
+      "id": "src_11",
+      "x": 2553,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_12",
+      "x": 3097,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_13",
       "x": 3714,
       "y": 580,
       "charge": 3,
@@ -7213,7 +7357,39 @@
       }
     },
     {
-      "id": "src_5",
+      "id": "src_14",
+      "x": 4249,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_15",
       "x": 4514,
       "y": 324,
       "charge": 4,
@@ -7245,7 +7421,71 @@
       }
     },
     {
-      "id": "src_6",
+      "id": "src_16",
+      "x": 4889,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_17",
+      "x": 6233,
+      "y": 580,
+      "charge": 3,
+      "label": "LAMP",
+      "kind": "prop",
+      "sprite": "assets/objects/mior-props/street_lamp/",
+      "frames": 9,
+      "artW": 78,
+      "artH": 112,
+      "anim": {
+        "idle": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "absorb": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "drained": 8,
+        "fps": 4
+      }
+    },
+    {
+      "id": "src_18",
       "x": 5570,
       "y": 580,
       "charge": 3,

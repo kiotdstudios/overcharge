@@ -2,7 +2,26 @@
  "slug": "mior_van",
  "w": 121,
  "h": 59,
- "frames": 1,
- "fps": 0,
- "footRow": 58
+ "frames": 9,
+ "fps": 6,
+ "footRow": 58,
+ "decoFrames": 1,
+ "role": "energy source",
+ "states": {
+  "active": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "drained": [
+   8
+  ]
+ },
+ "name": "MIOR LED ad truck",
+ "note": "side LED screen cycles MIOR ads, 00-07 lit, 08 dark (screen, strip, headlight off)"
 }

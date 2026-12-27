@@ -15,7 +15,7 @@ import { ElectricBolt } from './entities.js';
 import { boltVariant, muzzleFlash, BOLT_PALETTES } from './projectile-fx.js';
 import { PlayerSprites } from './hero-sprites.js';
 import { HERO_SIZE, HERO_FEET_Y } from './hero-render.js';
-import { tileIsSolid, tileAllowsLanding, tileSupportsStanding } from './terrain-policy.js';
+import { tileIsSolid, tileAllowsLanding, tileSupportsStanding, stairSurfaceY } from './terrain-policy.js';
 import { COMBO, newCombo, comboStep, pushEnemy, isGroundedEnemy } from './hero-combat.js';
 import { contactPoint, drawWhiteFlash, drawTintFlash, WHITE_FLASH } from './hit-fx.js';
 
@@ -957,6 +957,9 @@ export class Player {
     if (Math.abs(row * TILE - feet) <= 2 &&
         tileSupportsStanding(level.tileAt(Math.floor(px / TILE), row))) return true;
     const top = o => px >= o.x && px <= o.x + o.w && Math.abs(o.y - feet) <= 2;
+    const onStair = (level.stairs || []).some(s => px >= s.x && px <= s.x + s.w &&
+      Math.abs(stairSurfaceY(s, px) - feet) <= 2 + Math.abs(px - (this.x + this.w / 2)) * s.h / s.w);
+    if (onStair) return true;
     return (level.crates || []).some(top) ||
       (level.gates || []).some(g => !g.open && top(g)) ||
       (level.platforms || []).some(top);
@@ -1159,6 +1162,7 @@ export class Player {
     // most 8 px (under the 20 px body and any tile or gate width). Every other
     // move keeps the single step it had before.
     const hSteps = this.dashing ? Math.max(1, Math.ceil(Math.abs(this.vx * dt) / 8)) : 1;
+    const prevX = this.x;
     for (let i = 0; i < hSteps; i++) {
       this.x += this.vx * dt / hSteps;
       this._resolveX(level);
@@ -1169,6 +1173,7 @@ export class Player {
     const prevBottom = this.y + this.h;
     this.y += this.vy * dt;
     this._resolveY(level, prevBottom, dropDown);
+    this._resolveStairs(level, prevX, prevBottom, wasGrounded, dropDown);
     this._resolvePlatforms(level, prevBottom, dt);
     this._resolveCrates(level, prevBottom);   // crates are solid — land on top (D7)
     this._tryLedgeClimb(level);
@@ -1327,6 +1332,28 @@ export class Player {
         if (moved === 0) this.vx = 0;
       }
     }
+  }
+
+  // ── Walkable stairs (level.stairs, from stair flight decorations) ──
+  // A one-way slope: the Hero walks up and down it without jumping. It only
+  // catches feet that were on or above the slope last frame (so walking under
+  // a flight passes through), and never pulls the Hero below a tile floor he
+  // is already standing on (a landing that runs over the flight wins).
+  _resolveStairs(level, prevX, prevBottom, wasGrounded, dropThrough) {
+    const stairs = level.stairs;
+    if (!stairs || !stairs.length || this.vy < 0 || dropThrough) return;
+    const cx = this.x + this.w / 2, pcx = prevX + this.w / 2, feet = this.y + this.h;
+    let best = null;
+    for (const s of stairs) {
+      if (cx < s.x || cx > s.x + s.w) continue;
+      const surf = stairSurfaceY(s, cx);
+      if (prevBottom > stairSurfaceY(s, pcx) + 2) continue;          // came from below
+      if (feet < surf - (wasGrounded ? 16 : 0)) continue;              // still in the air above it
+      if (this.grounded && surf > feet) continue;                      // a floor is already holding him
+      if (best === null || surf < best) best = surf;
+    }
+    if (best === null) return;
+    this.y = best - this.h; this.vy = 0; this.grounded = true;
   }
 
   // ── Standing on a crate (D7: crates are solid) ────────────────────

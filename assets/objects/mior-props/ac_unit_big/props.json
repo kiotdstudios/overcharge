@@ -2,8 +2,25 @@
  "slug": "ac_unit_big",
  "w": 68,
  "h": 46,
- "frames": 4,
+ "frames": 9,
  "fps": 14,
  "footRow": 45,
- "note": "rooftop AC, spinning fan"
+ "note": "rooftop AC, spinning fan",
+ "decoFrames": 4,
+ "role": "energy source",
+ "states": {
+  "active": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "drained": [
+   8
+  ]
+ }
 }
