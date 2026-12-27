@@ -37,6 +37,9 @@ for (const source of levelWithSource.sources.slice(1)) {
   source.charge = 0;
   source.drained = true;
 }
+// Enemy charge drops count as future income; with the Elite Operative (2) and the Enforcer
+// on Level 1 they would cover the shortfall, so this case looks at source charge alone.
+for (const e of levelWithSource.enemies) e.alive = false;
 assert.equal(levelWithSource.isFailState(player), true,
   'remaining source charge below the exit price still leaves the run unwinnable');
 

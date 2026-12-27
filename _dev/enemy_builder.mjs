@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { Level, flat } from './support/headless.mjs';
 import { SkySentry, WheelDrone } from '../src_scroll/city-drones.js';
 import { Enforcer, ENFORCER_ANIMS, enforcerFramePath } from '../src_scroll/enforcer.js';
+import { EliteOperative, eliteFramePath } from '../src_scroll/elite-operative.js';
 globalThis.sessionStorage = { getItem:()=>null, setItem(){} };
 const S = await import('../editor/state.js');
 const Selection = await import('../editor/selection.js');
@@ -20,16 +21,19 @@ globalThis.fetch = async url => {
 // whether the drag re-anchor grounds it (feet on the tile top at y=448) or leaves it floating.
 const droneFrames = type => Array.from({length:8}, (_,i) => `assets/sprites/city-drones/${type}/frame_${String(i).padStart(3,'0')}.png`);
 const enforcerFrames = () => Object.entries(ENFORCER_ANIMS).flatMap(([anim,a]) => Array.from({length:a.frames}, (_,i) => enforcerFramePath(anim,i)));
+const ELITE_CLIPS = { idle:4, walk:6, attack:6, dash:4, death:6 };
+const eliteFrames = () => Object.entries(ELITE_CLIPS).flatMap(([clip,n]) => Array.from({length:n}, (_,i) => eliteFramePath(clip,i)));
 const KINDS = {
   'sky-sentry':  { cls:SkySentry,  frames:droneFrames('sky-sentry'),  def:{ x:192, y:320, patrolLeft:128, patrolRight:384, speed:55 }, grounded:false },
   'wheel-drone': { cls:WheelDrone, frames:droneFrames('wheel-drone'), def:{ x:192, y:320, patrolLeft:128, patrolRight:384, speed:55 }, grounded:true },
   'enforcer':    { cls:Enforcer,   frames:enforcerFrames(),           def:{ x:192, y:320, patrolLeft:128, patrolRight:414, speed:45, facing:1 }, grounded:true },
+  'elite-operative': { cls:EliteOperative, frames:eliteFrames(),     def:{ x:192, y:320, patrolLeft:96, patrolRight:312, speed:68, facing:1 }, grounded:true },
 };
 await S.loadManifest();
 S.setFilterCategory('enemy');
 const entries = S.filteredManifestItems();
-check(entries.length === 3, 'enemy category has exactly the three placeable entries');
-check(entries.map(e=>e.name).sort().join('|') === 'Enforcer|Sky Sentry|Wheel Drone', 'readable enemy names');
+check(entries.length === 4, 'enemy category has exactly the four placeable entries');
+check(entries.map(e=>e.name).sort().join('|') === 'Elite Operative|Enforcer|Sky Sentry|Wheel Drone', 'readable enemy names');
 // The pack filter matches on a /purple_city/ path; none of the placeable enemies live there.
 S.setPurpleCityOnly(true);
 check(S.filteredManifestItems().length === 0, 'pack filter excludes unrelated enemy sprites');
