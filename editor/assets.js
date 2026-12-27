@@ -142,7 +142,9 @@ export function mountAssetBrowser(container) {
   ];
 
   filterCheckboxes = [];
-  for (const cfg of [...packFilters, ...extraFilters]) {
+  // Diel 12-27: asset groups listed alphabetically by their shown label.
+  const byLabel = (a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' });
+  for (const cfg of [...packFilters, ...extraFilters].sort(byLabel)) {
     const row = document.createElement('label');
     row.style.cssText = `display:flex;align-items:center;gap:6px;font-size:11px;color:${cfg.color};margin:1px 0;user-select:none;cursor:pointer;`;
     const box = document.createElement('input');
@@ -320,10 +322,12 @@ function _populateCategories() {
   const count = state.manifest ? state.manifest.items.filter(i => i.category !== 'background').length : 0;
   const optAll = Object.assign(document.createElement('option'), { value: 'all', textContent: `All asset types (${count})` });
   categorySelect.appendChild(optAll);
-  for (const c of cats) {
+  const names = { enemy: 'Enemies', tile: 'Terrain tiles', decoration: 'Scenery', electrical: 'Electric', object: 'Objects', player: 'Player', npc: 'NPCs' };
+  const shown = c => names[c] || c;
+  // Diel 12-27: asset types listed alphabetically by their shown name ("All" stays first).
+  for (const c of [...cats].sort((a, b) => shown(a).localeCompare(shown(b), undefined, { sensitivity: 'base' }))) {
     const cnt = state.manifest.items.filter(i => i.category === c).length;
-    const names = { enemy: 'Enemies', tile: 'Terrain tiles', decoration: 'Scenery', electrical: 'Electric', object: 'Objects', player: 'Player', npc: 'NPCs' };
-    categorySelect.appendChild(Object.assign(document.createElement('option'), { value: c, textContent: `${names[c] || c} (${cnt})` }));
+    categorySelect.appendChild(Object.assign(document.createElement('option'), { value: c, textContent: `${shown(c)} (${cnt})` }));
   }
   categorySelect.value = cats.includes(current) ? current : 'all';
 }
