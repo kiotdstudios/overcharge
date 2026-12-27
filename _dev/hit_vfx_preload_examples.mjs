@@ -268,12 +268,14 @@ const requested = [];
       ops(m.g, 'fillRect').some(x => x.fill === colour));
     const covering = c => ops(c, 'fillRect').filter(x => x.args[2] >= 30 && x.args[3] >= 30);
     const r = p.receiveHit(level, { x: p.cx + 10, knockback: -300, kind: 'contact' });
-    check(r === 'landed' && p._hurtWhiteT === WHITE_FLASH && WHITE_FLASH === 0.08, 'landed hit: 0.08 s white flash armed');
+    check(r === 'landed' && p._hurtWhiteT === WHITE_FLASH && WHITE_FLASH === 0.08, 'landed hit: 0.08 s opening flash armed');
     const c1 = fakeCtx();
     p.draw(c1);
-    const w = silOf('#ffffff');
-    check(!!w && ops(c1, 'drawImage').some(x => x.args[0] === w && x.args[3] === 80 && x.args[4] === 80),
-      'first 0.08 s: the current frame is drawn as a white silhouette at the sprite rectangle');
+    const w = silOf('#ffffff'), red0 = silOf('#ff3344');
+    // Diel 2026-12-27: "the player itself should flash red" - the opening flash is red, not white.
+    check(!!red0 && ops(c1, 'drawImage').some(x => x.args[0] === red0 && x.args[3] === 80 && x.args[4] === 80 && x.alpha >= 0.85),
+      'first 0.08 s: the current frame is drawn as a strong red silhouette at the sprite rectangle');
+    check(!w || !ops(c1, 'drawImage').some(x => x.args[0] === w), 'first 0.08 s: no white silhouette');
     check(covering(c1).length === 0, 'first 0.08 s: no rectangle covers the sprite');
     // After the white flash: the red tint, on for 1/30 s, off for 1/30 s.
     p._hurtWhiteT = 0;
@@ -281,14 +283,14 @@ const requested = [];
     const c2 = fakeCtx(); p.draw(c2);
     const rs = silOf('#ff3344');
     check(!!rs && ops(c2, 'drawImage').some(x => x.args[0] === rs), 'after the flash: a red-tinted silhouette of the frame');
-    check(!ops(c2, 'drawImage').some(x => x.args[0] === w), 'after the flash: no white silhouette');
+    check(!w || !ops(c2, 'drawImage').some(x => x.args[0] === w), 'after the flash: no white silhouette');
     check(covering(c2).length === 0, 'after the flash: no rectangle covers the sprite');
     p._t = 1 / 30 + 0.001;
     const c3 = fakeCtx(); p.draw(c3);
     check(!ops(c3, 'drawImage').some(x => x.args[0] === rs) && covering(c3).length === 0, 'flicker off phase: sprite only');
     p._hurtFlash = 0;
     const c4 = fakeCtx(); p.draw(c4);
-    check(ops(c4, 'drawImage').length >= 1 && !ops(c4, 'drawImage').some(x => x.args[0] === rs || x.args[0] === w), 'not hurt: no silhouette');
+    check(ops(c4, 'drawImage').length >= 1 && !ops(c4, 'drawImage').some(x => x.args[0] === rs || (w && x.args[0] === w)), 'not hurt: no silhouette');
     check(p.events.some(e => e.name === 'hero-hurt'), 'the landed hit pushed hero-hurt for juice');
   } finally { globalThis.document.createElement = savedCreate; }
 }

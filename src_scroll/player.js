@@ -45,9 +45,10 @@ export const BOLT_CHARGE = Object.freeze({ HOLD: 0.18, RATE: 20, MIN: 0.2, WALK:
 const EVENTS_CAP     = 12;   // player.events length cap (combat-movement-v2)
 const BLOCK_HIT_TIME = 0.2;  // s of block-hit clip after a blocked/perfect hit
 const LAND_EVENT_SPEED = 120; // px/s fall speed above which a landing pushes hero-land (Req 7.2)
-// Hurt look (Chief review 2026-12-24, fix 1; replaces the flat red 80x80 box from 34ebc25):
-// a white silhouette of the current frame for WHITE_FLASH (0.08 s) when a hit lands, then a
-// red-tinted silhouette that flickers HURT_FLICKER_HZ times a second for the rest of _hurtFlash.
+// Hurt look (Chief review 2026-12-24, fix 1; replaces the flat red 80x80 box from 34ebc25;
+// Diel 2026-12-27 "the player itself should flash red"): a strong red silhouette of the current
+// frame for WHITE_FLASH (0.08 s) when a hit lands, then the red tint flickering HURT_FLICKER_HZ
+// times a second for the rest of _hurtFlash. No white pop, no box.
 const HURT_TINT = '#ff3344';
 const HURT_FLICKER_HZ = 15;
 
@@ -2131,14 +2132,14 @@ export class Player {
     if (frame && frame.complete && frame.naturalWidth > 0) {
       ctx.drawImage(frame, sx, sy, SPRITE_W, SPRITE_H);
       // Hurt overlay, drawn as the sprite's own silhouette in the same transform (so the
-      // squash and lean apply), never as a box: white for the first WHITE_FLASH s, then a
+      // squash and lean apply), never as a box: strong red for the first WHITE_FLASH s, then a
       // red tint that flickers on and off and fades as the stun runs out.
       if (hurtWhite) {
         ctx.globalAlpha = 1;
-        drawWhiteFlash(ctx, frame, sx, sy, SPRITE_W, SPRITE_H);
+        drawTintFlash(ctx, frame, sx, sy, SPRITE_W, SPRITE_H, HURT_TINT, 0.9);
       } else if (hurt && Math.floor(t * HURT_FLICKER_HZ * 2) % 2 === 0) {
         ctx.globalAlpha = 1;
-        drawTintFlash(ctx, frame, sx, sy, SPRITE_W, SPRITE_H, HURT_TINT, 0.35 + 0.35 * Math.min(1, this._hurtFlash / 0.4));
+        drawTintFlash(ctx, frame, sx, sy, SPRITE_W, SPRITE_H, HURT_TINT, 0.5 + 0.35 * Math.min(1, this._hurtFlash / 0.4));
       } else if (this._chargeShotFx > 0 || this._boltCharging) {
         // Charged bolt: he glows cyan as the charge builds, strobes at full, flashes on release.
         const k = this._chargeShotFx > 0 ? 0.75 * this._chargeShotFx / 0.3

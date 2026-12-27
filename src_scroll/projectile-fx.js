@@ -116,7 +116,8 @@ export function impact(x, y, { nx = 0, ny = -1, pal: p = BOLT_PALETTES.high, pow
   const out = Math.atan2(ny, nx);
   const big = surface === 'kill' ? 1.7 : surface === 'enemy' ? 1.25 : 1;
   const k = power * big;
-  flash(x, y, 11 + 7 * k, 0.12, p);
+  // No flash on the hero (Diel 12-27: it read as a red square over him); his sprite flashes red instead.
+  if (surface !== 'player') flash(x, y, 11 + 7 * k, 0.12, p);
   ring(x, y, 3, 20 + 14 * k, 0.28, p);
   ring(x, y, 2, 9 + 6 * k, 0.16, p);
   if (surface === 'kill') { ring(x, y, 6, 48 + 12 * power, 0.45, p); flash(x, y, 26, 0.16, p); }
@@ -620,9 +621,9 @@ export function drawProjectileFx(ctx) {
     const k = f.life / f.max, r = Math.round(f.r * (0.6 + 0.4 * k));
     ctx.globalAlpha = k;
     ctx.fillStyle = f.pal.mid; ctx.fillRect(Math.round(f.x) - r, Math.round(f.y) - 1, r * 2, 3); ctx.fillRect(Math.round(f.x) - 1, Math.round(f.y) - r, 3, r * 2);
-    const q = Math.round(r * 0.55);
-    ctx.fillStyle = f.pal.hot; ctx.fillRect(Math.round(f.x) - q, Math.round(f.y) - q, q * 2, q * 2);
-    ctx.fillStyle = f.pal.core; ctx.fillRect(Math.round(f.x) - 2, Math.round(f.y) - 2, 4, 4);
+    // round hot core (was a square, which read as a box)
+    ctx.fillStyle = f.pal.hot; pixDisc(ctx, f.x, f.y, r * 0.5);
+    ctx.fillStyle = f.pal.core; pixDisc(ctx, f.x, f.y, 2);
   }
   for (const g of S.rings) {
     const k = g.life / g.max, e = 1 - k * k, r = g.r0 + (g.r1 - g.r0) * e;
