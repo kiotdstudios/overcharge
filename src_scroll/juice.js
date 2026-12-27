@@ -140,13 +140,22 @@ export function createJuice(opts = {}) {
       case 'mior-slam': dust(ev.x, ev.y ?? feet, 0, 2); shake(3.5, 0.25); break;
       case 'mior-bash': dust(ev.x, feet, ev.dir || 0, 0.6); break;
       case 'mior-impact': shake(2, 0.15); break;
-      case 'mior-explode': burst({ x: ev.x, y: ev.y, n: 18, colors: EMBER, speed: 140, life: 0.4, size: 3 }); shake(2.2, 0.18); break;
+      case 'mior-explode':
+        if (ev.big) { burst({ x: ev.x, y: ev.y, n: 30, colors: EMBER, speed: 200, life: 0.5, size: 3 }); dust(ev.x, ev.y, 0, 1.5); shake(3.4, 0.24); hitStop(0.02); }
+        else { burst({ x: ev.x, y: ev.y, n: 18, colors: EMBER, speed: 140, life: 0.4, size: 3 }); shake(2.2, 0.18); }
+        break;
       case 'mior-zap': if (ev.hit) sparks(ev.tx, ev.ty, out + Math.PI, 10); break;
       case 'mior-pulse': burst({ x: ev.x, y: ev.y, n: 14, colors: COLORS.spark, speed: 160, life: 0.35 }); break;
       case 'mior-alert': burst({ x: ev.x, y: ev.y - 8, n: 8, colors: COLORS.power, speed: 70, spread: Math.PI / 2, life: 0.35 }); break;
       case 'mior-boss-phase': burst({ x: ev.x, y: ev.y, n: 40, colors: EMBER, speed: 210, life: 0.7, size: 3 }); shake(5, 0.5); hitStop(0.1); break;
       case 'mior-beam': shake(1.5, 0.2); break;
-      case 'mior-fire': if (ev.kind === 'slug') shake(1.2, 0.08); break;
+      case 'mior-fire': if (ev.kind === 'slug') shake(1.2, 0.08); else if (ev.kind === 'rocket') { shake(1.4, 0.08); burst({ x: ev.x, y: ev.y, n: 5, colors: EMBER, speed: 70, spread: Math.PI / 2, angle: Math.PI / 2, life: 0.3 }); } break;
+      // Boss: footstep thuds, engine rev dust, the charge kick-off, the stomp and cannon recoil.
+      case 'mior-boss-step': dust(ev.x, ev.y ?? feet, 0, 0.5); shake(1.1, 0.07); break;
+      case 'mior-boss-rev-dust': dust(ev.x, ev.y ?? feet, -(ev.dir || 1), 0.6); break;
+      case 'mior-boss-charge': dust(ev.x, ev.y ?? feet, -(ev.dir || 1), 2); shake(2.6, 0.2); break;
+      case 'mior-boss-stomp': dust(ev.x, ev.y ?? feet, 0, 2.5); burst({ x: ev.x, y: (ev.y ?? feet) - 4, n: 16, colors: EMBER, speed: 150, spread: Math.PI * 0.9, angle: -Math.PI / 2, life: 0.4 }); hitStop(0.05); break;
+      case 'mior-boss-recoil': shake(2, 0.12); break;
       // Sniper camo: the reveal throws a cyan spray outward, the vanish sucks a thin one upward.
       case 'mior-decloak': burst({ x: ev.x, y: ev.y, n: 16, colors: COLORS.spark, speed: 130, life: 0.32 }); break;
       case 'mior-cloak': burst({ x: ev.x, y: ev.y, n: 10, colors: COLORS.spark, speed: 60, spread: Math.PI / 3, angle: -Math.PI / 2, life: 0.4, drag: 0.9 }); break;

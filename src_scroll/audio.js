@@ -166,6 +166,7 @@ export function createAudio(opts = {}) {
     'mior-telegraph': ({ kind } = {}) => {
       if (kind === 'sight' || kind === 'laser') tone({ type: 'sine', f0: 900, f1: 1400, dur: 0.5, vol: 0.03 });
       else if (kind === 'lock') tone({ type: 'square', f0: 1800, dur: 0.05, vol: 0.035 });
+      else if (kind === 'rockets') [0, 1, 2].forEach(i => tone({ type: 'square', f0: 520 + i * 260, dur: 0.06, vol: 0.035, at: i * 0.08 }));
       else if (kind === 'slam' || kind === 'boss') tone({ type: 'sawtooth', f0: 55, f1: 180, dur: 0.7, vol: 0.06, attack: 0.1 });
       else if (kind === 'spot') { tone({ type: 'square', f0: 880, dur: 0.07, vol: 0.04 }); tone({ type: 'square', f0: 1320, dur: 0.07, vol: 0.04, at: 0.1 }); }
       else if (kind === 'rush' || kind === 'pulse') tone({ type: 'sawtooth', f0: 300, f1: 900, dur: 0.4, vol: 0.03 });
@@ -173,6 +174,7 @@ export function createAudio(opts = {}) {
     },
     'mior-fire': ({ kind } = {}) => {
       if (kind === 'slug') { noise({ filter: 'highpass', f0: 3000, f1: 900, dur: 0.18, vol: 0.08 }); tone({ type: 'square', f0: 220, f1: 60, dur: 0.16, vol: 0.06 }); }
+      else if (kind === 'rocket') { noise({ filter: 'bandpass', f0: 500, f1: 2600, dur: 0.4, vol: 0.06, q: 1.5 }); tone({ type: 'sawtooth', f0: 110, f1: 60, dur: 0.18, vol: 0.05 }); }
       else if (kind === 'missile') noise({ filter: 'bandpass', f0: 600, f1: 2400, dur: 0.35, vol: 0.05 });
       else if (kind === 'plasma' || kind === 'orb') tone({ type: 'sawtooth', f0: 520, f1: 160, dur: 0.12, vol: 0.035 });
       else if (kind === 'mine') tone({ type: 'square', f0: 640, dur: 0.05, vol: 0.03 });
@@ -189,7 +191,13 @@ export function createAudio(opts = {}) {
     'mior-slam': () => { tone({ type: 'sine', f0: 80, f1: 38, dur: 0.35, vol: 0.13 }); noise({ filter: 'lowpass', f0: 600, f1: 90, dur: 0.3, vol: 0.1 }); },
     'mior-bash': () => noise({ filter: 'bandpass', f0: 900, f1: 300, dur: 0.14, vol: 0.07, q: 2 }),
     'mior-impact': () => tone({ type: 'triangle', f0: 150, f1: 70, dur: 0.14, vol: 0.09 }),
-    'mior-explode': () => { noise({ filter: 'lowpass', f0: 1800, f1: 150, dur: 0.3, vol: 0.09 }); tone({ type: 'sine', f0: 120, f1: 45, dur: 0.25, vol: 0.08 }); },
+    'mior-explode': ({ big } = {}) => { noise({ filter: 'lowpass', f0: big ? 2400 : 1800, f1: big ? 90 : 150, dur: big ? 0.55 : 0.3, vol: big ? 0.11 : 0.09 }); tone({ type: 'sine', f0: big ? 95 : 120, f1: 35, dur: big ? 0.45 : 0.25, vol: big ? 0.1 : 0.08 }); },
+    'mior-rocket-lock': () => tone({ type: 'square', f0: 1600, dur: 0.04, vol: 0.025 }),
+    'mior-boss-step': () => tone({ type: 'sine', f0: 75, f1: 38, dur: 0.14, vol: 0.07 }),
+    'mior-boss-rev': () => { tone({ type: 'sawtooth', f0: 50, f1: 150, dur: 0.6, vol: 0.06, attack: 0.05 }); noise({ filter: 'lowpass', f0: 300, f1: 900, dur: 0.6, vol: 0.05 }); },
+    'mior-boss-charge': () => { tone({ type: 'sawtooth', f0: 160, f1: 60, dur: 0.5, vol: 0.07 }); noise({ filter: 'bandpass', f0: 800, f1: 300, dur: 0.45, vol: 0.06 }); },
+    'mior-boss-stomp': () => { tone({ type: 'sine', f0: 65, f1: 30, dur: 0.4, vol: 0.12 }); noise({ filter: 'lowpass', f0: 700, f1: 80, dur: 0.35, vol: 0.1 }); },
+    'mior-boss-recoil': () => tone({ type: 'square', f0: 140, f1: 55, dur: 0.12, vol: 0.05 }),
     'mior-zap': () => { noise({ filter: 'highpass', f0: 4200, f1: 1800, dur: 0.16, vol: 0.06 }); tone({ type: 'square', f0: 90, f1: 140, dur: 0.12, vol: 0.04 }); },
     'mior-pulse': () => tone({ type: 'sine', f0: 260, f1: 1200, dur: 0.4, vol: 0.05 }),
     'mior-beam': () => tone({ type: 'sawtooth', f0: 140, f1: 120, dur: 0.7, vol: 0.05 }),
