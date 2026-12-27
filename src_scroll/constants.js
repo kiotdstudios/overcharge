@@ -78,6 +78,32 @@ export const CHARGE_JUMP_FORCE = -Math.sqrt(JUMP_FORCE ** 2 + 2 * GRAVITY * 2 * 
 export const WALK_FPS       = 4;    // idle/walk animation fps
 export const RUN_FPS        = 11;   // run animation fps
 
+// Derived ground speeds (spec combat-movement-v2, Req 5.1). Derived, not new tuning:
+// SPRINT_SPEED is the Shift sprint (127.5 px/s), TOP_GROUND_SPEED the charge sprint
+// (150 px/s) and also the airborne |vx| clamp (Req 5.3).
+export const SPRINT_SPEED     = PLAYER_SPEED * RUN_MULTIPLIER;           // 127.5
+export const TOP_GROUND_SPEED = PLAYER_SPEED * CHARGE_SPRINT_MULTIPLIER; // 150
+
+// Block, hold I (spec combat-movement-v2, Req 2.5, 3.1, 3.2). PUSH px/s back on a
+// blocked hit; PERFECT_WINDOW s after the press; REPRESS_LOCK s since the last
+// release before a press may be perfect.
+export const BLOCK = Object.freeze({ PUSH: 120, PERFECT_WINDOW: 0.15, REPRESS_LOCK: 0.3 });
+
+// Electric dash, J (spec combat-movement-v2, Req 4.3, 4.4). SPEED px/s for TIME s;
+// COOLDOWN s; immune for TIME + IMMUNE_TAIL s.
+export const DASH = Object.freeze({ SPEED: 720, TIME: 0.18, COOLDOWN: 0.8, IMMUNE_TAIL: 0.05 });
+
+// Skid at sprint stop/turn (spec combat-movement-v2, Req 6.1-6.5). DISTANCE px covered;
+// heel-spark event every SPARK_EVERY s. ENTRY_SLACK px/s: a skid starts at
+// |vx| >= SPRINT_SPEED - ENTRY_SLACK (126.5), because the Shift sprint ramp only
+// approaches 127.5 (127.4999... after 10 s; 126.5 after 32 frames = 0.53 s held).
+// TURN_TIME s of turn clip after a reversal skid (hero-v7 turn: 5 frames at 40 fps). Visual
+// only (Req 7.7). Was 0.25 (20 fps): the run restarts at ~91 px/s on the frame after the skid
+// stops, so a 0.25 s standing pivot glided ~27 px (Chief review 2026-12-24, fix 2). At 0.125 s
+// the glide is ~12 px. A speed gate (turn only below 40 px/s) was rejected: |vx| passes 40 on
+// the first run frame, so the pivot would show for one frame.
+export const SKID = Object.freeze({ DISTANCE: 24, SPARK_EVERY: 0.03, ENTRY_SLACK: 1, TURN_TIME: 0.125 });
+
 
 // Enemy contact
 export const STUN_DURATION    = 0.75; // seconds player input is frozen on enemy hit

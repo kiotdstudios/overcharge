@@ -2558,3 +2558,69 @@ A shielded Enforcer enemy from the MIOR sheet (entry 12): blocks hits from the f
 - **Tests:** `node _dev/run_all.mjs`: 3634 passed, 2 failed across 96 suites. The 2 failures are `drone_sensing.mjs`, Level 3 only ("could not place grounded player"); that suite only tests levels with a legacy `drone` enemy (Level 3 here), and none of the files changed in this round are read by it, so the failures are not from this change (ASSUMED from the code, not re-run on the old commit). `aki27_draft.mjs` still skipped as STALE. (VERIFIED by run.)
 - **Not verified:** the Enforcer in a real browser on the deployed build after this push (Chief is testing it).
 - **Chief decisions:** the spot is for testing only; the open beat between x 2320 and 3136 is still Chief's call. The token still needs replacing before Builder saves work again.
+
+## Round 23 — Combat and movement v2 (spec combat-movement-v2)
+- **Date:** 2026-12-24 (proof recorded 2026-12-26, shipped in this commit).
+- **Assignment (Chief):** a phase two for the Enforcer after the ram; a block button; an electric dash; a skid with sparks; more fluid animations; "a combo instead of the same punch"; and replace "the red block" hit effect. Later: "Switch to hero-v7 and fix all 4". Spec, design and task list: `.kiro/specs/combat-movement-v2/` (committed with this round).
+
+### CONFIRMED: what shipped
+- **One hit handler** (`Player.receiveHit` in `src_scroll/player.js`): every enemy attack (Enforcer contact, ram, bash and Shockwave; drone contact and shots through `hitPlayer` in `src_scroll/drone-weapons.js`) goes through it and gets one result: `dodged`, `blocked`, `perfect` or `landed`. The front test uses the side the hit comes from.
+- **Block (hold I):** blocks hits from the front and pushes the hero back at 120 px/s. A press within 0.15 s before the hit is a **perfect block**: the Enforcer staggers for 1.2 s. A press within 0.3 s of the last release is never perfect (no mashing). Electric guard arc drawn in front of the hero.
+- **Electric dash (J):** 720 px/s for 0.18 s (about 130 px), cooldown 0.8 s, immune to hits for the dash plus 0.05 s, so it passes through a ram. Spark trail.
+- **Movement limits unchanged** (walk, run, jump heights; checked against the recorded baseline `_dev/fixtures/cmv2_motion_baseline.json`).
+- **Skid:** releasing or reversing at sprint speed slides about 24 px in under 0.4 s with heel sparks; a reversal plays a 0.125 s turn clip (5 frames at 40 fps).
+- **Motion feedback:** take-off and landing sparks (landing scales with fall speed), run-start and land clips, a new bright "hot" spark particle.
+- **Melee combo (K):** jab → cross → uppercut (new module `src_scroll/hero-combat.js`). Recoveries jab 0.22 s, cross 0.25 s, uppercut 0.45 s; a 0.4 s window to continue and a 0.15 s input buffer. The uppercut pushes a grounded enemy 40 px. **Air strike:** K in the air, recovery 0.3 s.
+- **Enforcer Hunt** (`src_scroll/enforcer.js`): a hit that lands on him (from behind, or while staggered) or one of his attacks landing on the hero starts the Hunt: red visor glow, chase at 72 px/s, sight 320 px either side. Attacks by range: two-shove shield bash (56 px), ground slam with a travelling Shockwave (200 px; jump it or block it), fast ram (0.4 s wind-up). The Hunt ends after 3 s without sight or when the hero dies, and he walks back to his patrol. Checkpoints save and restore the Hunt exactly.
+- **Bug fixed during task 11.2** (found in proof clip 15): a front block failed against a ram that started during his 1.2 s contact cooldown and was read as a hit from behind. Ram, bash and Shockwave now pass the side they travel in from (`approachX()`), and a rush that would overlap a blocking hero during the cooldown ends in recover with no hit (`guardMeets()`). Regression: `_dev/enforcer_ram_block_regression.mjs`.
+- **Hero respawn:** a fresh `Player` on respawn, so block, dash, combo and skid state reset (example test only).
+- **New hero pack hero-v7** (`assets/sprites/hero-v7/`, a full pack of 28 clips, 367 files, 0.9 MB, 128 x 128). New clips: block, block-hit, dash, skid, turn, run-start, land, jab, cross, uppercut and air-strike. Same on-screen height as v3 (65.0 px against 64.8 px) and the same foot line. Exporter: `_dev/tools/export_hero_v7.mjs`. Review sheets: `_dev/hero_v7_review/`.
+- **Pack switch (Chief: "Switch to hero-v7"):** `export const DEFAULT_PACK='hero-v7';` in `src_scroll/hero-sprites.js`. **Revert in one line: set it to `'hero-v3'`.** `?hero=hero-v3` shows the old hero for comparison. Hero Lab (`overcharge-lab.html`, `hero-lab.html`) gained a Hero v7 button and opens on the game's default.
+- **Enforcer slam art:** `assets/sprites/enforcer/slam/` (9 frames, PixelLab).
+- **Hit VFX** (new module `src_scroll/hit-fx.js`, art in `assets/fx/hit/`: impact-small, impact-large, clang, defeat): the flat red rectangle on enemies, and later on the hero, is gone. A hit now shows a white silhouette flash, then (hero only) a red silhouette flicker, plus an impact ring and sparks. Enemy HP bars show a white lag segment.
+- **The 4 fixes after Chief's review:** hero hurt box → white/red silhouette; turn clip no longer glides (0.25 → 0.125 s); skid now shows through a sprint landing; movement sparks larger and brighter.
+- **Controls line** (new module `src_scroll/controls-line.js`): adds I BLOCK, J DASH, K MELEE, L BOLT; jump and duck shortened to "↑ JUMP" and "↓ DUCK" to fit.
+- **No level files changed.** Nothing under `src_scroll/levels/` is in this commit. `assets/fixtures/hero-mechanics.json`, `_dev/fixtures/hero-mechanics.json`, `assets.zip` and the temporary `package.json` were left out.
+- **Test harness fixes:** 5 browser harnesses now bind their local server to 127.0.0.1 only (`_dev/deco_anim.mjs`, `_dev/order23_taskb_acceptance.mjs`, `_dev/overcharge_lab.mjs`, `_dev/tools/apartment_plain/apt_lib.mjs`, `_dev/tools/walltiles/walltiles_build.mjs`).
+
+### Tests
+- `node _dev/run_all.mjs`: **4575 passed, 2 failed across 115 suites.** VERIFIED (run again just before this commit). Both failures are the recorded baseline (`_dev/fixtures/cmv2_baseline_failures.txt`): `drone_sensing` 2 failing (Level 3, "could not place grounded player") and `aki27_charge_defaults` CRASHED. Both fail the same way without this work. `completability.mjs` 49 passed and `level1_enforcer.mjs` 8 passed. VERIFIED.
+- New suites (19): `enforcer_bash_examples`, `enforcer_hunt_checkpoint_examples`, `enforcer_hunt_draw`, `enforcer_hunt_examples`, `enforcer_ram_block_regression`, `enforcer_receive_hit`, `enforcer_slam_examples`, `hero_anim_wiring_examples`, `hero_block_examples`, `hero_combo_examples`, `hero_controls_line_examples`, `hero_dash_examples`, `hero_feedback_juice_examples`, `hero_guard_draw_examples`, `hero_motion_events_examples`, `hero_receive_hit_examples`, `hero_skid_examples`, `hit_vfx_examples`, `hit_vfx_preload_examples`. Updated: `enforcer_assets`, `enforcer_combat`, `enforcer_draw`, `enforcer_motion`, `hero_animation`, `hero_gait_v4`, `hero_mechanics`, `hero_pack`, `support/headless.mjs`. Property tests run 200 seeded cases each.
+- **Browser proof:** `_dev/combat_v2_review/README.md` (parts 1, 2 and task 11.1): skid sparks, take-off and landing, dash through a ram, perfect and normal block, the combo, an air strike, the Hunt chase and bash, the slam (jumped and blocked), the Hunt ending after losing sight, a checkpoint mid-Hunt (restored state equal on 353 of 353 steps). No console errors in any run. VERIFIED (each sheet opened). The GIFs and sheets stay local, in `_dev/combat_v2_review/` of the worktree; only the README and the two harness scripts (`review_v7.mjs`, `probe_turn_land.mjs`) are committed.
+
+### PixelLab generations used
+- hero-v7: about **92.3** of the 250 cap (task 10.1 about 26.2, task 10.2 66.1). ASSUMED from the task reports, not re-counted on the PixelLab balance.
+- Enforcer slam: **9**.
+- Hit VFX: **0** (drawn with the free `vfx_workbench`).
+
+### RECOMMENDED numbers (built; Chief to confirm or change)
+| What | Value | Where |
+|---|---|---|
+| Block push-back | 120 px/s | `BLOCK.PUSH`, `src_scroll/constants.js` |
+| Perfect-block window | 0.15 s | `BLOCK.PERFECT_WINDOW` |
+| Re-press lock (no perfect within 0.3 s of a release) | 0.3 s | `BLOCK.REPRESS_LOCK` |
+| Dash | 720 px/s × 0.18 s ≈ 130 px | `DASH.SPEED`, `DASH.TIME` |
+| Dash cooldown | 0.8 s | `DASH.COOLDOWN` |
+| Combo recoveries | jab 0.22 / cross 0.25 / uppercut 0.45 / air strike 0.3 s | `COMBO.RECOVERY`, `src_scroll/hero-combat.js` |
+| Turn clip | 0.125 s, 40 fps | `SKID.TURN_TIME`; v7 `turn` fps in `HERO_PACKS` |
+
+### OPEN for Chief
+1. Keep hero-v7 as the default, or revert (one line, above).
+2. The RECOMMENDED numbers above.
+3. A shield block shows 6 extra sparks on top of the block flash (reads busy).
+4. K does nothing on a ladder, ledge hang or grapple (by design for now).
+5. The dash does not push crates.
+6. No coyote jump after dashing off a ledge.
+7. Landing at sprint speed with the direction released starts a skid (intended, but Chief may not want it).
+8. Air knockback on the hero is not clamped.
+9. The controls line was shortened to "↑ JUMP" / "↓ DUCK" to fit.
+10. `GAME_DESIGN_V2.md` §4.1 (controls) is out of date. It is Chief-owned, so I did not edit it.
+11. The HUD portrait (`src_scroll/ui.js`) and the Builder spawn marker (`editor/renderer.js`) still crop the v3 idle frame.
+12. A perfect block reads close to a normal block on screen (the clear difference is his stagger).
+13. Nothing shows on screen when a rush stops at a blocking hero.
+14. Stun-lock risk: a hero who stays close during the Hunt is free only about 0.5 s between hits (proof clip 11).
+15. The Hunt ending has no on-screen tell beyond the visor glow stopping and him walking away.
+16. After an air strike from behind, the hero lands against his back and takes a body-contact hit (proof clip 10). A small push-off would avoid it.
+
+### Not verified
+Audio (nothing was listened to), other browsers, a real GPU frame rate, touch, and the Hero Lab pages in a browser. The game was stepped at an exact 60 fps in Playwright Chromium, so real input latency was not measured. The live site check follows the push.

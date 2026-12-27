@@ -6,7 +6,10 @@ const imgs=Array.from({length:8},()=>new Image());
 const one=new Animator(imgs,8,false);one.update(2);check(one._frame===7&&one.done);one.update(3);check(one._frame===7);
 one.reset();check(one._frame===0&&!one.done);
 const loop=new Animator(imgs,8,true);loop.update(1.25);check(loop._frame===2);
-const p=new PlayerSprites();
+// These examples encode hero-v3 behaviour (velocity-picked jump pose, 8-frame clips). Since task
+// 10.7 the default pack is hero-v7, so v3 is named; the default is checked state by state below.
+const p=new PlayerSprites({pack:'hero-v3'});
+{const d=new PlayerSprites();check(d.pack==='hero-v7');for(const state of Object.keys(HERO_STATES)){d.setState(state);check(d.state===state&&d.currentFrame);}}
 for(const state of Object.keys(HERO_STATES)){p.setState(state);check(p.state===state&&p.currentFrame);p.setState(state,false);check(p.dir==='west');}
 const update=(status={},args=[])=>p.update(.02,false,true,false,false,false,false,0,0,false,status,...args);
 update({dead:true,attacking:true});check(p.state==='death');

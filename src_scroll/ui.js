@@ -79,6 +79,9 @@ export function controlsDockMode() { return _dockMode; }
 function _dockRows(level) {
   const ab = level?.abilities || {};
   const r2 = [[['E'], 'ABSORB'], [['SPACE'], 'CHARGE'], [['F', '+', '<', '>'], '2X'], [['F', '+', '^'], '+2 TILES']];
+  // combat-movement-v2 (Req 17.1): block and dash are on unless the level turns them off.
+  if (ab.block !== false) r2.push([['I'], 'BLOCK']);
+  if (ab.dash !== false) r2.push([['J'], 'DASH']);
   if (ab.melee) r2.push([['K'], 'MELEE']);
   if (ab.bolt) r2.push([['L'], 'BOLT']);
   return [[[['<', '>'], 'MOVE'], [['^', 'W'], 'JUMP'], [['v', 'S'], 'DUCK'], [['SHIFT'], 'RUN'], [['G'], 'GRAPPLE']], r2];

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 globalThis.Image=class{complete=true;naturalWidth=512;};
 const {PlayerSprites}=await import('../src_scroll/hero-sprites.js');
-const p=new PlayerSprites({gaitRoot:'assets/sprites/hero-gait-v4'});
+// The gait override only applies to hero-v3; since task 10.7 the default pack is hero-v7, so name v3.
+const p=new PlayerSprites({gaitRoot:'assets/sprites/hero-gait-v4',pack:'hero-v3'});
 assert.equal(p.get('walk','east').frames.length,7);
 assert.equal(p.get('run','east').frames.length,8);
 p.setState('run');p._current._frame=7;p.setState('walk');

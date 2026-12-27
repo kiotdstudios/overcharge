@@ -12,7 +12,7 @@ export async function open(port = 3391) {
       if (p === '/__h.html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<body></body>'); return; }
       const b = await readFile(normalize(join(ROOT, p))); res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); res.end(b);
     } catch { res.writeHead(404); res.end('nf'); } });
-  await new Promise(r => server.listen(port, r));
+  await new Promise(r => server.listen(port, '127.0.0.1', r));
   const browser = await chromium.launch(); const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${port}/__h.html`);
   await page.addScriptTag({ content: `window.IMG = {

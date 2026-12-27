@@ -2,10 +2,11 @@
 // All enemies: contact stuns + scatters charge. Can be killed with the K attack.
 // Drops are defined as an array — { type: 'charge', value: N } for now;
 // new drop types (keys, upgrades, etc.) get added here later.
-import { TILE, STUN_DURATION, STUN_COOLDOWN, GRAVITY, CRATE_CONTACT_PAD, CRATE_SIZE, INTERACT_RADIUS, ABSORB_RADIUS } from './constants.js';
+import { TILE, STUN_COOLDOWN, GRAVITY, CRATE_CONTACT_PAD, CRATE_SIZE, INTERACT_RADIUS, ABSORB_RADIUS } from './constants.js';
 import { ChargePickup, PipPickup } from './electricity.js';
 import { drawGlowRect } from './render.js';
-import { blocked as weaponBlocked } from './drone-weapons.js';
+import { hitPlayer, blocked as weaponBlocked } from './drone-weapons.js';
+import { drawHpBar, WHITE_FLASH, contactPoint } from './hit-fx.js';
 import { BOLT_PALETTES, HOSTILE_PALETTES, nextShotSeed, shotLook, impact, fizzle, shed, trackTrail, trailOf,
   drawTrail, drawCrackle, pixGlow, tintedFrame, hash01 } from './projectile-fx.js';
 
@@ -70,6 +71,7 @@ export class DrainEnemy {
     if (!this.alive) return;
     this.hp--;
     this._hitFlash = 0.25;
+    this._whiteT = WHITE_FLASH;   // white silhouette for sprite drawers (Req 16.3)
     if (this.hp <= 0) {
       this.alive = false;
       _resolveDrops(this.drops, this.cx, this.cy, level);
@@ -80,9 +82,8 @@ export class DrainEnemy {
     if (!this.alive || this._cooldown > 0) return;
     if (this.overlaps(player.x, player.y, player.w, player.h)) {
       const dir = player.cx <= this.cx ? -1 : 1;
-      player.stun(STUN_DURATION, dir * 300);
-      player.scatter(level);
-      this._cooldown = STUN_COOLDOWN;
+      const r = hitPlayer(player, level, { x: this.cx, knockback: dir * 300, kind: 'contact', attacker: this });
+      if (r !== 'dodged') this._cooldown = STUN_COOLDOWN;
     }
   }
 
@@ -107,8 +108,8 @@ export class DrainEnemy {
     ctx.fillRect(this.x + 4,          this.y - 4, 3, 5);
     ctx.fillRect(this.x + this.w - 7, this.y - 4, 3, 5);
 
-    // HP bar
-    _drawHpBar(ctx, this.x, this.y, this.w, this.hp, this.maxHp);
+    // HP bar (shared, hit-fx.js)
+    drawHpBar(ctx, this);
   }
 }
 
@@ -159,6 +160,7 @@ export class PatrolEnemy {
     if (!this.alive) return;
     this.hp--;
     this._hitFlash = 0.25;
+    this._whiteT = WHITE_FLASH;   // white silhouette for sprite drawers (Req 16.3)
     if (this.hp <= 0) {
       this.alive = false;
       _resolveDrops(this.drops, this.cx, this.cy, level);
@@ -169,9 +171,8 @@ export class PatrolEnemy {
     if (!this.alive || this._cooldown > 0) return;
     if (this.overlaps(player.x, player.y, player.w, player.h)) {
       const dir = player.cx <= this.cx ? -1 : 1;
-      player.stun(STUN_DURATION, dir * 300);
-      player.scatter(level);
-      this._cooldown = STUN_COOLDOWN;
+      const r = hitPlayer(player, level, { x: this.cx, knockback: dir * 300, kind: 'contact', attacker: this });
+      if (r !== 'dodged') this._cooldown = STUN_COOLDOWN;
     }
   }
 
@@ -195,20 +196,13 @@ export class PatrolEnemy {
     ctx.fillStyle = flash ? '#ffffff' : '#ffaa66';
     ctx.fillRect(ex, this.y + 8, 3, 3);
 
-    _drawHpBar(ctx, this.x, this.y, this.w, this.hp, this.maxHp);
+    drawHpBar(ctx, this);
   }
 }
 
-// ── Shared HP bar ─────────────────────────────
-function _drawHpBar(ctx, ex, ey, ew, hp, maxHp) {
-  const bw  = ew;
-  const bh  = 3;
-  const by  = ey - 7;
-  ctx.fillStyle = '#330000';
-  ctx.fillRect(ex, by, bw, bh);
-  ctx.fillStyle = hp === maxHp ? '#ff3355' : '#ff8800'; // orange when damaged
-  ctx.fillRect(ex, by, bw * (hp / maxHp), bh);
-}
+// The shared HP bar (white lag segment, fade-out after the last hit) is
+// drawHpBar in hit-fx.js (combat-movement-v2 Req 16.7). It replaced the local
+// _drawHpBar here, which drew at all HP (a full bar on every undamaged enemy).
 
 // ──────────────────────────────────────────────
 // Checkpoint: flag pole — saves respawn position
@@ -774,12 +768,15 @@ export class DroneEnemy {
       const hit = !(b.x + C.B_W <= player.x || b.x >= player.x + player.w ||
                     b.y + C.B_H <= player.y || b.y >= player.y + player.h);
       if (hit && this._cooldown <= 0) {
-        player.stun(STUN_DURATION, b.dir * 260);
-        player.scatter(level);
-        this._cooldown = STUN_COOLDOWN;
-        const l = Math.hypot(b.vx, b.vy || 0) || 1;
-        impact(bx, by, { nx: -b.vx / l, ny: -(b.vy || 0) / l, pal: HOSTILE_PALETTES.blast, power: 1, surface: 'player', sound: null });
-        b.life = 0;
+        // Routed through hitPlayer so block and dash apply (combat-movement-v2);
+        // upstream's player impact plays only when the blast actually met the Hero.
+        const r = hitPlayer(player, level, { x: this.cx, knockback: b.dir * 260, kind: 'shot', attacker: this });
+        if (r !== 'dodged') {
+          this._cooldown = STUN_COOLDOWN;
+          const l = Math.hypot(b.vx, b.vy || 0) || 1;
+          impact(bx, by, { nx: -b.vx / l, ny: -(b.vy || 0) / l, pal: HOSTILE_PALETTES.blast, power: 1, surface: 'player', sound: null });
+        }
+        b.life = 0;   // a blocked or dodged blast is still consumed, as before
       }
     }
     this._blasts = this._blasts.filter(b => b.life > 0);
@@ -819,6 +816,7 @@ export class DroneEnemy {
     if (!this.alive) return;
     this.hp--;
     this._hitFlash = 0.25;
+    this._whiteT = WHITE_FLASH;   // white silhouette for sprite drawers (Req 16.3)
     if (this.hp <= 0) {
       this.alive = false;
       _resolveDrops(this.drops, this.cx, this.cy, level);
@@ -836,9 +834,8 @@ export class DroneEnemy {
     this._shooting = Math.sqrt(dx*dx + dy*dy) < 180;
     if (this.overlaps(player.x, player.y, player.w, player.h)) {
       const dir = player.cx <= this.cx ? -1 : 1;
-      player.stun(STUN_DURATION, dir * 300);
-      player.scatter(level);
-      this._cooldown = STUN_COOLDOWN;
+      const r = hitPlayer(player, level, { x: this.cx, knockback: dir * 300, kind: 'contact', attacker: this });
+      if (r !== 'dodged') this._cooldown = STUN_COOLDOWN;
     }
   }
 
@@ -918,7 +915,7 @@ export class DroneEnemy {
     // Tell draws AFTER ctx.restore() so the horizontal flip above cannot mirror it —
     // a mirrored exclamation mark reads as a glitch.
     this.drawTell(ctx);
-    _drawHpBar(ctx, this.x, this.y, this.w, this.hp, this.maxHp);
+    drawHpBar(ctx, this);
   }
 }
 
@@ -1440,9 +1437,21 @@ export class ElectricBolt {
         // The source lets the Enforcer's shield tell a bolt flying into his
         // face from one hitting his back. Other enemies ignore it. The bolt
         // is spent on any hit, blocked or not.
-        const res = e.hit(level, { x: this.cx, dirX: Math.sign(this.vx) });
+        const result = e.hit(level, { x: this.cx, dirX: Math.sign(this.vx) });
+        // Upstream projectile impact visual (shield / kill / enemy); _end also sets alive = false.
         const l = Math.hypot(this.vx, this.vy) || 1;
-        this._end(res === 'blocked' ? 'shield' : !e.alive ? 'kill' : 'enemy', this.cx, this.cy, -this.vx / l, -this.vy / l);
+        this._end(result === 'blocked' ? 'shield' : !e.alive ? 'kill' : 'enemy', this.cx, this.cy, -this.vx / l, -this.vy / l);
+        // Hit FX (combat-movement-v2 Req 16.2): the bolt has no player, so the
+        // same 'hero-hit' the combo emits goes onto level.fxEvents for
+        // juice.observe. dir = travel direction (sparks fly that way); the
+        // contact point is the box edge the bolt came in through.
+        if (Array.isArray(level.fxEvents)) {
+          const dir = Math.sign(this.vx) || (this.cx <= e.cx ? 1 : -1);
+          const at = contactPoint(e, -dir);
+          level.fxEvents.push({ name: 'hero-hit', move: 'bolt', connected: true, result,
+            defeated: !e.alive, ex: e.cx, ey: e.cy, x: this.cx, y: this.cy, dir, hitX: at.x, hitY: at.y });
+          while (level.fxEvents.length > 12) level.fxEvents.shift();
+        }
         return;
       }
     }

@@ -3,7 +3,7 @@
 // data-driven class; each type picks a "brain" (its fight) and a spec (its numbers).
 // Colours stay red / orange / amber / cyan. No pink or magenta anywhere.
 import { TILE, GRAVITY, STUN_DURATION, STUN_COOLDOWN } from './constants.js';
-import { ray, blocked, beamHits, damage, drawPlasma } from './drone-weapons.js';
+import { ray, blocked, beamHits, damage, drawPlasma, hitPlayer } from './drone-weapons.js';
 import { obstacleAhead, normaliseFacing, isFrontHit } from './enforcer.js';
 import { ChargePickup } from './electricity.js';
 import { HOSTILE_PALETTES, impact, fizzle, muzzleFlash, trackTrail, trailOf, drawTrail, pixGlow,
@@ -612,8 +612,9 @@ export class MiorEnemy {
   tryContact(player, level) {
     if (!this.alive || this._cooldown > 0 || !player || player.dead || !this.overlaps(player.x, player.y, player.w, player.h)) return;
     const dir = player.cx <= this.cx ? -1 : 1;
-    player.stun(STUN_DURATION, dir * MIOR_TUNE.KNOCKBACK);
-    player.scatter(level);
+    // Through hitPlayer so the hero's block and dash apply (combat-movement-v2).
+    const r = hitPlayer(player, level, { x: this.cx, knockback: dir * MIOR_TUNE.KNOCKBACK, kind: 'contact', attacker: this });
+    if (r === 'dodged') return;
     this._cooldown = STUN_COOLDOWN;
     this._emit('mior-contact', { dir });
   }

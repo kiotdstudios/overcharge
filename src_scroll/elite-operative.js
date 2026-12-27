@@ -1,7 +1,7 @@
 // MIOR villain exploration sheet #03: a quick blade fighter, deliberately
 // distinct from the shielded Enforcer (#12). No authored level is changed here.
 import { TILE, GRAVITY, STUN_DURATION, STUN_COOLDOWN } from './constants.js';
-import { ray, blocked } from './drone-weapons.js';
+import { ray, blocked, hitPlayer } from './drone-weapons.js';
 import { obstacleAhead, normaliseFacing } from './enforcer.js';
 import { ChargePickup } from './electricity.js';
 
@@ -157,8 +157,9 @@ export class EliteOperative {
     if (!this.alive || this._cooldown > 0 || !player ||
         !this.overlaps(player.x, player.y, player.w, player.h)) return;
     const dir = player.cx <= this.cx ? -1 : 1;
-    player.stun(STUN_DURATION, dir * ELITE.KNOCKBACK);
-    player.scatter(level);
+    // Through hitPlayer so the hero's block and dash apply (combat-movement-v2).
+    const r = hitPlayer(player, level, { x: this.cx, knockback: dir * ELITE.KNOCKBACK, kind: 'contact', attacker: this });
+    if (r === 'dodged') return;
     this._cooldown = STUN_COOLDOWN;
     this._emit('elite-contact', { dir });
     if (this.mode === 'dash') this._mode('slash');

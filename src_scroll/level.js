@@ -7,6 +7,8 @@ import { SkySentry, WheelDrone } from './city-drones.js';
 import { Enforcer } from './enforcer.js';
 import { EliteOperative } from './elite-operative.js';
 import { MiorEnemy, isMiorType } from './mior-enemies.js';
+// hit-fx.js requests the hit effect frames at import, so they load with the level.
+import { tickHpBar, tickWhiteFlash } from './hit-fx.js';
 import { DrainEnemy, PatrolEnemy, Checkpoint, MovingPlatform, Crate, Chest } from './entities.js';
 import { animationFor, framesFor, phaseFor, frameAt } from './deco-anim.js';
 import { isStripArt, drawStripArt } from './strip-art.js';
@@ -20,7 +22,8 @@ export class Level {
   constructor(def) {
     this.name    = def.name || 'LEVEL';
     this.number  = def.number || 1;
-    this.abilities = { melee: def.abilities?.melee !== false, bolt: def.abilities?.bolt !== false };
+    this.abilities = { melee: def.abilities?.melee !== false, bolt: def.abilities?.bolt !== false,
+      block: def.abilities?.block !== false, dash: def.abilities?.dash !== false };
     this.tiles          = def.tiles;
     // Parallel rotation array (0/90/180/270 degrees). Optional in the JSON —
     // missing / short array renders as all-zero rotation (backward-compatible).
@@ -71,6 +74,15 @@ export class Level {
       if (isMiorType(d.type)) return new MiorEnemy(d);
       return new PatrolEnemy(d);
     });
+    // Start loading every animation frame of every enemy now, so no frame is
+    // first requested mid-fight (combat-movement-v2 Req 16.1). City drones and
+    // the legacy drone already load theirs in the constructor; Drain and Patrol
+    // are code-drawn; the Enforcer needs this call.
+    for (const e of this.enemies) e.preload?.();
+    // Hit FX events from bolts (combat-movement-v2 Req 16.2): an ElectricBolt has
+    // no player, so it pushes its 'hero-hit' here; juice.observe drains it.
+    // Cosmetic: cleared on restore, never in snapshot().
+    this.fxEvents = [];
     this.checkpoints = (def.checkpoints || []).map(d => new Checkpoint(d));
     this.platforms   = (def.platforms   || []).map(d => new MovingPlatform(d));
     // ORDER CRATE_TIMED: an absent or empty `crates` array means ZERO behavioral
@@ -230,6 +242,10 @@ export class Level {
       // extra arguments are harmless in JS and one call site cannot drift again.
       e.update(dt, this, player);
       if (e.tryContact) e.tryContact(player, this);
+      // Cosmetic HP bar timers (lag segment, fade-out); never read by gameplay
+      // and not in snapshot() (combat-movement-v2 Req 16.7).
+      tickHpBar(e, dt);
+      tickWhiteFlash(e, dt);   // the 0.08 s white silhouette (Req 16.3), cosmetic too
     }
 
     this.pickups = this.pickups.filter(p => !p.done);
@@ -351,10 +367,17 @@ export class Level {
       if (Array.isArray(this.enemies[i].events)) this.enemies[i].events = [];
       // Each rewind owns its combat objects; simulation must never mutate the snapshot.
       if ('_laser' in saved) this.enemies[i]._laser = saved._laser ? {...saved._laser} : null;
-      for (const key of ['_plasma', '_blasts']) {
+      // `waves` = the Enforcer's live Shockwaves (combat-movement-v2 Req 12.4).
+      for (const key of ['_plasma', '_blasts', 'waves']) {
         if (saved[key]) this.enemies[i][key] = saved[key].map(shot => ({...shot}));
       }
+      // Per-type fix-ups, e.g. the Enforcer resets his Hunt for a snapshot
+      // taken before the Hunt existed (no `phase` key).
+      this.enemies[i].restoreCombat?.(saved);
+      this.enemies[i]._whiteT = 0;   // cosmetic hit flash of the rewound frames
     }
+    // Bolt hit FX of the rewound frames must not play after the rewind.
+    this.fxEvents = [];
     for (let i = 0; i < this.platforms.length && i < snap.platforms.length; i++) {
       Object.assign(this.platforms[i], snap.platforms[i]);
       if (this.platforms[i].kind === 'charge-platform') {

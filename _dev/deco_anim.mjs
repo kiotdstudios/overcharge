@@ -16,7 +16,7 @@ const server = createServer((req, res) => {
   if (!f.startsWith(repo) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('404'); }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
   res.end(fs.readFileSync(f));
-}).listen(port);
+}).listen(port, '127.0.0.1');
 
 let pass = 0, fail = 0;
 const ok = (c, label, detail = '') => {

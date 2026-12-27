@@ -22,6 +22,7 @@ const { PlayerSprites, HERO_PACKS, HERO_STATES, DEFAULT_PACK } =
   await import('../src_scroll/hero-sprites.js');
 const { heroFramePlacement, V3_FOOT_ANCHOR } =
   await import('../src_scroll/hero-render.js');
+const CMV2_STATES = ['run-start', 'skid', 'turn', 'jab', 'cross', 'uppercut', 'air-strike', 'dash', 'block', 'block-hit'];
 
 let pass = 0, fail = 0;
 const ok = (name, cond, detail = '') => {
@@ -33,7 +34,9 @@ const near = (name, got, want, tol) =>
   ok(name, Math.abs(got - want) <= tol, 'got ' + got + ', want ' + want + ' +/- ' + tol);
 
 // ── pack metadata ───────────────────────────────────────────────────
-eq('default pack is still hero-v3', DEFAULT_PACK, 'hero-v3');
+// Chief approved hero-v7 on 2026-12-24 (combat-movement-v2 task 10.7); was 'hero-v3'.
+// v3 and v6 coverage below passes pack explicitly, so it still tests those packs.
+eq('default pack is hero-v7', DEFAULT_PACK, 'hero-v7');
 ok('hero-v3 pack exists', !!HERO_PACKS['hero-v3']);
 ok('hero-v6 pack exists', !!HERO_PACKS['hero-v6']);
 eq('v3 frame count', HERO_PACKS['hero-v3'].frames, 8);
@@ -127,7 +130,16 @@ near('v6 run fps is 2x v3 at the same speed', gait(g6, 'run', 150), gait(g3, 'ru
 
 // ── unknown pack falls back rather than throwing ────────────────────
 const bogus = new PlayerSprites({ pack: 'hero-v99' });
-eq('unknown pack falls back to default', bogus.pack, 'hero-v3');
+eq('unknown pack falls back to default', bogus.pack, DEFAULT_PACK);
+eq('no pack given: the default (hero-v7)', new PlayerSprites().pack, 'hero-v7');
+ok('default PlayerSprites with the game\'s gait-v5 root draws v7 run, not the gait',
+   new PlayerSprites({ gaitRoot: 'assets/sprites/hero-gait-v5' }).get('run', 'east').frames[0].src.includes('/hero-v7/run/east/'));
+ok('the v3 duck special case stays on v3 only (default duck reads hero-v7/duck)',
+   new PlayerSprites().get('duck', 'east').frames.length === HERO_PACKS['hero-v7'].counts.duck &&
+   new PlayerSprites().get('duck', 'east').frames[0].src.includes('/hero-v7/duck/east/'));
+// Same on-screen size and foot line as v3: both packs put the feet at 96.875 % of the cell.
+eq('v7 and v3 foot line ratio identical', HERO_PACKS['hero-v7'].footAnchor / HERO_PACKS['hero-v7'].cell,
+   HERO_PACKS['hero-v3'].footAnchor / HERO_PACKS['hero-v3'].cell);
 
 // ── foot anchor maths ───────────────────────────────────────────────
 const img = { naturalWidth: 128, naturalHeight: 128 };
@@ -141,11 +153,21 @@ ok('v6 sits lower in frame than v3 (bigger anchor)', r6.y < r3.y,
 
 // ── ledge hang agreement between packs ──────────────────────────────
 const HERO_DRAW = 80;
-const LEDGE_FRAME0_TOP = { 'hero-v3': 69, 'hero-v6': 20 };
+// Must equal editor/overcharge-lab.js. v7: ledge-climb/{east,west}/frame_000 content top is
+// row 18 of 128 (measured 2026-12-24 with _kiro_tools/measure_v7.mjs, the measure_v6 method).
+const LEDGE_FRAME0_TOP = { 'hero-v3': 69, 'hero-v6': 20, 'hero-v7': 18 };
 const handAbove = p => HERO_DRAW * (HERO_PACKS[p].footAnchor - LEDGE_FRAME0_TOP[p]) / HERO_PACKS[p].cell;
 near('v3 hands above feet', handAbove('hero-v3'), 66.72, 0.02);
 near('v6 hands above feet', handAbove('hero-v6'), 66.25, 0.02);
+near('v7 hands above feet', handAbove('hero-v7'), 66.25, 0.02);
 near('packs agree on hang height within 1px', handAbove('hero-v6'), handAbove('hero-v3'), 1);
+near('v7 agrees with v3 on hang height within 1px', handAbove('hero-v7'), handAbove('hero-v3'), 1);
+{
+  const lab = readFileSync(ROOT + '/editor/overcharge-lab.js', 'utf8');
+  const m = lab.match(/const LEDGE_FRAME0_TOP = (\{[^}]*\})/);
+  ok('the Hero Lab LEDGE_FRAME0_TOP equals this table',
+     !!m && JSON.stringify(Function('return ' + m[1])()) === JSON.stringify(LEDGE_FRAME0_TOP), m ? m[1] : 'not found');
+}
 
 // ── jump index scaling ──────────────────────────────────────────────
 // Rebuilt from the mapping in update(): slot is expressed against 8 frames.
@@ -161,6 +183,54 @@ ok('16-frame jump uses the later arc, not just the first third', scaled(430, 16)
    'scaled=' + scaled(430, 16) + ' raw=' + jumpSlot(430));
 for (const n of [8, 16]) for (const vy of [-430, 0, 430]) {
   ok('jump index in range (n=' + n + ', vy=' + vy + ')', scaled(vy, n) >= 0 && scaled(vy, n) < n);
+}
+
+// ── hero-v7: per-clip counts, fps table, duck hold, timed jump ─────
+// (The pack.json / disk audit is _dev/hero_v7_assets.mjs.)
+ok('hero-v7 pack exists', !!HERO_PACKS['hero-v7']);
+eq('v7 foot anchor ratio equals v3 (same draw spot)', HERO_PACKS['hero-v7'].footAnchor / HERO_PACKS['hero-v7'].cell, V3_FOOT_ANCHOR);
+const v7 = new PlayerSprites({ pack: 'hero-v7', gaitRoot: 'assets/sprites/hero-gait-v5' });
+eq('v7 walk has its own 9 frames', v7.get('walk', 'east').frames.length, 9);
+eq('v7 turn has its own 5 frames', v7.get('turn', 'west').frames.length, 5);
+ok('v7 projectile-cast reads the cast folder', v7.get('projectile-cast', 'east').frames[0].src.includes('/hero-v7/cast/east/frame_000.png?r=1'),
+   v7.get('projectile-cast', 'east').frames[0].src);
+ok('gait-v5 root does NOT leak into v7', v7.get('run', 'east').frames[0].src.includes('/hero-v7/run/east/'),
+   v7.get('run', 'east').frames[0].src);
+eq('v7 ledge-climb plays at its table fps (no frames/8 scale)', v7.get('ledge-climb', 'east').fps, 11);
+eq('v7 jab plays at its table fps', v7.get('jab', 'east').fps, 24);
+ok('v7 has no stand-in for any combat-movement-v2 clip', CMV2_STATES.every(s => !isStandIn('hero-v7', s)));
+// Walk and run: one v7 cycle takes as long, at the same speed, as today's in-game
+// cycle (v3 with hero-gait-v5, 7 frames), so the feet cover the same ground.
+const g5 = new PlayerSprites({ pack: 'hero-v3', gaitRoot: 'assets/sprites/hero-gait-v5' });
+for (const [st, sp] of [['walk', 75], ['run', 127.5], ['run', 150]]) {
+  const fToday = gait(g5, st, sp), nToday = g5._current.frames.length;
+  const fV7 = gait(new PlayerSprites({ pack: 'hero-v7' }), st, sp);
+  near('v7 ' + st + ' cycle time at ' + sp + ' px/s equals today', HERO_PACKS['hero-v7'].counts[st] / fV7, nToday / fToday, 1e-9);
+}
+// Duck: the drop plays once, then frame 6 (the last) holds.
+{
+  const d = new PlayerSprites({ pack: 'hero-v7' });
+  const st = { ducking: true };
+  for (let i = 0; i < 120; i++) d.update(1 / 60, false, true, false, false, false, false, 0, 0, false, st);
+  eq('v7 duck holds its last frame', d._current._frame, 6);
+  eq('v7 duck still in duck', d.state, 'duck');
+}
+// Jump: a timed clip on v7 (crouch -> rising), not the velocity-picked pose.
+{
+  const j = new PlayerSprites({ pack: 'hero-v7' });
+  j.update(0, false, true, false, false, true, false, 0, -400);
+  eq('v7 jump starts on frame 0 (the crouch)', j._current._frame, 0);
+  for (let i = 0; i < 6; i++) j.update(1 / 60, false, true, false, false, true, false, 0, -400);
+  eq('v7 jump advances with time at 14 fps', j._current._frame, Math.floor(6 / 60 * 14));
+  const j3 = new PlayerSprites({ pack: 'hero-v3' });
+  j3.update(1 / 60, false, true, false, false, true, false, 0, -400);
+  eq('v3 jump keeps the velocity-picked pose', j3._current._frame, 1);
+}
+// Turn plays from the folder of the facing passed in (the NEW facing after a flip).
+{
+  const t = new PlayerSprites({ pack: 'hero-v7' });
+  t.setState('turn', false);
+  ok('v7 turn facing west reads the west folder', t._current.frames[0].src.includes('/hero-v7/turn/west/'), t._current.frames[0].src);
 }
 
 // ── the pack really exists on disk ──────────────────────────────────

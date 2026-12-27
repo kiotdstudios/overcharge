@@ -9,7 +9,9 @@ const groups = {
 const names = { idle:'Idle', walk:'Walk', run:'Run', jump:'Jump', hurt:'Hurt', stunned:'Stunned', death:'Death', 'energy-strike':'Energy strike', 'projectile-cast':'Projectile cast', absorb:'Absorb', discharge:'Discharge', 'ladder-up':'Ladder up', 'ladder-down':'Ladder down', 'ledge-climb':'Ledge climb', 'wall-slide':'Wall slide', grapple:'Grapple' };
 const gait = new URLSearchParams(location.search).get('gait');
 const revisedGait = gait === '4' || gait === '5';
-const sprite = new PlayerSprites({gaitRoot: revisedGait ? `assets/sprites/hero-gait-v${gait}` : null});
+// No query: the game's DEFAULT_PACK (hero-v7 since 2026-12-24). The gait candidates only ever
+// replaced hero-v3's walk/run, so ?gait=4|5 shows them on hero-v3.
+const sprite = new PlayerSprites(revisedGait ? {gaitRoot: `assets/sprites/hero-gait-v${gait}`, pack: 'hero-v3'} : {});
 if (revisedGait) {
   document.querySelector('header span').textContent = gait === '5' ? 'OVERCHARGE / PixelLab gait candidate' : 'OVERCHARGE / Revised gait candidate';
   document.querySelector('.source').textContent = 'Walk/run review candidate. Originals remain available without a gait query. Production player is unchanged.';

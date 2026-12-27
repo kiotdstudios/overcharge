@@ -245,6 +245,18 @@ const flatWith = (enemies, cols = 80) => new Level({
   const DURATION = { windup: ENFORCER.WINDUP, stagger: ENFORCER.STAGGER, recover: ENFORCER.RECOVER };
   const ALLOWED = new Set(['patrol>windup', 'windup>rush', 'rush>stagger', 'rush>recover',
     'stagger>patrol', 'recover>patrol']);
+  // combat-movement-v2 task 7.1: a landed contact now starts the Hunt (Req 10.1), and
+  // this stand-in Player has no receiveHit, so every contact counts as landed. The
+  // phase-one table above still applies, unchanged, to every change made while
+  // e.phase is 'patrol'. Changes made in the Hunt ('hunt' / 'return', read after the
+  // change) must be in HUNT_ALLOWED; their full rules are the Hunt suites' job
+  // (Properties 16-19). Durations are checked in both phases; the wind-up lasts
+  // e.windupTime (0.6 s in phase one, 0.4 s for the fast ram).
+  const HUNT_ALLOWED = new Set(['patrol>chase', 'chase>windup', 'chase>bash', 'chase>slam',
+    'windup>rush', 'rush>stagger', 'rush>recover', 'bash>recover', 'slam>recover',
+    'stagger>chase', 'recover>chase',
+    // leaving the Hunt (Hero dead / 3 s unseen) -> phase 'return', mode patrol
+    'chase>patrol', 'windup>patrol', 'rush>patrol', 'stagger>patrol', 'recover>patrol']);
 
   const genCase = rng => {
     const tiles = Array.from({ length: COLS * ROWS }, (_, i) => Math.floor(i / COLS) >= FLOOR_ROW ? 16 : 0);
@@ -297,6 +309,7 @@ const flatWith = (enemies, cols = 80) => new Level({
     stun() {}, scatter() {} });
 
   const kinds = Object.fromEntries([...ALLOWED].map(k => [k, 0]));
+  let huntKinds = 0; // changes made in the Hunt, checked against HUNT_ALLOWED
   const res = forAll('Property 5: state changes follow the transition table', 200, genCase, c => {
     const level = new Level({
       cols: COLS, tiles: c.tiles.slice(), playerStart: { x: 64, y: 418 },
@@ -322,10 +335,21 @@ const flatWith = (enemies, cols = 80) => new Level({
     };
     const origSet = e._setMode.bind(e);
     e._setMode = to => {
-      const from = e.mode, inMode = spent, rushCdAt = e.rushCd;
+      const from = e.mode, inMode = spent, rushCdAt = e.rushCd, phase = e.phase, windupTime = e.windupTime;
       origSet(to);
       const key = `${from}>${to}`;
-      const at = `${where()}: ${from}->${to} after ${inMode.toFixed(6)} s`;
+      const at = `${where()}: ${from}->${to} (phase ${phase}) after ${inMode.toFixed(6)} s`;
+      const want = { ...DURATION, windup: windupTime };
+      if (phase !== 'patrol') {
+        assert.ok(HUNT_ALLOWED.has(key), `${at}: not in the Hunt transition table`);
+        if (to !== 'patrol' && want[from] !== undefined) {
+          assert.ok(Math.abs(inMode - want[from]) <= TOL, `${at}: ${from} should last ${want[from]} s +- one sub-step`);
+        }
+        huntKinds++;
+        logged = to;
+        spent = 0;
+        return;
+      }
       assert.ok(ALLOWED.has(key), `${at}: not in the transition table`);
       if (key === 'patrol>windup') {
         assert.ok(seenBefore, `${at}: Player was not seen`);
@@ -333,9 +357,12 @@ const flatWith = (enemies, cols = 80) => new Level({
         const want = Math.sign(player.cx - e.cx) || facingBefore;
         assert.equal(e.facing, want, `${at}: facing ${e.facing}, want ${want} (toward the Player)`);
       }
-      if (DURATION[from] !== undefined) {
-        assert.ok(Math.abs(inMode - DURATION[from]) <= TOL,
-          `${at}: ${from} should last ${DURATION[from]} s +- one sub-step`);
+      if (want[from] !== undefined) {
+        assert.ok(Math.abs(inMode - want[from]) <= TOL,
+          `${at}: ${from} should last ${want[from]} s +- one sub-step`);
+      }
+      if (from === 'windup') {
+        assert.equal(windupTime, ENFORCER.WINDUP, `${at}: a phase-one wind-up lasts WINDUP, not ${windupTime}`);
       }
       if (to === 'patrol') {
         assert.equal(e.rushCd, ENFORCER.RUSH_COOLDOWN, `${at}: rushCd ${e.rushCd} right after, want ${ENFORCER.RUSH_COOLDOWN}`);
@@ -355,7 +382,7 @@ const flatWith = (enemies, cols = 80) => new Level({
       e.events.length = 0;
     }
   });
-  console.log(`Property 5 tally: ${JSON.stringify(kinds)}`);
+  console.log(`Property 5 tally: ${JSON.stringify(kinds)}, Hunt-phase changes ${huntKinds}`);
   check(res.runs === 200, `Property 5: state changes follow the transition table (200 cases, seed ${res.seed})`);
   for (const key of ALLOWED) {
     check(kinds[key] >= 5, `Property 5: transition ${key.replace('>', '->')} occurs at least 5 times (${kinds[key]})`);
