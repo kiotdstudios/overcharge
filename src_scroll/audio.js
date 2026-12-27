@@ -230,6 +230,12 @@ export function createAudio(opts = {}) {
       noise({ filter: 'highpass', f0: 4000, dur: 0.12, vol: 0.06 });
       tone({ type: 'sine', f0: 140, f1: 70, dur: 0.15, vol: 0.12 });
     },
+    // The combo finisher shock: a bright zap with a low thump under it.
+    'hero-shock': () => {
+      noise({ filter: 'bandpass', f0: 5200, f1: 1400, dur: 0.16, vol: 0.07, q: 2 });
+      tone({ type: 'sawtooth', f0: 1300, f1: 220, dur: 0.14, vol: 0.05 });
+      tone({ type: 'sine', f0: 130, f1: 55, dur: 0.18, vol: 0.12 });
+    },
     'hero-skid': () => noise({ filter: 'bandpass', f0: 1800, f1: 900, dur: 0.07, vol: 0.035, q: 1.5 }),
     'egg-complete': () => {
       [392, 523, 659, 784, 1047].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: 0.3, vol: 0.08, at: i * 0.12 }));

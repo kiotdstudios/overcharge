@@ -159,8 +159,15 @@ export const HERO_PACKS = {
   gaitCycle:7,
   alias:{'projectile-cast':'cast','energy-strike':'jab','double-jump':'jump'},
   standIn:['double-jump'],
+  // moveArt: a game-side override (NOT part of pack.json): the state plays another folder at
+  // its own fps. The combo finisher is a lightning shock since the 2026-12-27 playtest, so
+  // 'uppercut' shows the two-handed discharge pose, 6 frames at 16 fps = 0.375 s, inside its
+  // 0.45 s recovery.
+  moveArt:{uppercut:{folder:'discharge',fps:16}},
  },
 };
+// The folder a state's frames come from: moveArt, then alias, then the state's own name.
+export function folderOf(spec,state){return spec?.moveArt?.[state]?.folder||spec?.alias?.[state]||state;}
 export function isStandIn(pack,state){return (HERO_PACKS[pack]?.standIn||[]).includes(state);}
 // One-line switch (Req 14.8). Pack-specific code below tests the pack NAME
 // ('hero-v3'), never DEFAULT_PACK, so switching this does not move v3's duck
@@ -187,7 +194,7 @@ function framesFor(state,dir,gaitRoot,pack){
  // The gait-v4 override only ever replaced v3's walk/run and does not apply to v6 or v7.
  // It follows the resolved folder, so a stand-in aliased to run (run-start, dash)
  // shares run's gait frames (same cache key, same Image objects).
- const folder=spec.alias[state]||state;
+ const folder=folderOf(spec,state);
  const revised=gaitRoot&&pack==='hero-v3'&&(folder==='walk'||folder==='run');
  const root=revised?gaitRoot:spec.root;
  const count=revised?((folder==='walk'||gaitRoot.endsWith('hero-gait-v5'))?7:8):(spec.counts?.[folder]??spec.frames);
@@ -239,7 +246,8 @@ export class PlayerSprites{
  // Rest fps of a state. A pack with an `fps` table (hero-v7) gives each folder its own
  // on-screen rate; other packs scale the HERO_STATES rate by frames/8 (v3 and v6 unchanged).
  restFps(state){
-  const spec=this.packSpec,folder=spec.alias[state]||state;
+  const spec=this.packSpec,folder=folderOf(spec,state);
+  if(spec.moveArt?.[state]?.fps!==undefined)return spec.moveArt[state].fps;
   if(spec.fps?.[folder]!==undefined)return spec.fps[folder];
   // Packs without a duck clip alias it to idle, so play it at idle speed.
   return (state==='duck'&&this.pack!=='hero-v3'?HERO_STATES.idle[0]:HERO_STATES[state][0])*this.fpsScale;
@@ -257,7 +265,7 @@ export class PlayerSprites{
   if(!this.anims[key]){
    const loop=HERO_STATES[state][1];
    const v3duck=state==='duck'&&this.pack==='hero-v3';
-   const folder=this.packSpec.alias[state]||state;
+   const folder=folderOf(this.packSpec,state);
    this.anims[key]=new Animator(framesFor(state,dir,this.gaitRoot,this.pack),this.restFps(state),loop,
     v3duck?V3_DUCK.loopFrom:(this.packSpec.loopFrom?.[folder]??0),v3duck?V3_DUCK.holdFps:0);
   }

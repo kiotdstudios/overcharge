@@ -90,11 +90,12 @@ const enforcer = (o = {}) => ({ type: 'enforcer', x: 225, y: FLOOR_Y - ENFORCER.
   const moves = [];
   for (let f = 0; f < 60; f++) {
     r.p.events.length = 0;
+    const x0 = r.e.x;
     held([0, 20, 40].includes(f) ? ['KeyK'] : []); r.p.update(DT, r.level); Input.update();
     const ev = r.p.events.find(x => x.name === 'hero-hit');
     if (!ev) continue;
     const out = observe(r);
-    moves.push({ move: ev.move, fx: out.fx.map(x => x.name).join(), hs: r.j.hitStopRemaining, ev });
+    moves.push({ move: ev.move, fx: out.fx.map(x => x.name).join(), hs: r.j.hitStopRemaining, ev, x0 });
     r.j.update(0.1);                           // let the hit-stop run out between moves
   }
   held([]);
@@ -102,7 +103,10 @@ const enforcer = (o = {}) => ({ type: 'enforcer', x: 225, y: FLOOR_Y - ENFORCER.
   check(moves.map(m => m.fx).join() === 'impact-small,impact-small,impact-large', 'impact-small, impact-small, impact-large');
   check(near(moves[0].hs, 0.03) && near(moves[1].hs, 0.03) && near(moves[2].hs, 0.05), 'hit-stops 0.03, 0.03, 0.05');
   const up = moves[2].ev;
-  check(up.hitX === r.e.x, 'uppercut contact point is the pushed Drain\'s new near edge');
+  // The finisher shock knocks the Drain back over the next frames (SHOCK.KNOCK_SPEED), so
+  // the contact point is its near edge where the shock found it.
+  check(up.hitX === moves[2].x0, 'uppercut (finisher shock) contact point is the Drain\'s near edge when struck');
+  check(r.e.x > moves[2].x0, `the shock knocked the Drain back (x ${moves[2].x0} -> ${r.e.x})`);
 }
 {
   // The Enforcer's shield blocks the jab: clang, 10 sparks, no hit-stop, no white flash.

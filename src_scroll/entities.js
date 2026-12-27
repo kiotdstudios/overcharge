@@ -1356,6 +1356,7 @@ const BOLT_SPEED    = 320;   // px/s
 const BOLT_W        = 6;
 const BOLT_H        = 6;
 const BOLT_MAX_LIFE = 1.5;   // seconds before despawn
+export const BOLT_HIT_PAD = 3;  // px: a bolt within this of an enemy's body hits it (player.js BOLT_AIM.HIT_PAD)
 const BOLT_FRAME_SIZE = 48;
 let boltFrames = null;
 function getBoltFrames() {
@@ -1480,8 +1481,10 @@ export class ElectricBolt {
       // body. Their physics box ends below the hero's chest-height bolt, so
       // testing it let a bolt pass visibly through them with no damage.
       const hb = typeof e.hurtBox === 'function' ? e.hurtBox() : e;
-      if (this.cx >= hb.x && this.cx <= hb.x + hb.w &&
-          this.cy >= hb.y && this.cy <= hb.y + hb.h) {
+      // BOLT_HIT_PAD: the 6 px bolt counts as touching a body this close (its own half
+      // size), so a shot that visibly grazes an enemy's edge lands.
+      if (this.cx >= hb.x - BOLT_HIT_PAD && this.cx <= hb.x + hb.w + BOLT_HIT_PAD &&
+          this.cy >= hb.y - BOLT_HIT_PAD && this.cy <= hb.y + hb.h + BOLT_HIT_PAD) {
         // The source lets the Enforcer's shield tell a bolt flying into his
         // face from one hitting his back. Other enemies ignore it. The bolt
         // is spent on any hit, blocked or not.

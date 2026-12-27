@@ -142,13 +142,13 @@ function runK(p, level, kFrames, frames, extra = []) {
   assert(a.trace.every((t, i) => t === b.trace[i]), 'x, y, vx, vy trace identical to the same jumps without K');
 }
 
-// Uppercut pushes a Drain 40 px away from the Hero
+// The finisher (uppercut id, now a lightning shock) knocks a Drain COMBO.PUSH px away from the Hero
 {
   const { p, level } = setup({ enemies: [{ type: 'drain', x: 239, y: FLOOR_Y - 24, patrolLeft: 0, patrolRight: 1200, speed: 0 }] });
   const d = level.enemies[0]; d.hp = d.maxHp = 10;
   const fired = runK(p, level, [0, 20, 40], 80);
   assert(fired.map(h => h.move).join() === 'jab,cross,uppercut', 'combo on a Drain');
-  assert(d.x === 239 + COMBO.PUSH && d.hp === 7, `uppercut pushed the Drain 40 px (x ${d.x}), three hits landed`);
+  assert(d.x === 239 + COMBO.PUSH && d.hp === 7, `finisher shock knocked the Drain ${COMBO.PUSH} px (x ${d.x}), three hits landed`);
 }
 // ... but not into a wall (solid column at x 288..320)
 {

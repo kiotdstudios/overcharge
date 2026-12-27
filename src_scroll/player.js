@@ -16,7 +16,7 @@ import { boltVariant, muzzleFlash, BOLT_PALETTES, chargeStart, chargeGather, cha
 import { PlayerSprites } from './hero-sprites.js';
 import { HERO_SIZE, HERO_FEET_Y } from './hero-render.js';
 import { tileIsSolid, tileAllowsLanding, tileSupportsStanding, stairSurfaceY } from './terrain-policy.js';
-import { COMBO, newCombo, comboStep, pushEnemy, isGroundedEnemy } from './hero-combat.js';
+import { COMBO, SHOCK, newCombo, comboStep, knockEnemy, canKnock, boxDistance } from './hero-combat.js';
 import { contactPoint, drawWhiteFlash, drawTintFlash, WHITE_FLASH } from './hit-fx.js';
 
 // Hero frames share an 80px display canvas and a measured foot anchor.
@@ -37,6 +37,15 @@ const BOLT_LAUNCH_SPEED = 320;   // px/s — projectile velocity when L fires
 // sprite centre and ~46 pixels above the foot anchor (512px source at 80px).
 const BOLT_HAND_X = 18;
 const BOLT_HAND_ABOVE_FEET = 46;
+// Soft aim assist (playtest 2026-12-27: "hard to hit enemies in the air or closer to the
+// ground"). The shot leaves the hand at chest height, so a level shot flew over short ground
+// enemies and under drones. Now L still picks one of 8 directions (held arrows / WASD, else
+// the facing), and the shot bends toward the best enemy inside CONE rad of that direction,
+// within RANGE px, with a clear line (no solid tile on the way): it aims at the middle of the
+// enemy's drawn body. Best = smallest (angle off the aim / CONE) + (distance / RANGE) * 0.5.
+// Cloaked snipers (_cloak > 0.5) are not picked. No enemy in the cone: the plain 8-way shot.
+// HIT_PAD widens the bolt's hit test on every side of an enemy's body.
+export const BOLT_AIM = Object.freeze({ CONE: 0.61, RANGE: 440, LOS_STEP: 8, HIT_PAD: 3, LOCK_FX: 0.3 });
 // Charged bolt (hold L, Diel 2026-12-27). The press still fires a normal bolt at once; keep L down
 // past HOLD and the hero starts pouring energy into a charge, RATE units a second through
 // spendEnergy(), up to one full bar (MAX_CHARGE). Releasing with at least MIN of a bar fires the
@@ -91,22 +100,27 @@ function drawArrival(ctx, x, y, time, alpha = 1, size = 32) {
 
 // Block guard (combat-movement-v2 Req 2.4): a crackling half-ellipse of electric lines
 // just in front of the hitbox on the facing side. Palette from assets/fx/hit/README.md.
+// Sized to the DRAWN hero, not the 30 px physics box (playtest 2026-12-27: the guard only
+// covered his legs). The v7 block pose stands ~61 px over the feet with the fists ~22 px in
+// front of centre, so the guard spans feet-62 .. feet-2 and bulges just past the fists.
 export const GUARD = {
-  GAP: 2,          // px from the hitbox front edge to the ellipse centre
-  RX: 9,           // px forward bulge (an 18 px wide ellipse, front half drawn)
-  RY: 17,          // px half height (34 px, just taller than the 30 px hitbox)
-  SEGMENTS: 8,     // straight pieces per line
-  JITTER: 2.5,     // px radial crackle (1 with reduced motion, 3.5 while flashing)
+  GAP: 4,          // px from the hitbox front edge to the ellipse centre
+  RX: 12,          // px forward bulge (front half of a 24 px wide ellipse)
+  RY: 30,          // px half height (60 px: head to ankles of the drawn hero)
+  LIFT: 32,        // px from the feet up to the ellipse centre
+  SEGMENTS: 12,    // straight pieces per line
+  JITTER: 3.5,     // px radial crackle (1 with reduced motion, 4.5 while flashing)
   FLICKER_FPS: 20, // crackle re-rolls per second (5 with reduced motion)
 };
 const GUARD_COLORS = ['#38B6FF', '#9FF6FF', '#FFFFFF']; // cyan, pale cyan, white core (flash only)
 const guardNoise = (n, k) => { const s = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
 
-// flash: 0..1, 1 right after a blocked hit. reduced: prefers-reduced-motion.
+// cy: the ellipse centre (feet - GUARD.LIFT). flash: 0..1, 1 right after a blocked hit.
+// reduced: prefers-reduced-motion.
 function drawGuard(ctx, cx, cy, halfW, dir, t, flash, reduced) {
   const ex = cx + dir * (halfW + GUARD.GAP);
   const step = Math.floor(t * (reduced ? GUARD.FLICKER_FPS / 4 : GUARD.FLICKER_FPS));
-  const jitter = reduced ? 1 : (flash > 0 ? 3.5 : GUARD.JITTER);
+  const jitter = reduced ? 1 : (flash > 0 ? 4.5 : GUARD.JITTER);
   const base = reduced ? 0.4 + 0.05 * guardNoise(step, 0) : 0.55 + 0.2 * guardNoise(step, 0);
   const lines = flash > 0 ? 3 : 2;
   ctx.save();
@@ -127,6 +141,96 @@ function drawGuard(ctx, cx, cy, halfW, dir, t, flash, reduced) {
     }
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+// The combo finisher's lightning shock (SHOCK): a white-cyan flash at the palms, a fan of
+// forked bolts and a flattened ring pushed out to SHOCK.RADIUS, and a bolt to each enemy it
+// struck. fx = { x, y, dir, age, seed, targets: [{ x, y }] }, world px; age 0..SHOCK.FX_TIME.
+const SHOCK_COLORS = ['#38B6FF', '#9FF6FF', '#FFFFFF'];
+function jagged(ctx, x0, y0, x1, y1, segs, amp, seed) {
+  const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+  ctx.moveTo(Math.round(x0), Math.round(y0));
+  for (let i = 1; i < segs; i++) {
+    const f = i / segs, j = (guardNoise(seed, i) * 2 - 1) * amp * Math.sin(Math.PI * f);
+    ctx.lineTo(Math.round(x0 + dx * f + nx * j), Math.round(y0 + dy * f + ny * j));
+  }
+  ctx.lineTo(Math.round(x1), Math.round(y1));
+}
+export function drawShock(ctx, fx, reduced = false) {
+  if (!fx) return;
+  const k = Math.min(1, Math.max(0, fx.age / SHOCK.FX_TIME));
+  if (k >= 1) return;
+  const { x, y, dir } = fx, fade = 1 - k;
+  const step = Math.floor(fx.age * (reduced ? 8 : 30)) + (fx.seed || 0) * 97;
+  const out = 1 - (1 - k) * (1 - k);                  // ease-out reach
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  // palm flash
+  const r = 8 + 12 * Math.min(1, k * 5);
+  const g = typeof ctx.createRadialGradient === 'function' ? ctx.createRadialGradient(x, y, 0, x, y, r * 2) : null;
+  if (g && typeof g.addColorStop === 'function') {
+    g.addColorStop(0, `rgba(255,255,255,${(0.95 * fade).toFixed(3)})`);
+    g.addColorStop(0.4, `rgba(159,246,255,${(0.6 * fade).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(56,182,255,0)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r * 2, 0, Math.PI * 2); ctx.fill();
+  }
+  // ring: an ellipse pushed out from the palms, front-weighted
+  ctx.globalAlpha = 0.75 * fade;
+  ctx.strokeStyle = SHOCK_COLORS[1];
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const rx = SHOCK.RADIUS * out, ry = rx * 0.72;
+  for (let i = 0; i <= 24; i++) {
+    const a = Math.PI * 2 * i / 24, w = (guardNoise(step, i) * 2 - 1) * (reduced ? 0.5 : 2);
+    const px = Math.round(x + dir * (rx * 0.25) + Math.cos(a) * (rx + w)), py = Math.round(y + Math.sin(a) * (ry + w));
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  // forked bolts fanned forward, then bolts to each struck enemy (first 60 % of the burst)
+  if (k < 0.6) {
+    const n = reduced ? 3 : 6, base = dir > 0 ? 0 : Math.PI;
+    for (let l = 0; l < 3; l++) {
+      ctx.globalAlpha = (l === 0 ? 0.55 : l === 1 ? 0.9 : 0.85) * fade;
+      ctx.strokeStyle = SHOCK_COLORS[l];
+      ctx.lineWidth = l === 0 ? 3 : l === 1 ? 1.5 : 1;
+      ctx.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = base + (i / (n - 1) - 0.5) * 2.1 + (guardNoise(step, 40 + i) - 0.5) * 0.25;
+        const len = SHOCK.RADIUS * out * (0.65 + 0.35 * guardNoise(step, 60 + i));
+        const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len * 0.8;
+        jagged(ctx, x, y, ex, ey, 5, 7, step + i * 13);
+        // one fork off the middle of every other bolt
+        if (i % 2 === 0 && l < 2) {
+          const mx = x + (ex - x) * 0.55, my = y + (ey - y) * 0.55, fa = a + (guardNoise(step, 80 + i) > 0.5 ? 0.6 : -0.6);
+          jagged(ctx, mx, my, mx + Math.cos(fa) * len * 0.35, my + Math.sin(fa) * len * 0.35, 3, 4, step + i * 29);
+        }
+      }
+      for (const [ti, t] of (fx.targets || []).entries()) jagged(ctx, x, y, t.x, t.y, 6, 6, step + 200 + ti * 7);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// Lock-on tick when aim assist bends a shot: four corner brackets closing on the target.
+function drawAimLock(ctx, lock) {
+  const k = Math.min(1, lock.age / BOLT_AIM.LOCK_FX);
+  if (k >= 1) return;
+  const h = 14 - 6 * k, len = 5;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.9 * (1 - k);
+  ctx.strokeStyle = '#9FF6FF';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    const cx = Math.round(lock.x + sx * h) + 0.5, cy = Math.round(lock.y + sy * h) + 0.5;
+    ctx.moveTo(cx, cy - sy * len); ctx.lineTo(cx, cy); ctx.lineTo(cx - sx * len, cy);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -215,6 +319,10 @@ export class Player {
 
     // Active projectile bolts fired by L
     this._bolts = [];
+    // Aim assist lock-on tick { x, y, age } and the finisher shock FX / knockbacks in flight.
+    this._aimLock = null;
+    this._shockFx = null;
+    this._knocks  = [];   // [{ e, dir, left }] px still to knock each enemy (SHOCK.KNOCK_SPEED)
     // Charged bolt state (BOLT_CHARGE). _boltHoldT < 0: L is not being tracked.
     this._boltHoldT      = -1;    // s L has been held since the press that fired
     this._boltCharging   = false; // past HOLD: energy is flowing into the charge
@@ -325,6 +433,8 @@ export class Player {
     this._attackFx       = Math.max(0, this._attackFx       - dt);
     this._chargeShotFx   = Math.max(0, this._chargeShotFx   - dt);
     this._arcT           = Math.max(0, this._arcT           - dt);
+    if (this._shockFx) { this._shockFx.age += dt; if (this._shockFx.age >= SHOCK.FX_TIME) this._shockFx = null; }
+    if (this._aimLock) { this._aimLock.age += dt; if (this._aimLock.age >= BOLT_AIM.LOCK_FX) this._aimLock = null; }
     this._pipBankFx      = Math.max(0, this._pipBankFx      - dt);
     this._pipSpendFx     = Math.max(0, this._pipSpendFx     - dt);
     this._pipSurgeT      = Math.max(0, this._pipSurgeT      - dt);
@@ -362,6 +472,7 @@ export class Player {
     this._updateBodyFeel();
     this._updateAbsorb(dt, level);    // hold E near source  → absorb
     this._updateAttack(dt, level);    // K melee; L charged projectile
+    this._updateKnocks(dt, level);    // finisher shock knockbacks in flight
     this._updateBolts(dt, level);     // advance + cull live bolts
     this._updatePipSpend(level);      // Q spends one reserve pip at a gate or switch
     this._updateDischarge(dt, level); // hold SPACE near gate/switch → gradual charge
@@ -1534,7 +1645,7 @@ export class Player {
 
     // Fire an electric bolt in aimed direction (8-directional)
     // Direction: held arrow/WASD keys at moment of L press; fallback = _facingRight.
-    // No auto-aim — player picks direction manually.
+    // Soft aim assist (BOLT_AIM) then bends it toward the best enemy near that direction.
     //
     // A projectile costs PROJECTILE_CHARGE_COST (1/4 of one unit). Spent through the same
     // spendEnergy() authority as every other energy-loss path (Order 004 §9),
@@ -1543,14 +1654,14 @@ export class Player {
     // guard above; HUD affordability messaging can follow later if needed.
     if (!this.canAfford(PROJECTILE_CHARGE_COST)) return;
 
-    const [dx, dy] = this._boltAim();
+    const handX = this.cx + (this._facingRight ? BOLT_HAND_X : -BOLT_HAND_X);
+    const handY = this.y + this.h - BOLT_HAND_ABOVE_FEET;
+    const [dx, dy] = this._boltAim(level, handX, handY);
 
     // The shot's colour is the charge band it was fired from (read before the cost is paid).
     const variant = boltVariant(this.charge, MAX_CHARGE, this.bankedPips);
     this.spendEnergy(PROJECTILE_CHARGE_COST);
 
-    const handX = this.cx + (this._facingRight ? BOLT_HAND_X : -BOLT_HAND_X);
-    const handY = this.y + this.h - BOLT_HAND_ABOVE_FEET;
     this._bolts.push(new ElectricBolt(handX, handY, dx * BOLT_LAUNCH_SPEED, dy * BOLT_LAUNCH_SPEED, { variant }));
     muzzleFlash(handX, handY, Math.atan2(dy, dx), BOLT_PALETTES[variant], { power: variant === 'banked' ? 1.4 : 1 });
     this._attackAnimationProjectile = true;
@@ -1562,7 +1673,9 @@ export class Player {
   }
 
   // 8-way aim from held arrow / WASD keys; no direction held = the way he faces.
-  _boltAim() {
+  // With a level and the launch point, soft aim assist (BOLT_AIM) bends that direction
+  // toward the best target and leaves a lock-on tick on it.
+  _boltAim(level = null, fromX = this.cx, fromY = this.cy) {
     const aimUp    = Input.heldAny('ArrowUp',    'KeyW');
     const aimDown  = Input.heldAny('ArrowDown',  'KeyS');
     const aimLeft  = Input.heldAny('ArrowLeft',  'KeyA');
@@ -1571,7 +1684,43 @@ export class Player {
     let dy = aimUp ? -1 : aimDown ? 1 : 0;
     // Normalize diagonal so speed is consistent in every direction
     if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
-    return [dx, dy];
+    const t = this._aimTarget(level, fromX, fromY, dx, dy);
+    if (!t) return [dx, dy];
+    const vx = t.x - fromX, vy = t.y - fromY, l = Math.hypot(vx, vy) || 1;
+    this._aimLock = { x: t.x, y: t.y, age: 0 };
+    return [vx / l, vy / l];
+  }
+
+  // The enemy aim assist would pick from (fromX, fromY) for aim direction (dx, dy), as
+  // { x, y, enemy } (the middle of its drawn body), or null.
+  _aimTarget(level, fromX, fromY, dx, dy) {
+    if (!level || !Array.isArray(level.enemies)) return null;
+    const dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
+    let best = null, bestScore = Infinity;
+    for (const e of level.enemies) {
+      if (!e || !e.alive || (e._cloak ?? 0) > 0.5) continue;
+      const hb = typeof e.hurtBox === 'function' ? e.hurtBox() : e;
+      const tx = hb.x + hb.w / 2, ty = hb.y + hb.h / 2;
+      const vx = tx - fromX, vy = ty - fromY, dist = Math.hypot(vx, vy);
+      if (dist < 1 || dist > BOLT_AIM.RANGE) continue;
+      const ang = Math.acos(Math.max(-1, Math.min(1, (vx * ux + vy * uy) / dist)));
+      if (ang > BOLT_AIM.CONE) continue;
+      if (!this._clearShot(level, fromX, fromY, tx, ty)) continue;
+      const score = ang / BOLT_AIM.CONE + (dist / BOLT_AIM.RANGE) * 0.5;
+      if (score < bestScore) { bestScore = score; best = { x: tx, y: ty, enemy: e }; }
+    }
+    return best;
+  }
+
+  // No solid tile between the two points (sampled every LOS_STEP px).
+  _clearShot(level, x0, y0, x1, y1) {
+    if (typeof level.solidAt !== 'function') return true;
+    const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / BOLT_AIM.LOS_STEP);
+    for (let i = 1; i < n; i++) {
+      const f = i / n;
+      if (level.solidAt(Math.floor((x0 + (x1 - x0) * f) / TILE), Math.floor((y0 + (y1 - y0) * f) / TILE))) return false;
+    }
+    return true;
   }
 
   // Where the charge orb sits: just in front of his hands.
@@ -1620,7 +1769,8 @@ export class Player {
 
   _fireChargedBolt(level) {
     const f = this.boltChargeFraction;
-    const [dx, dy] = this._boltAim();
+    const at0 = this.boltChargePoint;
+    const [dx, dy] = this._boltAim(level, at0.x, at0.y);
     if (dx) this._facingRight = dx > 0;
     const at = this.boltChargePoint;
     const sp = BOLT_LAUNCH_SPEED * BOLT_CHARGE.SPEED;
@@ -1645,8 +1795,11 @@ export class Player {
   //   - nearEnemy (ATTACK_RADIUS from the centre, every move including the air
   //     strike) takes one hit() with the source { x: cx, dirX: 0, move }
   //     (Req 8.7, 9.3); the Enforcer's shield judges it by x alone;
-  //   - an uppercut that was not 'blocked' pushes a live Grounded Enemy
-  //     COMBO.PUSH px away from the Hero (Req 8.8);
+  //   - the third move ('uppercut') is the finisher shock (SHOCK): every live enemy
+  //     whose body is within SHOCK.RADIUS of the burst takes the hit (nearEnemy
+  //     first), and each one it landed on that canKnock() is knocked COMBO.PUSH
+  //     px away at SHOCK.KNOCK_SPEED (_updateKnocks); 'hero-shock' carries the
+  //     burst for juice and audio;
   //   - hero-hit { move, connected, result, defeated, ex, ey, dir, hitX, hitY }
   //     is pushed for juice (Req 8.9, 16.2-16.6); result is hit()'s return
   //     (undefined for Drain/Patrol and the drones, i.e. landed);
@@ -1666,11 +1819,12 @@ export class Player {
     if (!fire) return false;
 
     if (fire === 'air-strike') this._airStrikeUsed = true;
-    const enemy = this.nearEnemy;
-    const result = enemy ? enemy.hit(level, { x: this.cx, dirX: 0, move: fire }) : undefined;
-    if (fire === 'uppercut' && enemy && enemy.alive && result !== 'blocked' && isGroundedEnemy(enemy)) {
-      const dir = Math.sign(enemy.cx - this.cx) || (this._facingRight ? 1 : -1);
-      pushEnemy(enemy, dir, COMBO.PUSH, level);
+    let enemy = this.nearEnemy;
+    let result;
+    if (fire === 'uppercut') {
+      ({ enemy, result } = this._shock(level, enemy));
+    } else {
+      result = enemy ? enemy.hit(level, { x: this.cx, dirX: 0, move: fire }) : undefined;
     }
     // Hit FX fields (Req 16.2-16.6): dir = from the Hero toward the enemy (the
     // sparks fly that way), hitX/hitY = the enemy's box edge nearest the Hero at
@@ -1687,8 +1841,51 @@ export class Player {
     this._attackStarted = true;
     this._attackMove = fire;
     this._attackFx   = COMBO.RECOVERY[fire];
-    this._arcT       = 0.15;
+    this._arcT       = fire === 'uppercut' ? 0 : 0.15;   // the shock draws its own bolts
     return true;
+  }
+
+  // The finisher shock. Hits every target once and queues the knockbacks; returns the
+  // primary target (nearEnemy if any, else the closest struck) and its hit() result.
+  _shock(level, near) {
+    const dir = this._facingRight ? 1 : -1;
+    const bx = this.cx + dir * SHOCK.FORWARD, by = this.y + this.h - SHOCK.LIFT;
+    const found = [];
+    for (const e of level.enemies || []) {
+      if (!e || !e.alive) continue;
+      const hb = typeof e.hurtBox === 'function' ? e.hurtBox() : e;
+      const d = boxDistance(hb, bx, by);
+      if (e === near || d <= SHOCK.RADIUS) found.push({ e, d: e === near ? -1 : d, hb });
+    }
+    found.sort((a, b) => a.d - b.d);
+    let enemy = null, result;
+    const targets = [];
+    for (const { e, hb } of found) {
+      const r = e.hit(level, { x: this.cx, dirX: 0, move: 'uppercut' });
+      if (!enemy) { enemy = e; result = r; }
+      targets.push({ x: Math.round(hb.x + hb.w / 2), y: Math.round(Math.max(hb.y + 6, Math.min(hb.y + hb.h - 4, by))) });
+      if (e.alive && r !== 'blocked' && r !== 'ignored' && canKnock(e)) {
+        const kd = Math.sign(e.cx - this.cx) || dir;
+        this._knocks = this._knocks.filter(k => k.e !== e);
+        this._knocks.push({ e, dir: kd, left: COMBO.PUSH });
+      }
+    }
+    this._shockFx = { x: bx, y: by, dir, age: 0, seed: Math.floor((this._t || 0) * 60) % 997, targets };
+    this._emit('hero-shock', { x: bx, y: by, dir, radius: SHOCK.RADIUS, hits: targets.length, targets });
+    return { enemy, result };
+  }
+
+  // Finisher knockbacks in flight: whole px each frame, so a knock always ends on a whole px.
+  _updateKnocks(dt, level) {
+    if (!this._knocks.length) return;
+    const stepPx = Math.max(1, Math.ceil(SHOCK.KNOCK_SPEED * dt));
+    for (const k of this._knocks) {
+      if (!k.e.alive) { k.left = 0; continue; }
+      const want = Math.min(k.left, stepPx);
+      const got = knockEnemy(k.e, k.dir, want, level);
+      k.left = got < want ? 0 : k.left - want;
+    }
+    this._knocks = this._knocks.filter(k => k.left > 0);
   }
 
   // ── Projectile bolt tick ──────────────────────────────────────────────────
@@ -2074,6 +2271,11 @@ export class Player {
         this.nearEnemy.cx, this.nearEnemy.cy,
         '#ffffff', t);
     }
+    if (this._shockFx || this._aimLock) {
+      const reduced = !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (this._shockFx) drawShock(ctx, this._shockFx, reduced);
+      if (this._aimLock) drawAimLock(ctx, this._aimLock);
+    }
 
     // One-shot pixel spark when energy actually arrives (absorb tick or pip bank).
     if (this._energyGlowFx > 0) {
@@ -2159,7 +2361,7 @@ export class Player {
     if (this.blocking && !this.dead) {
       const reduced = !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches);
       const flash = this.blockHitT > 0 ? Math.min(1, this.blockHitT / BLOCK_HIT_TIME) : 0;
-      drawGuard(ctx, this.cx, this.cy, this.w / 2, this._facingRight ? 1 : -1, t, flash, reduced);
+      drawGuard(ctx, this.cx, this.y + this.h - GUARD.LIFT, this.w / 2, this._facingRight ? 1 : -1, t, flash, reduced);
     }
 
     // Charge orb at the hands while L is held past BOLT_CHARGE.HOLD.

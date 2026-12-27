@@ -55,6 +55,8 @@ export const HERO_FX = Object.freeze({
   HIT_HITSTOP: 0.03,        // every other landed hit (jab, cross, air strike, bolt)
   CLANG_SPARKS: 10,         // shield block: blue-white, no hit-stop
   DEFEAT_SPARKS: 16, DEFEAT_SHAKE: 2, DEFEAT_SHAKE_T: 0.15,
+  // combo finisher shock ('hero-shock'): sparks from the palms, per struck enemy, and a shake
+  SHOCK_SPARKS: 16, SHOCK_HIT_SPARKS: 6, SHOCK_SHAKE: 2,
 });
 
 export function createJuice(opts = {}) {
@@ -337,6 +339,14 @@ export function createJuice(opts = {}) {
         return;
       }
       case 'hero-hit': onHeroHit(ev, player); return;
+      case 'hero-shock': {
+        // the combo finisher: a ring of sparks from the palms, a spray at each struck enemy
+        const out = (ev.dir || facing) > 0 ? 0 : Math.PI;
+        zap(ev.x, ev.y, out, HERO_FX.SHOCK_SPARKS, { speed: 190, spread: Math.PI * 1.6, life: 0.32, size: 3 });
+        for (const t of ev.targets || []) zap(t.x, t.y, out, HERO_FX.SHOCK_HIT_SPARKS, { speed: 140, spread: Math.PI });
+        shake(HERO_FX.SHOCK_SHAKE, 0.12);
+        return;
+      }
     }
   }
 

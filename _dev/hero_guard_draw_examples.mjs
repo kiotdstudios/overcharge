@@ -1,7 +1,7 @@
 // combat-movement-v2 task 8.2: the block guard drawn by Player.draw (Req 2.4), on a recording
 // fake 2D context (pattern from _dev/enforcer_draw.mjs, plus a real save/restore state stack).
 //   1  not blocking: no guard (no additive strokes)
-//   2  blocking (real I hold): 2 additive cyan lines on the facing side, about 34 px tall,
+//   2  blocking (real I hold): 2 additive cyan lines on the facing side, about 60 px tall (the drawn hero),
 //      whole-pixel vertices, drawn after the sprite; facing left mirrors it
 //   3  the crackle changes with t
 //   4  just blocked a hit (blockHitT > 0): 3 lines (white core) and higher alpha
@@ -77,8 +77,10 @@ for (const right of [true, false]) {
   assert(right ? xs.every(x => x >= front) : xs.every(x => x <= front), `facing ${side}: every point in front of the hitbox ${side} edge`);
   const reach = Math.max(...xs.map(x => Math.abs(x - p.cx)));
   assert(reach > p.w / 2 + GUARD.GAP + 4 && reach <= p.w / 2 + GUARD.GAP + GUARD.RX + 4, `facing ${side}: bulges ${reach.toFixed(0)} px from centre`);
-  const tall = Math.max(...ys) - Math.min(...ys);
-  assert(tall >= 32 && tall <= 36 && Math.abs((Math.max(...ys) + Math.min(...ys)) / 2 - p.cy) <= 1, `facing ${side}: ${tall} px tall, centred on the hitbox`);
+  // Sized to the drawn hero (playtest 2026-12-27), not the 30 px hitbox: 2 * RY tall, centred LIFT px over the feet.
+  const tall = Math.max(...ys) - Math.min(...ys), mid = p.y + p.h - GUARD.LIFT;
+  assert(tall >= 2 * GUARD.RY - 2 && tall <= 2 * GUARD.RY + 2 && Math.abs((Math.max(...ys) + Math.min(...ys)) / 2 - mid) <= 1, `facing ${side}: ${tall} px tall, centred ${GUARD.LIFT} px over the feet`);
+  assert(Math.min(...ys) <= p.y + p.h - 58 && Math.max(...ys) >= p.y + p.h - 4, `facing ${side}: covers the drawn hero from head (feet-${p.y + p.h - Math.min(...ys)}) to ankles (feet-${p.y + p.h - Math.max(...ys)})`);
   assert(pts(c).every(q => Number.isInteger(q[0]) && Number.isInteger(q[1])), `facing ${side}: whole-pixel vertices`);
   const img = c.calls.findIndex(o => o.op === 'drawImage');
   assert(img >= 0 && g.every(s => s.i > img), `facing ${side}: guard drawn after the sprite`);

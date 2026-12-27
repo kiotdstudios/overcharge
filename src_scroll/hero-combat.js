@@ -13,12 +13,33 @@ import { TILE } from './constants.js';
 //   RECOVERY : seconds after a move fires before the next one can fire;
 //   WINDOW   : seconds after a recovery ends in which K continues the Combo;
 //   BUFFER   : a press in the last BUFFER s of a recovery fires when it ends;
-//   PUSH     : px the uppercut pushes a Grounded Enemy (Req 8.8).
+//   PUSH     : px the finisher shock knocks an enemy back (Req 8.8; was 40 for
+//              the old uppercut, raised after playtest so the knockback buys
+//              the player room to attack).
+// The third move keeps the id 'uppercut' (clips, juice and saves key on it),
+// but it plays as a short lightning shock, see SHOCK.
 export const COMBO = Object.freeze({
   MOVES: Object.freeze(['jab', 'cross', 'uppercut']),
   RECOVERY: Object.freeze({ jab: 0.22, cross: 0.25, uppercut: 0.45, 'air-strike': 0.3 }),
-  WINDOW: 0.4, BUFFER: 0.15, PUSH: 40,
+  WINDOW: 0.4, BUFFER: 0.15, PUSH: 104,
 });
+
+// The combo finisher (playtest 2026-12-27: "change the uppercut to a small
+// lightning shock that adds a knockback"). A burst centred FORWARD px in front
+// of the Hero at LIFT px above his feet (the drawn chest) hits every live enemy
+// whose body is within RADIUS px of that centre, and knocks each one that took
+// the hit COMBO.PUSH px away at KNOCK_SPEED px/s (whole px per frame).
+//   FX_TIME : s the burst is drawn.
+export const SHOCK = Object.freeze({
+  RADIUS: 78, FORWARD: 24, LIFT: 34, KNOCK_SPEED: 660, FX_TIME: 0.34,
+});
+
+// Closest distance from (x, y) to box b ({ x, y, w, h }); 0 inside it.
+export function boxDistance(b, x, y) {
+  const dx = Math.max(b.x - x, 0, x - (b.x + b.w));
+  const dy = Math.max(b.y - y, 0, y - (b.y + b.h));
+  return Math.hypot(dx, dy);
+}
 
 // Combo state.
 //   step     : index in MOVES of the last ground move fired, -1 = none.
@@ -143,6 +164,53 @@ export function pushEnemy(enemy, dir, dist, level) {
     if (!solid(edge, y + h + 2)) break;
     enemy.x = next;
     moved += s;
+  }
+  return moved;
+}
+
+// Can the finisher shock knock this enemy back? Grounded Enemies (pushEnemy
+// rules), the MIOR roster except turrets (static) and the boss, and the Elite
+// Operative. The legacy hover drones and the Sky Sentry are hit but not moved:
+// they fly back to a fixed anchor, so a shove would only snap back.
+export function canKnock(e) {
+  if (!e || e.alive === false) return false;
+  if (isGroundedEnemy(e)) return true;
+  if (e.spec && typeof e.spec === 'object') return !e.spec.static && e.brain !== 'boss' && e.type !== 'boss';
+  return e.type === 'elite-operative';
+}
+
+// Knock `enemy` up to `dist` px in direction `dir` and return the px moved.
+// Grounded Enemies go through pushEnemy (patrol bounds included). Others step
+// 1 px at a time and stop before a solid tile at the leading edge, a crate or
+// a closed gate and, unless they fly, before the floor runs out under the
+// leading foot. Their patrol range grows to cover where they land, so a MIOR
+// unit is never left outside its own leash and stuck there.
+export function knockEnemy(enemy, dir, dist, level) {
+  if (!enemy || !level) return 0;
+  if (isGroundedEnemy(enemy)) return pushEnemy(enemy, dir, dist, level);
+  if (!canKnock(enemy)) return 0;
+  const d = Math.sign(Number(dir) || 0);
+  const total = Number(dist);
+  if (d === 0 || !(total > 0)) return 0;
+  const solid = (x, y) => level.solidAt(Math.floor(x / TILE), Math.floor(y / TILE));
+  const fly = !!enemy.spec?.fly;
+  const { y, w, h } = enemy;
+  const overlaps = (nx, o) => nx < o.x + o.w && nx + w > o.x && y < o.y + o.h && y + h > o.y;
+  let moved = 0;
+  while (moved < total) {
+    const s = Math.min(1, total - moved);
+    const next = enemy.x + d * s;
+    const edge = d > 0 ? next + w : next;
+    if (solid(edge, y + 2) || solid(edge, y + h - 2)) break;
+    if ((level.crates || []).some(cr => overlaps(next, cr))) break;
+    if ((level.gates || []).some(g => !g.open && overlaps(next, g))) break;
+    if (!fly && !solid(edge, y + h + 2)) break;
+    enemy.x = next;
+    moved += s;
+  }
+  if (moved > 0) {
+    if (Number.isFinite(enemy.patrolLeft)) enemy.patrolLeft = Math.min(enemy.patrolLeft, enemy.x);
+    if (Number.isFinite(enemy.patrolRight)) enemy.patrolRight = Math.max(enemy.patrolRight, enemy.x + w);
   }
   return moved;
 }
