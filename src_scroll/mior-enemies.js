@@ -7,11 +7,12 @@ import { ray, blocked, beamHits, damage, drawPlasma, hitPlayer } from './drone-w
 import { obstacleAhead, normaliseFacing, isFrontHit } from './enforcer.js';
 import { ChargePickup } from './electricity.js';
 import { applyHitPose, drawReactSprite, drawHitBurst } from './enemy-hit-fx.js';
+import { tintSilhouette } from './hit-fx.js';
 import { HOSTILE_PALETTES, impact, fizzle, muzzleFlash, trackTrail, trailOf, drawTrail, pixGlow,
   jagged, hash01, nextShotSeed } from './projectile-fx.js';
 
 // Measured from the generated art: canvas size, anchor (ax, ay), opaque box, muzzle pixel and
-// clips { name: [frames, fps, loop, activeFrame] }. Ground units stand on ay, air units are
+// clips { name: [frames, fps, loop, activeFrame, artOffsetX?] }. Ground units stand on ay, air units are
 // centred on (ax, ay), static units sit on the bottom of their box.
 export const MIOR_SPRITES = Object.freeze({
   "assault-drone": {"kind": "air", "canvas": 128, "ax": 62.5, "ay": 64.0, "bb": [36, 32, 89, 97], "muzzle": [70, 82], "clips": {"idle": [8, 5, true, null], "move": [8, 8, true, null], "attack": [8, 12, false, 3], "hit": [6, 14, false, null], "death": [7, 10, false, null]}},
@@ -24,7 +25,7 @@ export const MIOR_SPRITES = Object.freeze({
   "scout-drone": {"kind": "air", "canvas": 128, "ax": 63.5, "ay": 63.0, "bb": [26, 24, 101, 103], "muzzle": [102, 62], "clips": {"idle": [8, 6, true, null], "move": [8, 10, true, null], "spot": [8, 10, false, null], "attack": [8, 14, false, 4], "hit": [6, 14, false, null], "death": [7, 10, false, null]}},
   "security-grunt": {"kind": "ground", "canvas": 128, "ax": 44.0, "ay": 125.0, "bb": [25, 22, 82, 125], "muzzle": [100, 49], "clips": {"idle": [4, 6, true, null], "move": [6, 10, true, null], "attack": [8, 12, false, 4], "hit": [6, 14, false, null], "death": [8, 9, false, null]}},
   "shock-unit": {"kind": "ground", "canvas": 128, "ax": 62.0, "ay": 124.0, "bb": [32, 31, 99, 123], "muzzle": null, "clips": {"idle": [4, 6, true, null], "move": [8, 10, true, null], "attack": [8, 12, false, 3], "hit": [6, 14, false, null], "death": [8, 10, false, null]}},
-  "sniper": {"kind": "ground", "canvas": 128, "ax": 39.5, "ay": 125.0, "bb": [3, 7, 105, 125], "muzzle": [110, 38], "clips": {"idle": [5, 6, true, null], "move": [8, 8, true, null], "attack": [9, 12, false, 2], "aim": [7, 8, false, null], "hit": [7, 14, false, null], "death": [8, 9, false, null]}},
+  "sniper": {"kind": "ground", "canvas": 128, "ax": 39.5, "ay": 125.0, "bb": [3, 7, 105, 125], "muzzle": [110, 38], "clips": {"reload": [8, 12, true, null, -12], "idle": [5, 6, true, null], "move": [8, 8, true, null], "attack": [9, 12, false, 2], "aim": [7, 8, false, null], "hit": [7, 14, false, null], "death": [8, 9, false, null]}},
   "tech-specialist": {"kind": "ground", "canvas": 128, "ax": 52.5, "ay": 125.0, "bb": [26, 15, 92, 125], "muzzle": [97, 55], "clips": {"idle": [5, 6, true, null], "move": [8, 10, true, null], "attack": [9, 12, false, 7], "deploy": [9, 10, false, 4], "hit": [6, 14, false, null], "death": [9, 9, false, null]}},
   "turret": {"kind": "static", "canvas": 128, "ax": 62.5, "ay": 74.0, "bb": [8, 24, 117, 124], "muzzle": [118, 46], "clips": {"idle": [6, 6, true, null], "move": [8, 10, true, null], "attack": [8, 14, false, 3], "hit": [6, 16, false, null], "death": [10, 10, false, null]}}
 });
@@ -34,7 +35,7 @@ const P = HOSTILE_PALETTES;
 export const MIOR_SPECS = Object.freeze({
   'security-grunt':  { brain: 'gunner',  w: 22, h: 40, height: 64,  hp: 2,  drops: 1, speed: 52,  sight: 300, pal: 'blast',  burst: 3, gap: 0.09, shot: 430, aim: 0.42, cool: 1.1 },
   'riot-guard':      { brain: 'guard',   w: 26, h: 40, height: 64,  hp: 3,  drops: 2, speed: 46,  sight: 260, pal: 'blast' },
-  'sniper':          { brain: 'sniper',  w: 22, h: 42, height: 68,  hp: 2,  drops: 2, speed: 34,  sight: 520, pal: 'laser',  track: 1.35, lock: 0.38, shot: 980, cool: 1.5 },
+  'sniper':          { brain: 'sniper',  w: 22, h: 42, height: 68,  hp: 2,  drops: 2, speed: 34,  sight: 520, pal: 'laser',  track: 1.35, lock: 0.38, shot: 980, cool: 1.5, cloak: true, reload: 1.6, run: 2.4 },
   'tech-specialist': { brain: 'tech',    w: 22, h: 40, height: 64,  hp: 2,  drops: 2, speed: 48,  sight: 320, pal: 'blast',  cool: 1.6 },
   'scout-drone':     { brain: 'scout',   w: 26, h: 20, height: 34,  hp: 1,  drops: 1, speed: 70,  sight: 340, pal: 'blast',  fly: true, shot: 300, cool: 1.7 },
   'combat-drone':    { brain: 'gunship', w: 30, h: 24, height: 42,  hp: 2,  drops: 1, speed: 110, sight: 360, pal: 'plasma', fly: true, burst: 4, gap: 0.12, shot: 330, aim: 0.4, cool: 1.4 },
@@ -52,7 +53,10 @@ export function isMiorType(type) { return Object.prototype.hasOwnProperty.call(M
 const CYAN = { core: '#ffffff', hot: '#b8f7ff', mid: '#44ddff', deep: '#1f6fd6' };
 function palOf(name) { return name === 'high' ? CYAN : (P[name] || P.blast); }
 export const MIOR_TUNE = Object.freeze({ HIT_FLASH: 0.22, DEATH_HOLD: 0.45, KNOCKBACK: 280, BACK_SIGHT: 0.35,
-  ALERT: 3.5, ALERT_RADIUS: 380, MAX_SHOTS: 24 });
+  ALERT: 3.5, ALERT_RADIUS: 380, MAX_SHOTS: 24,
+  // Sniper cloak: seconds to fade out (vanish) and in (reveal), the body alpha left when fully
+  // cloaked, and how long the vanish/reveal VFX plays.
+  CLOAK_IN: 0.45, CLOAK_OUT: 0.1, CLOAK_FLOOR: 0.05, CLOAK_FX: 0.4 });
 
 // ---- frames -------------------------------------------------------------------------------
 const cache = new Map();
@@ -108,6 +112,7 @@ export class MiorEnemy {
     this._shots = 0; this._aimA = this.facing > 0 ? 0 : Math.PI; this._lockA = null;
     this._baseY = d.y; this._hoverX = null; this._hoverY = null; this._phase = 1; this._struck = false;
     this._blasts = []; this._laser = null; this._moved = false; this._shadowY = null;
+    this._cloak = this.spec.cloak ? 1 : 0; this._cloakFx = null;
     this.events = [];
     this.drops = [{ type: 'charge', value: d.drops ?? this.spec.drops }];
   }
@@ -216,6 +221,7 @@ export class MiorEnemy {
       case 'deploy': return has('deploy') || 'attack';
       case 'charge': return has('charge') || 'idle';
       case 'cool': return has('cool') || 'idle';
+      case 'reload': return this._moved ? has('reload') || 'move' : 'idle';
       case 'phase': return has('phase2') || 'hit';
       case 'reposition': case 'rush': case 'approach': return this._moved ? 'move' : 'idle';
       default: return this._moved || this.spec.fly ? (this.spec.fly && !this._moved ? 'idle' : 'move') : 'idle';
@@ -243,6 +249,7 @@ export class MiorEnemy {
       this['brain_' + this.brain](h, level, player);
     }
     this._updateBlasts(dt, level, player);
+    if (this.spec.cloak) this._cloakStep(dt);
     if (this.spec.fly) this._shadowY = this.y + this.h + ray(level, { x: this.cx, y: this.y + this.h }, Math.PI / 2, 420);
     if (this.mode === 'track' || this.mode === 'lock') this._sightLen = ray(level, this.muzzle(), this._lockA ?? this._aimA, 640);
     this.vx = dt > 0 ? (this.x - sx) / dt : 0;
@@ -318,7 +325,9 @@ export class MiorEnemy {
       if (this._shots >= s.burst && this.modeT >= Math.max(this._clipT('attack'), t0 + s.burst * s.gap)) { this.attackCooldown = s.cool; this._mode('patrol'); }
     }
   }
-  // Sniper: a red sight-line tracks you, freezes (lock), then one very fast slug down that line.
+  // Sniper: cloaked (a faint shimmer) while it patrols, tracks and locks; only the red sight-line
+  // gives it away. The slug decloaks it, then it sprints off reloading mid-stride, visible and
+  // open, before vanishing again to line up the next shot. A hit also tears the cloak off.
   brain_sniper(h, level, p) {
     const s = this.spec;
     if (this.mode === 'patrol') {
@@ -333,9 +342,39 @@ export class MiorEnemy {
     } else if (this.mode === 'lock') {
       if (this.modeT >= s.lock) this._mode('attack');
     } else if (this.mode === 'attack') {
-      if (!this._shots && this.modeT >= this._activeT('attack')) { this._fire('slug', this._lockA ?? this._aimA, s.shot, { life: 0.9 }); this._shots = 1; }
-      if (this.modeT >= this._clipT('attack')) { this._lockA = null; this.attackCooldown = s.cool; this._mode('patrol'); }
+      if (!this._shots && this.modeT >= this._activeT('attack')) {
+        this._fire('slug', this._lockA ?? this._aimA, s.shot, { life: 0.9 }); this._shots = 1; this._decloak();
+      }
+      if (this.modeT >= this._clipT('attack')) { this._lockA = null; this._startReload(p); }
+    } else if (this.mode === 'reload') {
+      // Sprint away from the hero; turn back at a wall, ledge or the end of the leash.
+      if (!this._walk(level, this.facing, this.speed * (s.run || 2.4), h)) this.facing *= -1;
+      if (this.modeT >= (s.reload || 1.6)) { if (p && !p.dead) this._face(p); this.attackCooldown = 0.35; this._mode('patrol'); this._recloak(); }
     }
+  }
+  _startReload(p) {
+    if (p && Number.isFinite(p.cx)) { const d = Math.sign(this.cx - p.cx); if (d) this.facing = d; }
+    this._mode('reload');
+  }
+  // Cloak target: hidden in the sneaking modes and up to the shot; visible after it and while hurt.
+  _cloaked() {
+    if (!this.spec.cloak || !this.alive || this._hitT > 0) return false;
+    const m = this.mode;
+    return m === 'patrol' || m === 'track' || m === 'lock' || (m === 'attack' && !this._shots);
+  }
+  _cloakStep(dt) {
+    const want = this._cloaked() ? 1 : 0;
+    if (want && this._cloak < 1) this._cloak = Math.min(1, this._cloak + dt / MIOR_TUNE.CLOAK_IN);
+    else if (!want && this._cloak > 0) this._cloak = Math.max(0, this._cloak - dt / MIOR_TUNE.CLOAK_OUT);
+    if (this._cloakFx && this._t - this._cloakFx.t > MIOR_TUNE.CLOAK_FX) this._cloakFx = null;
+  }
+  _decloak() {
+    if (!this.spec.cloak || this._cloak <= 0.02) return;
+    this._cloakFx = { t: this._t, kind: 'reveal' }; this._emit('mior-decloak');
+  }
+  _recloak() {
+    if (!this.spec.cloak) return;
+    this._cloakFx = { t: this._t, kind: 'vanish' }; this._emit('mior-cloak');
   }
   // Tech specialist: lays proximity mines when you are close, lobs homing orbs when you are not.
   brain_tech(h, level, p) {
@@ -605,6 +644,11 @@ export class MiorEnemy {
       const d = Math.sign(source.x - this.cx); if (d) this.facing = d;
     }
     this._hitT = this._clipT('hit');
+    if (this.spec.cloak) {
+      this._decloak(); this._laser = null; this._lockA = null;
+      this._startReload(source && Number.isFinite(source.x) ? { cx: source.x } : null);
+      this._emit('mior-hit'); return 'hit';
+    }
     if (!this.spec.armor && this.mode !== 'patrol') { this._laser = null; this._lockA = null; this.attackCooldown = Math.max(this.attackCooldown, 0.5); this._mode('patrol'); }
     this._emit('mior-hit');
     return 'hit';
@@ -629,8 +673,9 @@ export class MiorEnemy {
       this._drawTells(ctx, pal, t);
       this._drawBody(ctx, deathLen);
       this._drawOverlay(ctx, pal, t);
+      this._drawCloakFx(ctx, t);
       drawHitBurst(ctx, this);
-      if (this.alive && (this.hp < this.maxHp || (this.brain === 'boss' && this.mode !== 'patrol'))) this._drawHp(ctx);
+      if (this.alive && this._cloak < 0.5 && (this.hp < this.maxHp || (this.brain === 'boss' && this.mode !== 'patrol'))) this._drawHp(ctx);
     }
     this._drawBlasts(ctx, t);
   }
@@ -639,7 +684,7 @@ export class MiorEnemy {
     if (gy == null || !Number.isFinite(gy)) return;
     const far = this.spec.fly ? Math.min(1, (gy - this.y - this.h) / 260) : 0;
     const w = Math.round(this.w * (this.brain === 'boss' ? 1.1 : 0.9) * (1 - far * 0.5));
-    ctx.save(); ctx.globalAlpha = (0.34 - far * 0.2) * (this.alive ? 1 : Math.max(0, 1 - this.deathT));
+    ctx.save(); ctx.globalAlpha = (0.34 - far * 0.2) * (this.alive ? 1 : Math.max(0, 1 - this.deathT)) * (1 - this._cloak);
     ctx.fillStyle = '#05060c';
     ctx.fillRect(Math.round(this.cx - w / 2), Math.round(gy - 2), w, 3);
     ctx.fillRect(Math.round(this.cx - w / 2 + 3), Math.round(gy - 3), Math.max(0, w - 6), 5);
@@ -660,13 +705,62 @@ export class MiorEnemy {
     applyHitPose(ctx, this);
     if (this.facing < 0) ctx.scale(-1, 1);
     if (!this.alive && this.deathT > deathLen) ctx.globalAlpha = Math.max(0, 1 - (this.deathT - deathLen) / MIOR_TUNE.DEATH_HOLD);
-    const ox = -a.ax * s, oy = -a.ay * s;
+    const clipOff = this.art.clips[this._animClip]?.[4] || 0;
+    const ox = (clipOff - a.ax) * s, oy = -a.ay * s;
     if (img?.complete && img.naturalWidth) {
-      drawReactSprite(ctx, img, ox, oy, size, size, this);
+      if (this._cloak > 0) this._drawCloaked(ctx, img, ox, oy, size);
+      else drawReactSprite(ctx, img, ox, oy, size, size, this);
     } else {
       const ty = this.art.kind === 'air' ? -this.h / 2 : -this.h;
       ctx.fillStyle = this._hitFlash > 0 ? '#ffffff' : '#262a3c'; ctx.fillRect(-this.w / 2, ty, this.w, this.h);
       ctx.fillStyle = '#ff4a2a'; ctx.fillRect(this.w / 2 - 8, ty + 8, 6, 2);
+    }
+    ctx.restore();
+  }
+  // Active camo, in the body's local space. k = cloak (0 visible .. 1 hidden). The real sprite
+  // fades to CLOAK_FLOOR; over it a cyan silhouette is drawn in scanline strips that slide a
+  // pixel or two off true (heat-shimmer refraction), and mid-fade the strips tear wider.
+  _drawCloaked(ctx, img, ox, oy, size) {
+    const k = this._cloak, t = this._t, a0 = ctx.globalAlpha;
+    const body = 1 - k * (1 - MIOR_TUNE.CLOAK_FLOOR);
+    ctx.globalAlpha = a0 * body;
+    drawReactSprite(ctx, img, ox, oy, size, size, this);
+    const sil = tintSilhouette(img, CYAN.hot), edge = tintSilhouette(img, CYAN.mid);
+    if (!sil || !edge) { ctx.globalAlpha = a0; return; }
+    const n = img.naturalWidth, strip = 3, sc = size / n, seed = Math.floor(t * 14);
+    const tear = 4 * k * (1 - k);            // 0 at both ends, peaks mid-transition
+    const shimmer = 0.055 + 0.035 * Math.sin(t * 9 + this.x * 0.05);
+    for (let y = 0, i = 0; y < n; y += strip, i++) {
+      const j = hash01(seed, i), wob = Math.sin(t * 7 + i * 0.9) * 1.2 + (j - 0.5) * 6 * tear;
+      const on = (i + Math.floor(t * 20)) % 3 !== 0;
+      // Refraction edge: cyan ghost one pixel behind the shimmer strip.
+      ctx.globalAlpha = a0 * k * shimmer * 0.6;
+      ctx.drawImage(edge, 0, y, n, strip, ox + wob - 1.5, oy + y * sc, size, strip * sc);
+      if (!on) continue;
+      ctx.globalAlpha = a0 * k * (shimmer + 0.6 * tear);
+      ctx.drawImage(sil, 0, y, n, strip, ox + wob, oy + y * sc, size, strip * sc);
+    }
+    ctx.globalAlpha = a0;
+  }
+  // Reveal / vanish burst in world space: a bright scan bar sweeps the body (down to reveal, up
+  // to vanish), glitch slivers fly off its sides and a soft cyan bloom pops.
+  _drawCloakFx(ctx, t) {
+    const fx = this._cloakFx;
+    if (!fx || !this.alive) return;
+    const u = Math.min(1, (t - fx.t) / MIOR_TUNE.CLOAK_FX), fade = 1 - u;
+    const top = this.hurtBox(), x0 = top.x, w = top.w, y0 = top.y, hgt = top.h;
+    const sweep = fx.kind === 'reveal' ? u : 1 - u, by = y0 + hgt * sweep;
+    ctx.save();
+    pixGlow(ctx, this.cx, this.cy, 18 + 22 * u, CYAN.mid, 0.2 * fade);
+    ctx.globalAlpha = 0.9 * fade; ctx.fillStyle = CYAN.core;
+    ctx.fillRect(Math.round(x0 - 4), Math.round(by), Math.round(w + 8), 2);
+    ctx.fillStyle = CYAN.mid; ctx.fillRect(Math.round(x0 - 8), Math.round(by) + 2, Math.round(w + 16), 1);
+    const seed = Math.floor(fx.t * 100);
+    for (let i = 0; i < 9; i++) {
+      const r = hash01(seed, i), side = i % 2 ? 1 : -1, ly = y0 + hash01(seed, i + 20) * hgt;
+      const lx = this.cx + side * (w * 0.35 + r * 26 * u), len = 3 + Math.round(r * 9);
+      ctx.globalAlpha = fade * (0.5 + 0.5 * r); ctx.fillStyle = i % 3 ? CYAN.hot : CYAN.deep;
+      ctx.fillRect(Math.round(lx - (side < 0 ? len : 0)), Math.round(ly), len, 1);
     }
     ctx.restore();
   }
@@ -798,7 +892,7 @@ export class MiorEnemy {
     return { vy: this.vy, facing: this.facing, grounded: this.grounded, mode: this.mode, modeT: this.modeT,
       attackCooldown: this.attackCooldown, deathT: this.deathT, _hitT: this._hitT, _alertT: this._alertT,
       _shots: this._shots, _aimA: this._aimA, _lockA: this._lockA, _phase: this._phase, _struck: this._struck,
-      _side: this._side, _lost: this._lost || 0, _zap: null, drops: this.drops.map(d => ({ ...d })),
+      _side: this._side, _lost: this._lost || 0, _zap: null, _cloak: this._cloak, _cloakFx: this._cloakFx ? { ...this._cloakFx } : null, drops: this.drops.map(d => ({ ...d })),
       _blasts: this._blasts.map(b => ({ ...b })), _laser: this._laser ? { ...this._laser } : null };
   }
 }

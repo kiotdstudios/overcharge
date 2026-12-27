@@ -147,6 +147,9 @@ export function createJuice(opts = {}) {
       case 'mior-boss-phase': burst({ x: ev.x, y: ev.y, n: 40, colors: EMBER, speed: 210, life: 0.7, size: 3 }); shake(5, 0.5); hitStop(0.1); break;
       case 'mior-beam': shake(1.5, 0.2); break;
       case 'mior-fire': if (ev.kind === 'slug') shake(1.2, 0.08); break;
+      // Sniper camo: the reveal throws a cyan spray outward, the vanish sucks a thin one upward.
+      case 'mior-decloak': burst({ x: ev.x, y: ev.y, n: 16, colors: COLORS.spark, speed: 130, life: 0.32 }); break;
+      case 'mior-cloak': burst({ x: ev.x, y: ev.y, n: 10, colors: COLORS.spark, speed: 60, spread: Math.PI / 3, angle: -Math.PI / 2, life: 0.4, drag: 0.9 }); break;
     }
   }
 

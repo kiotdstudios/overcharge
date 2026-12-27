@@ -180,6 +180,9 @@ export function createAudio(opts = {}) {
       else noise({ filter: 'bandpass', f0: 1500, f1: 600, dur: 0.07, vol: 0.04, q: 2 });
     },
     'mior-hit': () => noise({ filter: 'bandpass', f0: 1300, dur: 0.07, vol: 0.05 }),
+    // Sniper camo: a falling crackle as it shimmers in, a rising hiss as it vanishes.
+    'mior-decloak': () => { tone({ type: 'square', f0: 1800, f1: 420, dur: 0.14, vol: 0.035 }); noise({ filter: 'highpass', f0: 5200, f1: 2400, dur: 0.12, vol: 0.04 }); },
+    'mior-cloak': () => { tone({ type: 'sine', f0: 380, f1: 1900, dur: 0.32, vol: 0.03, attack: 0.05 }); noise({ filter: 'bandpass', f0: 1500, f1: 6000, dur: 0.3, vol: 0.03, q: 3 }); },
     'mior-block': () => { tone({ type: 'square', f0: 1300, f1: 1000, dur: 0.05, vol: 0.05 }); noise({ filter: 'highpass', f0: 3800, dur: 0.04, vol: 0.06 }); },
     'mior-contact': () => tone({ type: 'square', f0: 170, f1: 70, dur: 0.13, vol: 0.06 }),
     'mior-death': ({ big } = {}) => { tone({ type: 'sawtooth', f0: big ? 160 : 240, f1: 35, dur: big ? 0.6 : 0.3, vol: 0.06 }); noise({ filter: 'lowpass', f0: 900, f1: 120, dur: big ? 0.5 : 0.22, vol: 0.07 }); },
