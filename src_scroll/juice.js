@@ -137,7 +137,10 @@ export function createJuice(opts = {}) {
       case 'mior-death':
         burst({ x: ev.x, y: ev.y, n: ev.big ? 34 : 16, colors: EMBER, speed: ev.big ? 180 : 120, life: 0.55, size: ev.big ? 3 : 2 });
         shake(ev.big ? 4 : 1.5, ev.big ? 0.35 : 0.14); if (ev.big) hitStop(0.06); break;
-      case 'mior-slam': dust(ev.x, ev.y ?? feet, 0, 2); shake(3.5, 0.25); break;
+      case 'mior-slam':
+        if (ev.heavy) { dust(ev.x, ev.y ?? feet, 0, 2.6); burst({ x: ev.x, y: (ev.y ?? feet) - 4, n: 18, colors: EMBER, speed: 190, spread: Math.PI * 0.7, angle: -Math.PI / 2, life: 0.45, size: 2 }); shake(5, 0.32); hitStop(0.05); }
+        else { dust(ev.x, ev.y ?? feet, 0, 2); shake(3.5, 0.25); }
+        break;
       case 'mior-bash': dust(ev.x, feet, ev.dir || 0, 0.6); break;
       case 'mior-impact': shake(2, 0.15); break;
       case 'mior-explode':

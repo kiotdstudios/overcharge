@@ -188,7 +188,8 @@ export function createAudio(opts = {}) {
     'mior-block': () => { tone({ type: 'square', f0: 1300, f1: 1000, dur: 0.05, vol: 0.05 }); noise({ filter: 'highpass', f0: 3800, dur: 0.04, vol: 0.06 }); },
     'mior-contact': () => tone({ type: 'square', f0: 170, f1: 70, dur: 0.13, vol: 0.06 }),
     'mior-death': ({ big } = {}) => { tone({ type: 'sawtooth', f0: big ? 160 : 240, f1: 35, dur: big ? 0.6 : 0.3, vol: 0.06 }); noise({ filter: 'lowpass', f0: 900, f1: 120, dur: big ? 0.5 : 0.22, vol: 0.07 }); },
-    'mior-slam': () => { tone({ type: 'sine', f0: 80, f1: 38, dur: 0.35, vol: 0.13 }); noise({ filter: 'lowpass', f0: 600, f1: 90, dur: 0.3, vol: 0.1 }); },
+    'mior-slam': ({ heavy } = {}) => { tone({ type: 'sine', f0: heavy ? 70 : 80, f1: heavy ? 30 : 38, dur: heavy ? 0.45 : 0.35, vol: 0.13 }); noise({ filter: 'lowpass', f0: heavy ? 900 : 600, f1: 90, dur: heavy ? 0.4 : 0.3, vol: 0.1 });
+      if (heavy) noise({ filter: 'bandpass', f0: 2600, f1: 500, dur: 0.22, vol: 0.06, q: 1.5, at: 0.02 }); },
     'mior-bash': () => noise({ filter: 'bandpass', f0: 900, f1: 300, dur: 0.14, vol: 0.07, q: 2 }),
     'mior-impact': () => tone({ type: 'triangle', f0: 150, f1: 70, dur: 0.14, vol: 0.09 }),
     'mior-explode': ({ big } = {}) => { noise({ filter: 'lowpass', f0: big ? 2400 : 1800, f1: big ? 90 : 150, dur: big ? 0.55 : 0.3, vol: big ? 0.11 : 0.09 }); tone({ type: 'sine', f0: big ? 95 : 120, f1: 35, dur: big ? 0.45 : 0.25, vol: big ? 0.1 : 0.08 }); },

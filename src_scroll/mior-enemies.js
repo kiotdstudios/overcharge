@@ -69,11 +69,19 @@ const FX_MAX = 420;
 // Rocket and smoke colours: gunmetal body, KIOTD orange band, the blast palette for flame.
 const ROCKET = { body: '#2a2e3f', lit: '#8a93b0', fin: '#151824', nose: '#c9cfe0', band: '#ff6b00' };
 const SMOKE = ['#6b7088', '#4a4f66', '#33374a'];
+const STONE = ['#24263a', '#3d4160', '#6e7496', '#a9aec8'];
 function pixDisc(ctx, x, y, r) {
   r = Math.max(1, Math.round(r)); const cx = Math.round(x), cy = Math.round(y);
   for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); ctx.fillRect(cx - w, cy + dy, w * 2 + 1, 1); }
 }
 
+// Round additive glow (pixGlow is square, which reads as a box at large radii). sq flattens it.
+function discGlow(ctx, x, y, r, color, alpha, sq = 1) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = color;
+  ctx.translate(Math.round(x), Math.round(y)); if (sq !== 1) ctx.scale(1, sq);
+  for (let i = 0; i < 3; i++) { ctx.globalAlpha = alpha * (0.45 + i * 0.3); pixDisc(ctx, 0, 0, r * (1 - i * 0.3)); }
+  ctx.restore();
+}
 // ---- frames -------------------------------------------------------------------------------
 const cache = new Map();
 export function miorFramePath(type, clip, frame) {
@@ -522,7 +530,9 @@ export class MiorEnemy {
     } else if (this.mode === 'windup') { if (this.modeT >= 0.75) this._mode('slam'); }
     else if (this.mode === 'slam') {
       if (!this._struck && this.modeT >= this._activeT('attack')) {
-        this._struck = true; this._emit('mior-slam', { y: this.y + this.h });
+        const fist = this._artToWorld(100, 124);
+        this._struck = true; this._emit('mior-slam', { x: fist.x, y: this.y + this.h, heavy: true });
+        this._slamFx(fist.x, this.y + this.h, 1);
         if (this._strikeBox(p, 72, 34)) damage(this, p, level, Math.sign(p.cx - this.cx) || this.facing);
         this._waves(level);
       }
@@ -617,7 +627,7 @@ export class MiorEnemy {
       if (p && !p.dead && this.overlaps(p.x - 4, p.y, p.w + 8, p.h)) damage(this, p, level, this.facing);
       const past = !p || p.dead || (p.cx - this.cx) * this.facing < -90;
       if (!moved || past || this.modeT >= B.DASH_MAX) {
-        this._mode('stomp'); this._waves(level, two ? 320 : 260, 1.0);
+        this._mode('stomp'); this._waves(level, two ? 320 : 260, 1.0); this._slamFx(this.cx, this.y + this.h, 1.35);
         this._emit('mior-slam', { y: this.y + this.h }); this._emit('mior-boss-stomp', { y: this.y + this.h });
       }
     } else if (this.mode === 'stomp') { if (this.modeT >= B.STOMP) this._mode('recover'); }
@@ -649,6 +659,25 @@ export class MiorEnemy {
     this._pushFx({ kind: 'ghost', img, wx: a.wx, wy: a.wy, ax: a.ax, ay: a.ay, s: this.scale, facing: this.facing, size: this.art.canvas, t: 0, life: 0.24 });
   }
   _pushFx(f) { if (this._fx.length >= FX_MAX) this._fx.shift(); this._fx.push(f); }
+  // Ground slam: a flash and flattened shock ring, a glowing crater with cracks, thrown rock
+  // chunks that bounce, low dust rolling out both ways and a few sparks.
+  _slamFx(x, gy, pw = 1) {
+    const seed = nextShotSeed(), j = i => hash01(seed, i);
+    this._pushFx({ kind: 'slamflash', x, y: gy, t: 0, life: 0.45, p: pw, seed });
+    this._pushFx({ kind: 'crater', x, y: gy, t: 0, life: 2.6, p: pw, seed });
+    const nd = Math.round(20 * pw);
+    for (let i = 0; i < nd; i++) {
+      const side = i % 2 ? 1 : -1, hot = j(i + 40) < 0.3;
+      this._pushFx({ kind: 'debris', x: x + side * j(i + 10) * 10, y: gy - 2, gy, vx: side * (40 + j(i) * 150) * pw, vy: -(130 + j(i + 20) * 190) * pw,
+        sz: 2 + Math.floor(j(i + 30) * 4), c: hot ? 'hot' : STONE[1 + Math.floor(j(i + 50) * 3)], t: 0, life: 0.9 + j(i + 60) * 0.5 });
+    }
+    for (let i = 0; i < 14; i++) {
+      const side = i % 2 ? 1 : -1, q = j(i + 70);
+      this._pushFx({ kind: 'puff', x: x + side * (6 + q * 16), y: gy - 4 - q * 4, vx: side * (70 + q * 110) * pw, vy: -(6 + j(i + 80) * 22),
+        r0: 4, r1: (12 + q * 10) * pw, t: 0, life: 0.7 + j(i + 90) * 0.45, hot: 0, dust: true });
+    }
+    for (let i = 0; i < 6; i++) this._pushFx({ kind: 'ember', x: x + (j(i + 100) - 0.5) * 24, y: gy - 3, vx: (j(i + 110) - 0.5) * 120, vy: -(80 + j(i + 120) * 120), t: 0, life: 0.6 + j(i + 130) * 0.4 });
+  }
   // Footstep thuds, and in phase 2 heat vents and embers off the back.
   _bossAmbient(dt, g0) {
     if (!this.alive) return;
@@ -689,6 +718,16 @@ export class MiorEnemy {
       }
       if (b.kind === 'wave') {
         b.x += b.vx * dt;
+        if (b.scarX === undefined) { b.scarX = b.x; b.scarN = 0; }
+        while (Math.abs(b.x - b.scarX) >= 6) {
+          b.scarX += Math.sign(b.vx) * 6; b.scarN++;
+          this._pushFx({ kind: 'scar', x: b.scarX, y: b.ground, t: 0, life: 0.55, seed: b.seed + b.scarN });
+          if (b.scarN % 3 === 0) {
+            const q = hash01(b.seed, b.scarN), d = Math.sign(b.vx);
+            this._pushFx({ kind: 'puff', x: b.scarX - d * 6, y: b.ground - 5, vx: -d * 20 + (q - 0.5) * 20, vy: -12 - q * 14, r0: 2, r1: 6 + q * 4, t: 0, life: 0.45 + q * 0.3, hot: 0 });
+            this._pushFx({ kind: 'debris', x: b.scarX, y: b.ground - 6, gy: b.ground, vx: d * (20 + q * 60), vy: -(90 + q * 110), sz: 2, c: q < 0.4 ? 'hot' : STONE[2], t: 0, life: 0.6 });
+          }
+        }
         if (blocked(level, b.x, b.ground - 8) || !blocked(level, b.x, b.ground + 4)) { b.life = 0; continue; }
         if (!b._hit && p && !p.dead && Math.abs(p.cx - b.x) < 14 && p.y + p.h > b.ground - 22) { damage(this, p, level, Math.sign(b.vx) || 1); b._hit = true; }
         continue;
@@ -774,6 +813,11 @@ export class MiorEnemy {
     if (!this._fx || !this._fx.length) return;
     for (const f of this._fx) {
       f.t += dt;
+      if (f.kind === 'debris') {
+        f.vy += 760 * dt; f.x += f.vx * dt; f.y += f.vy * dt;
+        if (f.y > f.gy - f.sz) { f.y = f.gy - f.sz; f.vy *= -0.32; f.vx *= 0.55; if (Math.abs(f.vy) < 30) f.vy = 0; }
+        continue;
+      }
       if (f.kind === 'puff' || f.kind === 'ember') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= Math.exp(-2 * dt); f.vy = f.kind === 'ember' ? f.vy * Math.exp(-1.5 * dt) : f.vy * Math.exp(-1.2 * dt) - 6 * dt; }
     }
     this._fx = this._fx.filter(f => f.t < f.life);
@@ -836,6 +880,7 @@ export class MiorEnemy {
       this._drawTells(ctx, pal, t);
       this._drawBody(ctx, deathLen);
       this._drawRev(ctx, t);
+      this._drawSlamTell(ctx, t);
       this._drawOverlay(ctx, pal, t);
       this._drawCloakFx(ctx, t);
       drawHitBurst(ctx, this);
@@ -948,6 +993,12 @@ export class MiorEnemy {
             ctx.globalAlpha = (1 - f.t / 1.4) * 0.9; ctx.fillStyle = i % 2 ? '#ff7733' : '#ffc070';
             ctx.fillRect(Math.round(f.x - w / 2 + 2 + hash01(f.seed, i) * (w - 4)), y - 2, 1, 1);
           }
+        } else if (f.kind === 'crater') {
+          this._drawCrater(ctx, f, k, t);
+        } else if (f.kind === 'scar') {
+          const y = Math.round(f.y), x = Math.round(f.x);
+          ctx.globalAlpha = fade; ctx.fillStyle = k < 0.3 ? '#ffc070' : '#ff7733'; ctx.fillRect(x - 3, y - 1, 6, 1);
+          ctx.globalAlpha = 0.6 * fade; ctx.fillStyle = '#b8330e'; ctx.fillRect(x - 3 + Math.round(hash01(f.seed, 1) * 3), y - 2, 2, 1);
         } else if (f.kind === 'ghost') {
           const sil = tintSilhouette(f.img, ROCKET.band);
           if (!sil) continue;
@@ -961,13 +1012,93 @@ export class MiorEnemy {
       if (f.kind === 'puff') {
         const r = f.r0 + (f.r1 - f.r0) * Math.sqrt(k);
         if (f.t < f.hot) { ctx.globalAlpha = 0.9; ctx.fillStyle = f.t < f.hot * 0.5 ? '#fff4d6' : '#ffc070'; pixDisc(ctx, f.x, f.y, r * 0.8); continue; }
+        if (f.dust) { ctx.globalAlpha = 0.6 * fade; ctx.fillStyle = k < 0.35 ? '#9aa0bd' : k < 0.7 ? '#767c99' : SMOKE[1]; pixDisc(ctx, f.x, f.y, r); continue; }
         ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = SMOKE[k < 0.3 ? 0 : k < 0.65 ? 1 : 2]; pixDisc(ctx, f.x, f.y, r);
       } else if (f.kind === 'ember') {
         ctx.globalAlpha = fade; ctx.fillStyle = Math.floor(t * 20 + f.x) % 2 ? '#ffc070' : '#ff7733';
         ctx.fillRect(Math.round(f.x), Math.round(f.y), 1, 2);
       } else if (f.kind === 'boom') this._drawBoom(ctx, f, k, t);
+      else if (f.kind === 'slamflash') this._drawSlamFlash(ctx, f, k, t);
+      else if (f.kind === 'debris') {
+        ctx.globalAlpha = Math.min(1, fade * 3);
+        ctx.fillStyle = f.c === 'hot' ? (k < 0.25 ? '#fff4d6' : k < 0.5 ? '#ffc070' : k < 0.75 ? '#ff7733' : '#b8330e') : f.c;
+        ctx.fillRect(Math.round(f.x), Math.round(f.y), f.sz, f.sz);
+        if (f.c !== 'hot') { ctx.fillStyle = STONE[3]; ctx.fillRect(Math.round(f.x), Math.round(f.y), f.sz - 1 || 1, 1); }
+      }
     }
     ctx.restore();
+  }
+  // Slam crater: a dark dent with jagged cracks running out both ways that glow white-hot,
+  // cool through orange and then sit dark on the floor until they fade.
+  _drawCrater(ctx, f, k, t) {
+    const x = Math.round(f.x), y = Math.round(f.y), seed = f.seed, pw = f.p, fade = Math.min(1, (1 - k) * 3);
+    const heat = Math.max(0, 1 - f.t / 0.9), grow = Math.min(1, f.t / 0.12);
+    const hotC = heat > 0.7 ? '#fff4d6' : heat > 0.4 ? '#ffc070' : heat > 0.12 ? '#ff7733' : '#b8330e';
+    const w = Math.round(20 * pw);
+    ctx.globalAlpha = 0.7 * fade; ctx.fillStyle = '#07080d';
+    ctx.fillRect(x - w, y - 1, w * 2, 2); ctx.fillRect(x - w + 4, y - 2, w * 2 - 8, 1);
+    for (let c = 0; c < 6; c++) {
+      const side = c % 2 ? 1 : -1, len = Math.round((30 + hash01(seed, c) * 34) * pw * grow);
+      let cy = y - 1 - (c >> 1) % 2;
+      for (let i = 0; i < len; i += 2) {
+        if (hash01(seed + c, i) > 0.72) cy = Math.max(y - 3, Math.min(y, cy + (hash01(seed, c * 31 + i) > 0.5 ? 1 : -1)));
+        const px = x + side * (w - 4 + i);
+        ctx.globalAlpha = 0.75 * fade; ctx.fillStyle = '#07080d'; ctx.fillRect(px, cy, 2, 1);
+        if (heat > 0 && i < len * (0.4 + 0.6 * heat)) { ctx.globalAlpha = heat * (1 - i / len * 0.6); ctx.fillStyle = hotC; ctx.fillRect(px, cy, 2, 1); }
+      }
+    }
+    if (heat > 0) {
+      discGlow(ctx, x, y - 1, 32 * pw, '#ff7733', 0.3 * heat, 0.35);
+      ctx.globalAlpha = heat; ctx.fillStyle = hotC; ctx.fillRect(x - w + 3, y - 1, w * 2 - 6, 1);
+      for (let i = 0; i < 4; i++) if (hash01(seed + i, Math.floor(t * 14)) > 0.4) {
+        ctx.globalAlpha = heat; ctx.fillStyle = '#ffc070';
+        ctx.fillRect(x + Math.round((hash01(seed, i + 9) - 0.5) * w * 2), y - 3 - Math.round(hash01(seed + i, Math.floor(t * 9)) * 3), 1, 1);
+      }
+    }
+  }
+  // Slam impact: white flash at the fist, a short light column, a flattened shock ring rolling
+  // out along the floor and a bright ground line.
+  _drawSlamFlash(ctx, f, k, t) {
+    const B = P.blast, x = f.x, y = Math.round(f.y), pw = f.p, seed = f.seed;
+    if (k < 0.16) {
+      const q = 1 - k / 0.16;
+      discGlow(ctx, x, y - 6, 90 * pw, B.hot, 0.4 * q, 0.6);
+      ctx.globalAlpha = q; ctx.fillStyle = B.core; pixDisc(ctx, x, y - 6, (12 + 18 * (1 - q)) * pw);
+      ctx.fillStyle = B.hot; ctx.fillRect(Math.round(x - 110 * pw), y - 3, Math.round(220 * pw), 3);
+      ctx.fillStyle = B.core; ctx.fillRect(Math.round(x - 70 * pw), y - 2, Math.round(140 * pw), 1);
+    }
+    if (k < 0.28) {
+      const q = 1 - k / 0.28, cw = Math.round((10 + 14 * q) * pw), ch = Math.round(110 * pw * (0.4 + 0.6 * q));
+      ctx.globalAlpha = 0.45 * q; ctx.fillStyle = B.hot; ctx.fillRect(Math.round(x - cw / 2), y - ch, cw, ch);
+      ctx.globalAlpha = 0.9 * q; ctx.fillStyle = B.core; ctx.fillRect(Math.round(x - cw / 6), Math.round(y - ch * 0.85), Math.max(2, Math.round(cw / 3)), Math.round(ch * 0.85));
+    }
+    // Rock spikes thrust up around the fist, then sink back into the floor.
+    const up = k < 0.08 ? k / 0.08 : Math.max(0, 1 - (k - 0.08) / 0.75);
+    if (up > 0) {
+      ctx.globalAlpha = 1;
+      const spikes = [[-22, 14, -1], [-12, 24, -1], [-4, 30, 0], [6, 26, 1], [15, 18, 1], [25, 11, 1], [-30, 8, -1]];
+      for (let n = 0; n < spikes.length; n++) {
+        const [ox, hh, lean] = spikes[n], hgt = Math.round(hh * pw * up * (0.8 + 0.4 * hash01(seed, n))), bx = Math.round(x + ox * pw);
+        for (let r = 0; r < hgt; r++) {
+          const wv = Math.max(1, Math.round((hgt - r) / hgt * 7 * pw)), sx = bx + Math.round(lean * r * 0.35) - (wv >> 1);
+          ctx.fillStyle = STONE[0]; ctx.fillRect(sx, y - r - 1, wv, 1);
+          ctx.fillStyle = STONE[2]; ctx.fillRect(sx + (lean >= 0 ? 0 : wv - 1), y - r - 1, 1, 1);
+          if (r === hgt - 1) { ctx.fillStyle = STONE[3]; ctx.fillRect(sx, y - r - 1, wv, 1); }
+        }
+        ctx.fillStyle = k < 0.3 ? B.core : B.hot; ctx.fillRect(bx - 3, y - 3, 6, 3);
+      }
+    }
+    for (let ring = 0; ring < 2; ring++) {
+      const kk = (k - ring * 0.1) / 0.55; if (kk <= 0 || kk >= 1) continue;
+      const e = 1 - Math.pow(1 - kk, 2.5), rx = (16 + 140 * e) * pw, ry = rx * 0.2, n = 56;
+      ctx.globalAlpha = (1 - kk) * (ring ? 0.55 : 1);
+      for (let i = 0; i < n; i++) {
+        const an = i / n * 6.283, sy = Math.sin(an); if (sy > 0.2) continue;
+        const px = Math.round(x + Math.cos(an) * rx), py = Math.round(y - 4 + sy * ry);
+        ctx.fillStyle = ring ? B.mid : B.hot; ctx.fillRect(px - 1, py - 1, 3, 3);
+        if (!ring) { ctx.fillStyle = B.core; ctx.fillRect(px, py, 1, 1); }
+      }
+    }
   }
   // Rocket burst: white flash, a fireball that cools from core to deep orange into rising smoke,
   // a pixel shock ring and thrown debris.
@@ -1038,6 +1169,27 @@ export class MiorEnemy {
   }
   // Charge rev, drawn over the body so it reads: a hot glow building in the chest and engine,
   // and three chevrons marching ahead of the boss in the direction it is about to dash.
+  _drawSlamTell(ctx, t) {
+    if (this.brain !== 'brute' || this.mode !== 'windup' || !this.alive) return;
+    const k = Math.min(1, this.modeT / 0.75), B = P.blast, g = this._artToWorld(30, 14), flick = 0.75 + 0.25 * Math.sin(t * 40);
+    pixGlow(ctx, g.x, g.y, (8 + 14 * k) * flick, B.mid, 0.25 + 0.3 * k);
+    pixGlow(ctx, g.x, g.y, 3 + 5 * k, B.hot, 0.4 + 0.5 * k);
+    ctx.save();
+    for (let i = 0; i < 5; i++) {
+      const an = hash01(i, Math.floor(t * 18)) * 6.283, rr = (10 + 8 * k) * (1 - ((t * 3 + i * 0.2) % 1));
+      ctx.globalAlpha = k; ctx.fillStyle = i % 2 ? B.core : B.hot;
+      ctx.fillRect(Math.round(g.x + Math.cos(an) * rr), Math.round(g.y + Math.sin(an) * rr), 1, 1);
+    }
+    const gy = Math.round(this.y + this.h), x0 = this.cx, reach = 72;
+    discGlow(ctx, x0 + this.facing * reach * 0.55, gy - 1, reach * 0.55, B.mid, 0.12 + 0.18 * k, 0.12);
+    for (let d = 8; d <= reach; d += 6) {
+      const lit = Math.floor(t * 14 - d / 6) % 4 === 0;
+      ctx.globalAlpha = (0.4 + 0.6 * k) * (lit ? 1 : 0.5) * (1 - d / reach * 0.4);
+      ctx.fillStyle = lit ? B.core : '#ff6b00';
+      ctx.fillRect(Math.round(x0 + this.facing * d) - 2, gy - 2, 4, 2);
+    }
+    ctx.restore();
+  }
   _drawRev(ctx, t) {
     if (this.brain !== 'boss' || this.mode !== 'rev' || !this.alive) return;
     const k = Math.min(1, this.modeT / (this._phase === 2 ? MIOR_BOSS.REV_2 : MIOR_BOSS.REV)), B = P.blast;
@@ -1169,11 +1321,24 @@ export class MiorEnemy {
           ctx.fillStyle = C.deep; ctx.fillRect(x - 2, y - 2, 4, 4); ctx.fillStyle = i % 3 ? C.mid : C.core; ctx.fillRect(x - 1, y - 1, 2, 2); }
         pixGlow(ctx, b.x, b.y, b.r * 0.6, C.mid, 0.06);
       } else if (b.kind === 'wave') {
-        const P2 = P.blast, gy = Math.round(b.ground), x = Math.round(b.x), fade = Math.min(1, b.life / 0.25);
-        ctx.globalAlpha = fade; pixGlow(ctx, x, gy - 8, 16, P2.mid, 0.18);
-        for (let i = -3; i <= 3; i++) { const hgt = Math.round((18 - Math.abs(i) * 4) * (0.7 + 0.3 * hash01(seed + Math.floor(t * 30), i + 5)));
-          ctx.fillStyle = Math.abs(i) < 2 ? P2.hot : P2.mid; ctx.fillRect(x + i * 3 - 1, gy - hgt, 3, hgt); }
-        ctx.fillStyle = P2.core; ctx.fillRect(x - 1, gy - 10, 2, 6);
+        const P2 = P.blast, gy = Math.round(b.ground), x = Math.round(b.x), d = Math.sign(b.vx) || 1, fade = Math.min(1, b.life / 0.25);
+        const L = 34, tick = Math.floor(t * 30);
+        ctx.globalAlpha = fade; discGlow(ctx, x - d * 10, gy - 4, 22, P2.mid, 0.22 * fade, 0.45);
+        for (let c = 0; c < L; c += 2) {
+          const u = c / L, shape = u < 0.18 ? u / 0.18 : Math.pow(1 - (u - 0.18) / 0.82, 1.4);
+          const hgt = Math.max(1, Math.round(26 * shape * (0.7 + 0.5 * hash01(seed + c, tick >> 1))));
+          const px = x - d * c - (d < 0 ? 1 : 0);
+          ctx.fillStyle = STONE[0]; ctx.fillRect(px, gy - hgt, 2, hgt);
+          ctx.fillStyle = STONE[1]; ctx.fillRect(px, gy - hgt, 2, Math.max(1, Math.round(hgt * 0.55)));
+          ctx.fillStyle = (c >> 1) % 3 ? STONE[2] : STONE[3]; ctx.fillRect(px, gy - hgt, 2, 1);
+          const seam = Math.max(2, Math.round(5 * shape));
+          ctx.fillStyle = shape > 0.6 ? P2.core : shape > 0.3 ? P2.hot : P2.mid; ctx.fillRect(px, gy - seam, 2, seam);
+        }
+        for (let n = 0; n < 4; n++) {
+          const q = hash01(seed + n, tick), hy = Math.round(gy - 22 - q * 14);
+          ctx.fillStyle = n % 2 ? STONE[2] : P2.hot; ctx.fillRect(x - d * Math.round(4 + q * 10), hy, 2, 2);
+        }
+        ctx.fillStyle = P2.core; ctx.fillRect(x + (d > 0 ? 1 : -3), gy - 10, 2, 10);
       }
       ctx.restore();
     }
