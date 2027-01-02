@@ -11,7 +11,7 @@ import { Level }  from './level.js';
 import { init as bgInit, update as bgUpdate } from './background.js';
 import { loadDecoAnimations } from './deco-anim.js';
 import { Player } from './player.js';
-import { drawHUD, drawWorldPrompts, drawLevelComplete, drawTitleScreen, drawGameOver, showEasterEggCard, toggleControls } from './ui.js';
+import { drawHUD, drawWorldPrompts, drawLevelComplete, drawTitleScreen, drawGameOver, showEasterEggCard, toggleControls, drawPause } from './ui.js';
 import { HUD, drawPanel, text as hudText } from './hud-kit.js';
 import { W, H, C, MAX_CHARGE, MAX_BANKED_PIPS, AC_HUM_RADIUS } from './constants.js';
 import { initViewport, viewW, viewH, safeInsetX } from './viewport.js';
@@ -44,7 +44,12 @@ const sfx = createAudio({ enabled: _fxParams.get('audio') !== 'off' });
 const _TESTING_RESET_ACHIEVEMENTS = true;
 const achievements = createAchievements({ resetOnLoad: _TESTING_RESET_ACHIEVEMENTS });
 juice.on(sfx.handle);
+juice.on(name => {
+  if (name === 'gate-open' || name === 'source-dry') Input.vibrate(140, 0.35, 0.25);
+});
 window.addEventListener('keydown', () => sfx.unlock(), { once: true });
+// Pointer/keyboard can also unlock audio in browsers that require a trusted gesture.
+window.addEventListener('pointerdown', () => { unlockFootsteps(); sfx.unlock(); }, { once: true });
 
 // ── Editor-driven test mode ──────────────────────────────────────────────
 // When launched with `?test=1`, load the level def from localStorage under
@@ -136,6 +141,8 @@ export function mechanicsSnapshot() {
     chargeSprinting: player.chargeSprinting, chargeJumpCount: player.chargeJumpCount };
 }
 let t      = 0;
+let paused = false;
+let hapticDelay = 0;
 let completeTimer = 0;
 let _levelCompleteChimePlayed = false;   // one-shot: fires right as the completion card strikes in
 // Keep the gate and its electrical opening fully visible before the completion card.
@@ -245,25 +252,52 @@ function loop(now) {
   if (lastTime === null) lastTime = now;
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
-  t += dt;
+  Input.pollGamepad();
+  if (Input.gamepadUsedThisFrame()) { unlockFootsteps(); sfx.unlock(); }
+  if (Input.consumeInterruption() && state === STATES.PLAYING) player._cancelBoltCharge();
+  if (!paused) t += dt;
   _update(dt);
   _render();
   Input.update();
 }
 
 function _update(dt) {
+  if (state === STATES.PLAYING && Input.pressed('Escape')) {
+    paused = !paused;
+    if (paused) {
+      player._cancelBoltCharge();
+      juice.stopLoops();
+      sfx.setLoop('ac_hum', false);
+    }
+    return;
+  }
+  if (paused) {
+    if (Input.pressedAny('PadConfirm', 'Enter')) paused = false;
+    return;
+  }
   // Absorb and charge hums only belong to live play. Level complete, game over and the title all end them.
   if (state !== STATES.PLAYING) { juice.stopLoops(); sfx.setLoop('ac_hum', false); }
   switch (state) {
     case STATES.TITLE:
-      if (Input.pressedAny('Space', 'Enter')) startGame();
+      if (Input.pressedAny('Space', 'Enter', 'PadConfirm')) startGame();
       break;
 
     case STATES.PLAYING:
       juice.update(dt);
       updateProjectileFx(dt);
       if (juice.frozen()) break;          // hit-stop: hold the world for a few frames
+      const energyBefore = player.usableEnergy;
       player.update(dt, level);
+      hapticDelay = Math.max(0, hapticDelay - dt);
+      // Actual energy movement, not merely holding the triggers. Rate limit
+      // short pulses and use the current fill to make absorption feel stronger.
+      if (hapticDelay === 0 && player.absorbing && player.usableEnergy > energyBefore + 1e-6) {
+        Input.vibrate(65, 0.10 + Math.min(1, player.charge / MAX_CHARGE) * 0.25, 0.08);
+        hapticDelay = 0.12;
+      } else if (hapticDelay === 0 && player.discharging && player.usableEnergy < energyBefore - 1e-6) {
+        Input.vibrate(65, 0.18, 0.12);
+        hapticDelay = 0.12;
+      }
       if (player._sprites.footfall && player.grounded) playFootstep();
       level.update(dt, player, viewW());
       for (const npc of level.npcs) {
@@ -353,13 +387,13 @@ function _update(dt) {
         sfx.play('level-complete');
         _levelCompleteChimePlayed = true;
       }
-      if (completeTimer > EXIT_REVEAL_SECONDS + COMPLETE_CARD_REVEAL_SECONDS && Input.pressedAny('Space', 'Enter')) advanceLevel();
+      if (completeTimer > EXIT_REVEAL_SECONDS + COMPLETE_CARD_REVEAL_SECONDS && Input.pressedAny('Space', 'Enter', 'PadConfirm')) advanceLevel();
       break;
 
     case STATES.GAME_OVER:
       // R restores from checkpoint snapshot; Space returns to title.
-      if (Input.pressedAny('KeyR')) { _respawn(); player.dead = false; state = STATES.PLAYING; }
-      if (Input.pressedAny('Space'))  state = STATES.TITLE;
+      if (Input.pressedAny('KeyR', 'PadConfirm')) { _respawn(); player.dead = false; state = STATES.PLAYING; }
+      else if (Input.pressedAny('Space', 'PadBack')) state = STATES.TITLE;
       break;
   }
 
@@ -385,6 +419,7 @@ function _render() {
       achievements.draw(ctx, viewW());
       _drawDevBar();
       _drawCpFlash();
+      if (paused) drawPause(ctx);
       break;
     case STATES.LEVEL_COMPLETE:
       _drawScrollGame();

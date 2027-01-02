@@ -6,6 +6,7 @@ import { HUD, drawPanel, chamferPath, text as hudText, measure, keyCap, hudFont,
 import { viewW, safeInsetX } from './viewport.js';
 import { isNightCityStreetlight } from './source-visuals.js';
 import { PowerGate, Switch } from './electricity.js';
+import { inputDevice, promptKey } from './input.js';
 
 // SCREEN-SPACE HUD only. Called after the camera transform has been restored,
 // so everything in here is positioned in viewport pixels.
@@ -78,12 +79,26 @@ export function toggleControls() { _dockMode = _dockShown ? 'off' : 'on'; return
 export function controlsDockMode() { return _dockMode; }
 function _dockRows(level) {
   const ab = level?.abilities || {};
+  if (inputDevice() !== 'keyboard') {
+    const k = (code) => [promptKey(code, '')];
+    const move = [[k('Move'), 'MOVE'], [k('PadJump'), 'JUMP'], [k('ArrowDown'), 'DUCK'],
+      [k('Climb'), 'CLIMB'], [k('ShiftLeft'), 'SPRINT'], [k('KeyG'), 'GRAPPLE']];
+    const power = [[k('KeyE'), 'ABSORB'], [k('Space'), 'CHARGE'], [k('KeyQ'), 'PIP'],
+      [[...k('ShiftLeft'), '+', ...k('PadJump')], 'CHARGE JUMP']];
+    if (ab.block !== false) power.push([k('KeyI'), 'BLOCK']);
+    if (ab.dash !== false) power.push([k('KeyJ'), 'DASH'], [[...k('KeyJ'), '+', ...k('PadJump')], 'DASH JUMP']);
+    if (ab.melee) power.push([k('KeyK'), 'MELEE']);
+    if (ab.bolt) power.push([k('KeyL'), 'BOLT'], [k('Aim'), 'AIM']);
+    power.push([k('Escape'), 'PAUSE']);
+    return [move, power];
+  }
   const r2 = [[['E'], 'ABSORB'], [['SPACE'], 'CHARGE'], [['SHIFT', '+', '^'], '+2 TILES']];
   // combat-movement-v2 (Req 17.1): block and dash are on unless the level turns them off.
   if (ab.block !== false) r2.push([['I'], 'BLOCK']);
   if (ab.dash !== false) r2.push([['J'], 'DASH'], [['J', '+', '^'], 'DASH JUMP']);
   if (ab.melee) r2.push([['K'], 'MELEE']);
   if (ab.bolt) r2.push([['L'], 'BOLT']);
+  r2.push([['Q'], 'PIP'], [['ESC'], 'PAUSE']);
   return [[[['<', '>'], 'MOVE'], [['^', 'W'], 'JUMP'], [['v', 'S'], 'DUCK'], [['SHIFT'], 'SPRINT'], [['G'], 'GRAPPLE']], r2];
 }
 function _drawKeyItem(ctx, x, y, keys, label, draw) {
@@ -99,13 +114,15 @@ function _drawKeyItem(ctx, x, y, keys, label, draw) {
 }
 function _drawControlsDock(ctx, level, t, x, y, maxW = 235) {
   const age = _levelAge(level, t);
+  const toggle = promptKey('KeyH', 'H');
+  const toggleW = Math.max(11, measure(ctx, toggle) + 6);
   const auto = age < DOCK_AUTO;
   _dockShown = _dockMode === 'on' || (_dockMode === 'auto' && auto);
   if (!_dockShown) {
-    const cw = 11 + 4 + measure(ctx, 'CONTROLS') + 8;
+    const cw = toggleW + 4 + measure(ctx, 'CONTROLS') + 8;
     ctx.save(); ctx.globalAlpha = 0.85;
     drawPanel(ctx, x, y, cw, 15, { c: 3, accent: HUD.cyanDim, glow: 0 });
-    const w = keyCap(ctx, x + 2, y + 2, 'H');
+    const w = keyCap(ctx, x + 2, y + 2, toggle);
     hudText(ctx, 'CONTROLS', x + 2 + w + 4, y + 10, { color: HUD.textDim });
     ctx.restore();
     return;
@@ -128,7 +145,7 @@ function _drawControlsDock(ctx, level, t, x, y, maxW = 235) {
   hudText(ctx, 'CONTROLS', x + 8, y + 12, { color: HUD.label });
   const hw = measure(ctx, 'HIDE');
   hudText(ctx, 'HIDE', x + w - 8, y + 12, { color: HUD.label, align: 'right' });
-  keyCap(ctx, x + w - 8 - hw - 15, y + 4, 'H', { color: HUD.textDim, rim: HUD.rim });
+  keyCap(ctx, x + w - 8 - hw - toggleW - 4, y + 4, toggle, { color: HUD.textDim, rim: HUD.rim });
   rows.forEach((row, ri) => {
     let cx = x + 8;
     const ry = y + 17 + ri * rowH;
@@ -351,7 +368,8 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.textAlign   = 'center';
     ctx.shadowBlur  = 8;
     ctx.shadowColor = '#ffcc00';
-    ctx.fillText(`[E] ABSORB`, cx, _clearOfBubbles(ctx, cx, cy, '[E] ABSORB', bubbleRects));
+    const prompt = `[${promptKey('KeyE', 'E')}] ABSORB`;
+    ctx.fillText(prompt, cx, _clearOfBubbles(ctx, cx, cy, prompt, bubbleRects));
     ctx.restore();
   }
 
@@ -367,7 +385,8 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.font = hudFont(8, true);
     ctx.textAlign = 'center';
     const chargeCy = anchor ? anchor.belowY : src.y + src.h + 12;
-    ctx.fillText('[SPACE] CHARGE', src.cx, _clearOfBubbles(ctx, src.cx, chargeCy, '[SPACE] CHARGE', bubbleRects));
+    const prompt = `[${promptKey('Space', 'SPACE')}] CHARGE`;
+    ctx.fillText(prompt, src.cx, _clearOfBubbles(ctx, src.cx, chargeCy, prompt, bubbleRects));
     ctx.restore();
   }
 
@@ -380,7 +399,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
     ctx.textAlign   = 'center';
     ctx.shadowBlur  = 8;
     ctx.shadowColor = '#ff2244';
-    ctx.fillText(`[K] MELEE  (${e.hp}/${e.maxHp} HP)`, e.cx, e.y - 12);
+    ctx.fillText(`[${promptKey('KeyK', 'K')}] MELEE  (${e.hp}/${e.maxHp} HP)`, e.cx, e.y - 12);
     ctx.restore();
   }
 
@@ -429,7 +448,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
       ctx.fillStyle   = '#cc44ff';
       ctx.shadowBlur  = 8;
       ctx.shadowColor = '#cc44ff';
-      ctx.fillText('[SPACE] CHARGE', cx, cy);
+      ctx.fillText(`[${promptKey('Space', 'SPACE')}] CHARGE`, cx, cy);
     } else {
       // Two-line prompt — shift both lines up so line 2 clears the gate's EXIT label.
       lineOff = 14;
@@ -458,7 +477,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
       ctx.font        = hudFont(8, true);
       ctx.shadowBlur  = 8;
       ctx.shadowColor = '#ffaa00';
-      ctx.fillText(`[Q] SPEND PIP (${player.bankedPips})`, cx, cy - lineOff + 26);
+      ctx.fillText(`[${promptKey('KeyQ', 'Q')}] SPEND PIP (${player.bankedPips})`, cx, cy - lineOff + 26);
     }
     ctx.restore();
   }
@@ -492,7 +511,7 @@ function _drawContextPrompts(ctx, player, t, bubbleRects) {
         ctx.fillStyle   = player.canAfford(needed) ? '#cc44ff' : '#ff4444';
         ctx.shadowBlur  = 8;
         ctx.shadowColor = ctx.fillStyle;
-        ctx.fillText('[SPACE] CHARGE VIA CRATE', cx, cy);
+        ctx.fillText(`[${promptKey('Space', 'SPACE')}] CHARGE VIA CRATE`, cx, cy);
         ctx.font      = hudFont(8, true);
         ctx.fillStyle = '#aa88cc';
         ctx.fillText(`-> ${player.crateTarget.id}`, cx, cy + 11);
@@ -674,7 +693,7 @@ export function drawLevelComplete(ctx, level, timer, t) {
   ctx.fillStyle = '#cbaaff';
   ctx.font = hudFont(16);
   ctx.globalAlpha = alpha * (reducedMotion ? 1 : 0.72 + 0.28 * Math.sin(timer * 4));
-  ctx.fillText('[SPACE / ENTER] CONTINUE', w / 2, y + 333, panelW - 24);
+  ctx.fillText(`[${promptKey('PadConfirm', 'SPACE / ENTER')}] CONTINUE`, w / 2, y + 333, panelW - 24);
   ctx.restore();
 }
 
@@ -912,12 +931,25 @@ export function drawTitleScreen(ctx, t) {
   ctx.globalAlpha = pulse;
   ctx.fillStyle   = '#44ddff';
   ctx.font        = hudFont(16);
-  ctx.fillText('[SPACE] to start', w / 2, 310);
+  ctx.fillText(`[${promptKey('PadConfirm', 'SPACE')}] to start`, w / 2, 310);
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = '#1e2e3e';
   ctx.font      = hudFont(8);
   ctx.fillText('KIOTD STUDIOS', w / 2, 430);
+}
+
+// Pause preserves the current stage and charge; only input can resume it.
+export function drawPause(ctx) {
+  const w = viewW(), x = w / 2, y = H / 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(5,8,15,0.72)';
+  ctx.fillRect(0, 0, w, H);
+  drawPanel(ctx, x - 150, y - 54, 300, 108, { accent: HUD.cyan, glow: 8 });
+  hudText(ctx, 'PAUSED', x, y - 8, { size: 24, bold: true, align: 'center', color: HUD.cyan });
+  hudText(ctx, `[${promptKey('Escape', 'ESC')}] RESUME`, x, y + 21, { size: 8, align: 'center' });
+  hudText(ctx, `[${promptKey('PadConfirm', 'ENTER')}] CONTINUE`, x, y + 35, { size: 8, align: 'center', color: HUD.textDim });
+  ctx.restore();
 }
 
 // ── Game over screen ──────────────────────────
@@ -941,7 +973,7 @@ export function drawGameOver(ctx, t, player = null) {
   ctx.globalAlpha = pulse;
   ctx.fillStyle   = '#cc4466';
   ctx.font        = hudFont(16);
-  ctx.fillText('[R] Retry  [SPACE] Title', viewW() / 2, 300);
+  ctx.fillText(`[${promptKey('PadConfirm', 'R')}] Retry  [${promptKey('PadBack', 'SPACE')}] Title`, viewW() / 2, 300);
   ctx.globalAlpha = 1;
 }
 

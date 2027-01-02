@@ -774,7 +774,7 @@ export class Player {
     const dashClamp = dash === 'clamp';
     const left  = Input.heldAny('ArrowLeft',  'KeyA');
     const right = Input.heldAny('ArrowRight', 'KeyD');
-    const up = Input.heldAny('ArrowUp', 'KeyW');
+    const up = Input.heldAny('ArrowUp', 'KeyW', 'PadClimbUp', 'PadJump');
     const down = Input.heldAny('ArrowDown', 'KeyS');
     const ladder = (level.ladders || []).find(l =>
       this.cx >= l.x && this.cx <= l.x + l.w &&
@@ -807,14 +807,14 @@ export class Player {
       this._jumpBuf = 0;
       return;
     }
-    if (this._ladder && (left || right) && Input.pressedAny('ArrowUp', 'KeyW')) {
+    if (this._ladder && (left || right) && Input.pressedAny('ArrowUp', 'KeyW', 'PadJump')) {
       this.vy = JUMP_FORCE;
       this._emit('hero-takeoff', { x: this.cx, y: this.y + this.h, from: 'ladder', charge: false });
     }
     this._ladder = null;
     this._ladderDirection = 0;
     // Jump: Up / W only. SPACE is the charge button, K is attack.
-    const jump = Input.pressedAny('ArrowUp', 'KeyW');
+    const jump = Input.pressedAny('ArrowUp', 'KeyW', 'PadJump');
     const dropping = down && jump && this.grounded && this._onOneWay(level);
     if (dropping) {
       this._dropTimer = 0.25;
@@ -1004,7 +1004,7 @@ export class Player {
     }
     const dir = this._dashDir;
     if (!this.grounded) { this._dashLeftGround(); return false; }
-    if (Input.pressedAny('ArrowUp', 'KeyW')) {
+    if (Input.pressedAny('ArrowUp', 'KeyW', 'PadJump')) {
       // Dash jump: the jump code below turns this jump into one (_djGrace).
       this._endDash();
       this._djGrace = DASH_JUMP.GRACE; this._djGraceDir = dir;
@@ -1396,7 +1396,7 @@ export class Player {
   }
 
   _tryLedgeClimb(level) {
-    if (this.grounded || !this._wallBlocked || !Input.heldAny('ArrowUp', 'KeyW') ||
+    if (this.grounded || !this._wallBlocked || !Input.heldAny('ArrowUp', 'KeyW', 'PadJump') ||
         !Input.heldAny('ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD')) return;
     const tx = Math.floor((this._facingRight ? this.x + this.w + 0.01 : this.x - 0.01) / TILE);
     const feet = this.y + this.h;
@@ -1733,14 +1733,20 @@ export class Player {
   // With a level and the launch point, soft aim assist (BOLT_AIM) bends that direction
   // toward the best target and leaves a lock-on tick on it.
   _boltAim(level = null, fromX = this.cx, fromY = this.cy) {
-    const aimUp    = Input.heldAny('ArrowUp',    'KeyW');
-    const aimDown  = Input.heldAny('ArrowDown',  'KeyS');
-    const aimLeft  = Input.heldAny('ArrowLeft',  'KeyA');
-    const aimRight = Input.heldAny('ArrowRight', 'KeyD');
-    let dx = aimRight ? 1 : aimLeft ? -1 : (this._facingRight ? 1 : -1);
-    let dy = aimUp ? -1 : aimDown ? 1 : 0;
-    // Normalize diagonal so speed is consistent in every direction
-    if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+    // Right stick aim is independent of movement, duck and jump.
+    // No right stick direction: face forward, as before with no keyboard direction.
+    let dx = this._facingRight ? 1 : -1, dy = 0;
+    const stick = Input.gamepadAim();
+    if (stick) [dx, dy] = stick;
+    else if (Input.inputDevice() === 'keyboard') {
+      const aimUp    = Input.keyboardHeld('ArrowUp') || Input.keyboardHeld('KeyW');
+      const aimDown  = Input.keyboardHeld('ArrowDown') || Input.keyboardHeld('KeyS');
+      const aimLeft  = Input.keyboardHeld('ArrowLeft') || Input.keyboardHeld('KeyA');
+      const aimRight = Input.keyboardHeld('ArrowRight') || Input.keyboardHeld('KeyD');
+      dx = aimRight ? 1 : aimLeft ? -1 : dx;
+      dy = aimUp ? -1 : aimDown ? 1 : 0;
+      if (dx !== 0 && dy !== 0) { dx *= 0.7071; dy *= 0.7071; }
+    }
     const t = this._aimTarget(level, fromX, fromY, dx, dy);
     if (!t) return [dx, dy];
     const vx = t.x - fromX, vy = t.y - fromY, l = Math.hypot(vx, vy) || 1;
@@ -1999,7 +2005,7 @@ export class Player {
       this.chargeViaCrate  = null;
       return;
     }
-    const holdCharge = Input.heldAny('Space');
+    const holdCharge = Input.heldAny('Space', 'PadTransfer');
 
     // NOTE: the old `this.nearSource` exclusion is deliberately GONE. It existed
     // only because E did double duty (absorb AND discharge), so one key could

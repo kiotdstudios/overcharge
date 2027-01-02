@@ -408,6 +408,43 @@ Falling off the level respawns automatically; death shows a game-over screen wit
 Dev keys that are live in every build: `P` (+2 charge), `F2` (skip level), `[` and `]` (switch level).
 **RECOMMENDED:** gate those behind the dev flag before release. A player can currently cheat by accident.
 
+#### 4.1a Controller controls (Chief approved, 2027-01-01)
+
+The game accepts standard-mapped PlayStation and Xbox controllers via the browser Gamepad API.
+Keyboard controls remain available and keep their existing gameplay behavior. The HUD and world prompts
+switch to the last actively used input device. These bindings use the currently implemented actions;
+they do not add new abilities or change energy values, movement speeds, level content or damage.
+
+| Action | PlayStation | Xbox |
+|---|---|---|
+| Move | Left stick left/right or D-pad left/right | Same |
+| Jump / confirm / retry | Cross | A |
+| Duck / back to title on game over | Circle or left stick down (duck only) | B or left stick down |
+| Melee | Square | X |
+| Instant banked-pip charge | Triangle | Y |
+| Absorb | L2 (hold) | LT (hold) |
+| Power objects / gates | R2 (hold) | RT (hold) |
+| Electric bolt / charged bolt | R1 (tap / hold then release) | RB |
+| Aim bolt independently of movement | Right stick | Right stick |
+| Dash | L1 | LB |
+| Sprint / charge sprint | L3 (hold click) | Left stick click |
+| Block | R3 (hold click) | Right stick click |
+| Grapple | D-pad up (hold) | D-pad up (hold) |
+| Climb ladders | Left stick up/down | Left stick up/down |
+| Drop through one-way platform | Circle + Cross | B + A |
+| Show/hide controls dock | Create / Share; touchpad click if exposed | View |
+| Pause/resume | Options | Menu |
+
+NPC dialogue already triggers in proximity; there is no separate interact action to add.
+Triangle/Y is the existing Q banked-pip action, not an unconditional NPC interaction. Combat and
+movement abilities still respect each level's capability settings. The bolt retains its tap/charged
+behavior and existing aim assist; an idle right stick defaults to the facing direction. Rumble is
+optional and rate-limited, with a stronger pulse on source depletion or gate opening. Keyboard
+Escape also pauses/resumes. A supported controller can start the game and advance the completion
+card without keyboard input. A browser that blocks controller-only audio activation may need one
+click on the game surface.
+
+
 ### 4.2 Movement numbers (BUILT, measured before any retune)
 Measured with the real controller by `docs/reference/agent-training/player_metrics_harness.mjs`:
 

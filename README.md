@@ -32,6 +32,11 @@ This README does not describe the game; the old version of it did, and was wrong
 | K / L | Melee / bolt (Level 3 onward) |
 | R | Retry |
 
+PlayStation and Xbox controllers are also supported (standard browser gamepad mapping). Press Cross/A
+to start, use L2/LT to absorb and R2/RT to charge; the HUD switches to controller prompts automatically.
+The full layout is in [Game Design §4.1a](docs/design/GAME_DESIGN_V2.md#41a-controller-controls-chief-approved-2027-01-01).
+
+
 ## Levels
 
 Level 1, **NEON RISE**, is the one being finished. Levels 2 to 6 (SPLIT DECISION, DON'T GET HIT, CARRY CURRENT, LIVE WIRE, DESCENT) are on hold until Level 1 is done.
